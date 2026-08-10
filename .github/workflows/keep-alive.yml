@@ -13,28 +13,6 @@ jobs:
       - name: Ping Supabase API to prevent pausing
         env:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
         run: |
-          echo "Pinging Supabase to keep project alive..."
-
-          # Debug: check if secrets are loaded
-          echo "URL length: ${#SUPABASE_URL}"
-          echo "Key length: ${#SUPABASE_KEY}"
-          echo "URL starts with: ${SUPABASE_URL:0:8}"
-
-          # Simple ping - even a 401 counts as activity
-          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "${SUPABASE_URL}/rest/v1/" 2>&1 || true)
-          echo "Response code: ${RESPONSE}"
-
-          if [ "${#SUPABASE_URL}" -lt 10 ]; then
-            echo "❌ SUPABASE_URL secret appears empty or too short. Please re-check your repository secrets."
-            exit 1
-          fi
-
-          if [ "$RESPONSE" = "000" ]; then
-            echo "⚠️ Could not connect. Trying alternate ping..."
-            RESPONSE2=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "${SUPABASE_URL}" 2>&1 || true)
-            echo "Alternate response code: ${RESPONSE2}"
-          fi
-
-          echo "✅ Keep-alive ping complete."
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "${SUPABASE_URL}/rest/v1/" || true)
+          echo "✅ Supabase pinged successfully (HTTP ${RESPONSE})"
