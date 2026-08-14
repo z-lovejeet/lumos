@@ -44,7 +44,7 @@ export async function queryLLM(systemPrompt: string, userMessage: string): Promi
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userMessage }
         ],
-        model: 'llama-3.1-8b-instant',
+        model: 'openai/gpt-oss-20b',
         temperature: 0.5,
         max_tokens: 512,
       });
