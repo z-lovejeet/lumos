@@ -1,82 +1,107 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { BookOpen, User, Calendar, Trophy } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Progress } from "@/components/ui/progress"
+import { Badge } from "@/components/ui/badge"
+import { BookOpen, User, Calendar, Trophy, ShieldCheck, Layers, Award } from "lucide-react"
 
 interface SubjectOverviewProps {
-  subject: any;
-  percentage: number;
-  grade: string;
+  subject: any
+  percentage: number
+  grade: string
 }
 
 export function SubjectOverview({ subject, percentage, grade }: SubjectOverviewProps) {
-  // Calculate attendance if available, otherwise default to N/A for Phase 4
-  let attendanceStr = 'N/A';
-  let attendanceNum = 0;
+  let attendanceStr = 'N/A'
+  let attendanceNum = 0
   
+  let conducted = subject.totalClassesConducted || 0
+  let attended = subject.totalClassesAttended || 0
   if (subject.attendance && subject.attendance.length > 0) {
-    const total = subject.attendance.length;
-    const attended = subject.attendance.filter((a: any) => a.attended).length;
-    attendanceNum = (attended / total) * 100;
-    attendanceStr = `${attendanceNum.toFixed(1)}%`;
+    conducted += subject.attendance.length
+    attended += subject.attendance.filter((a: any) => a.attended).length
   }
 
+  if (conducted > 0) {
+    attendanceNum = (attended / conducted) * 100
+    attendanceStr = `${attendanceNum.toFixed(1)}%`
+  }
+
+  const isAttendanceSafe = conducted === 0 || attendanceNum >= 75
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Current Percentage</CardTitle>
-          <Trophy className="h-4 w-4 text-muted-foreground" />
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 1. Evaluated Score % */}
+      <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500/10 via-card to-background border-blue-500/20 shadow-sm">
+        <CardHeader className="pb-2">
+          <div className="flex justify-between items-start">
+            <CardDescription className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+              Evaluated Score
+            </CardDescription>
+            <Trophy className="h-4 w-4 text-blue-500" />
+          </div>
+          <CardTitle className="text-4xl font-extrabold tracking-tight">
+            {percentage.toFixed(1)}%
+          </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{percentage.toFixed(2)}%</div>
-          <Progress value={percentage} className="mt-2 h-2" />
+        <CardContent className="text-xs text-muted-foreground space-y-1.5 pt-0">
+          <Progress value={Math.min(100, percentage)} className="h-1.5 rounded-full" />
         </CardContent>
       </Card>
       
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Predicted Grade</CardTitle>
-          <Trophy className="h-4 w-4 text-primary" />
+      {/* 2. Projected / Saved Grade */}
+      <Card className="relative overflow-hidden bg-gradient-to-br from-violet-500/10 via-card to-background border-violet-500/20 shadow-sm">
+        <CardHeader className="pb-2">
+          <div className="flex justify-between items-start">
+            <CardDescription className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+              Current Grade
+            </CardDescription>
+            <Award className="h-4 w-4 text-violet-500" />
+          </div>
+          <CardTitle className="text-4xl font-extrabold tracking-tight text-primary">
+            Grade {grade}
+          </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold text-primary">{grade}</div>
-          <p className="text-xs text-muted-foreground mt-1">Based on current marks</p>
+        <CardContent className="text-xs text-muted-foreground pt-0">
+          {subject.savedGrade ? 'Manual grade override' : 'Calculated from continuous marks'}
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Attendance</CardTitle>
-          <Calendar className="h-4 w-4 text-muted-foreground" />
+      {/* 3. Attendance Compliance */}
+      <Card className="relative overflow-hidden bg-gradient-to-br from-emerald-500/10 via-card to-background border-emerald-500/20 shadow-sm">
+        <CardHeader className="pb-2">
+          <div className="flex justify-between items-start">
+            <CardDescription className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+              Attendance
+            </CardDescription>
+            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+          </div>
+          <CardTitle className={`text-4xl font-extrabold tracking-tight ${
+            isAttendanceSafe ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'
+          }`}>
+            {attendanceStr}
+          </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{attendanceStr}</div>
-          {attendanceStr !== 'N/A' && <Progress value={attendanceNum} className="mt-2 h-2" />}
-          {attendanceStr === 'N/A' && <p className="text-xs text-muted-foreground mt-1">No records yet</p>}
+        <CardContent className="text-xs text-muted-foreground pt-0">
+          {conducted > 0 ? `${attended} of ${conducted} lectures attended` : 'No logs recorded'}
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Credits</CardTitle>
-          <BookOpen className="h-4 w-4 text-muted-foreground" />
+      {/* 4. Course Credits & Workload */}
+      <Card className="relative overflow-hidden bg-gradient-to-br from-amber-500/10 via-card to-background border-amber-500/20 shadow-sm">
+        <CardHeader className="pb-2">
+          <div className="flex justify-between items-start">
+            <CardDescription className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              Curriculum Weight
+            </CardDescription>
+            <Layers className="h-4 w-4 text-amber-500" />
+          </div>
+          <CardTitle className="text-3xl font-extrabold tracking-tight text-foreground">
+            {subject.credits} Credits
+          </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="text-2xl font-bold">{subject.credits}</div>
-          <p className="text-xs text-muted-foreground mt-1">{subject.category}</p>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">Faculty</CardTitle>
-          <User className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-          <div className="text-lg font-semibold truncate">{subject.facultyName || 'Not Assigned'}</div>
-          <p className="text-xs text-muted-foreground mt-1">Course Instructor</p>
+        <CardContent className="text-xs text-muted-foreground pt-0 capitalize">
+          Category: <strong className="text-foreground">{subject.category}</strong>
         </CardContent>
       </Card>
     </div>
-  );
+  )
 }

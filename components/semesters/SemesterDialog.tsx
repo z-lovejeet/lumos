@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { format } from 'date-fns'
-import { Calendar as CalendarIcon, Loader2 } from 'lucide-react'
+import { Calendar as CalendarIcon, Loader2, Sparkles, Plus } from 'lucide-react'
 import { semesterSchema, type SemesterFormValues } from '@/lib/validators'
 import { createSemester, updateSemester } from '@/app/(app)/semesters/actions'
 
@@ -25,7 +25,6 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -37,7 +36,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Badge } from '@/components/ui/badge'
 
 interface SemesterDialogProps {
   semester?: any // If provided, it's edit mode
@@ -47,7 +46,19 @@ interface SemesterDialogProps {
   onOpenChange?: (open: boolean) => void
 }
 
-export function SemesterDialog({ semester, trigger, onSuccess, open: externalOpen, onOpenChange: externalOnOpenChange }: SemesterDialogProps) {
+const NAME_PRESETS = [
+  'Semester 1', 'Semester 2', 'Semester 3', 'Semester 4',
+  'Semester 5', 'Semester 6', 'Semester 7', 'Semester 8',
+  'Fall 2026', 'Spring 2026', 'Summer 2026'
+]
+
+export function SemesterDialog({ 
+  semester, 
+  trigger, 
+  onSuccess, 
+  open: externalOpen, 
+  onOpenChange: externalOnOpenChange 
+}: SemesterDialogProps) {
   const [internalOpen, setInternalOpen] = useState(false)
   const isControlled = externalOpen !== undefined
   const open = isControlled ? externalOpen : internalOpen
@@ -61,7 +72,7 @@ export function SemesterDialog({ semester, trigger, onSuccess, open: externalOpe
     defaultValues: {
       name: semester?.name || '',
       startDate: semester ? new Date(semester.startDate) : new Date(),
-      endDate: semester ? new Date(semester.endDate) : new Date(),
+      endDate: semester ? new Date(semester.endDate) : new Date(Date.now() + 120 * 24 * 60 * 60 * 1000),
     },
   })
 
@@ -96,15 +107,23 @@ export function SemesterDialog({ semester, trigger, onSuccess, open: externalOpe
       {trigger ? (
         <DialogTrigger render={trigger} nativeButton={false} />
       ) : !isControlled ? (
-        <DialogTrigger render={<Button>Add Semester</Button>} nativeButton={true} />
+        <DialogTrigger render={
+          <Button className="font-semibold shadow-xs">
+            <Plus className="h-4 w-4 mr-1.5" />
+            Add Semester
+          </Button>
+        } nativeButton={true} />
       ) : null}
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[450px]">
         <DialogHeader>
-          <DialogTitle>{isEdit ? 'Edit Semester' : 'Add Semester'}</DialogTitle>
+          <DialogTitle>{isEdit ? 'Edit Academic Semester' : 'Add New Semester'}</DialogTitle>
           <DialogDescription>
-            {isEdit ? 'Update your semester details here.' : 'Create a new semester to organize your subjects.'}
+            {isEdit 
+              ? 'Update your semester timeline and metadata.' 
+              : 'Create a new semester term to organize your courses and grades.'}
           </DialogDescription>
         </DialogHeader>
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
@@ -112,38 +131,58 @@ export function SemesterDialog({ semester, trigger, onSuccess, open: externalOpe
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel className="text-xs font-semibold">Semester Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Fall 2026" {...field} />
+                    <Input placeholder="e.g. Semester 4 (Spring 2026)" {...field} className="text-sm" />
                   </FormControl>
+                  
+                  {/* Preset quick selection */}
+                  {!isEdit && (
+                    <div className="flex items-center gap-1.5 flex-wrap pt-1">
+                      <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                        <Sparkles className="h-3 w-3 text-primary" />
+                        Presets:
+                      </span>
+                      {NAME_PRESETS.slice(0, 6).map((preset) => (
+                        <Badge
+                          key={preset}
+                          variant="outline"
+                          onClick={() => form.setValue('name', preset)}
+                          className="text-[10px] px-1.5 py-0 cursor-pointer hover:bg-primary/10 hover:border-primary/30 transition-colors"
+                        >
+                          {preset}
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
             />
             
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
               <FormField
                 control={form.control}
                 name="startDate"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>Start Date</FormLabel>
+                    <FormLabel className="text-xs font-semibold">Start Date</FormLabel>
                     <Popover>
                       <PopoverTrigger render={
                         <FormControl>
                           <Button
                             variant={"outline"}
                             className={cn(
-                              "w-full pl-3 text-left font-normal",
+                              "w-full pl-3 text-left font-normal text-xs h-9",
                               !field.value && "text-muted-foreground"
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              format(field.value, "MMM d, yyyy")
                             ) : (
-                              <span>Pick a date</span>
+                              <span>Pick date</span>
                             )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            <CalendarIcon className="ml-auto h-3.5 w-3.5 opacity-50" />
                           </Button>
                         </FormControl>
                       } />
@@ -166,23 +205,23 @@ export function SemesterDialog({ semester, trigger, onSuccess, open: externalOpe
                 name="endDate"
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
-                    <FormLabel>End Date</FormLabel>
+                    <FormLabel className="text-xs font-semibold">End Date</FormLabel>
                     <Popover>
                       <PopoverTrigger render={
                         <FormControl>
                           <Button
                             variant={"outline"}
                             className={cn(
-                              "w-full pl-3 text-left font-normal",
+                              "w-full pl-3 text-left font-normal text-xs h-9",
                               !field.value && "text-muted-foreground"
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              format(field.value, "MMM d, yyyy")
                             ) : (
-                              <span>Pick a date</span>
+                              <span>Pick date</span>
                             )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            <CalendarIcon className="ml-auto h-3.5 w-3.5 opacity-50" />
                           </Button>
                         </FormControl>
                       } />
@@ -201,18 +240,16 @@ export function SemesterDialog({ semester, trigger, onSuccess, open: externalOpe
               />
             </div>
 
-
-
             {form.formState.errors.root && (
               <p className="text-[0.8rem] font-medium text-destructive">
                 {form.formState.errors.root.message}
               </p>
             )}
 
-            <DialogFooter>
-              <Button type="submit" disabled={isPending}>
+            <DialogFooter className="pt-2">
+              <Button type="submit" disabled={isPending} className="w-full sm:w-auto font-semibold">
                 {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEdit ? 'Save changes' : 'Create semester'}
+                {isEdit ? 'Save Changes' : 'Create Semester'}
               </Button>
             </DialogFooter>
           </form>
