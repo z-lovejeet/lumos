@@ -31,16 +31,16 @@ export function Sidebar() {
   const pathname = usePathname()
 
   return (
-    <div className="hidden border-r border-border/40 bg-background/80 backdrop-blur-xl md:block w-64 lg:w-72 shrink-0 h-screen sticky top-0 z-40">
-      <div className="flex h-full max-h-screen flex-col gap-2">
-        <div className="flex h-14 items-center border-b px-6 lg:h-[60px]">
+    <aside className="hidden border-r border-border/40 bg-background/80 backdrop-blur-xl md:block w-64 lg:w-72 shrink-0 h-screen sticky top-0 z-40 overflow-hidden">
+      <div className="flex h-full max-h-screen flex-col">
+        <div className="flex h-14 items-center border-b px-6 lg:h-[60px] shrink-0">
           <Link href="/dashboard" className="flex items-center gap-2 font-bold text-xl tracking-tight">
-            <GraduationCap className="h-6 w-6" />
+            <GraduationCap className="h-6 w-6 text-primary" />
             <span>Lumos</span>
           </Link>
         </div>
-        <div className="flex-1 overflow-auto py-2">
-          <nav className="grid items-start px-4 text-sm font-medium">
+        <div className="flex-1 overflow-y-auto py-2">
+          <nav className="grid items-start px-4 text-sm font-medium space-y-0.5">
             {navItems.map((item) => {
               const isActive = pathname.startsWith(item.href)
               return (
@@ -49,7 +49,7 @@ export function Sidebar() {
                   href={item.href}
                   className={cn(
                     "group relative flex items-center gap-3 rounded-lg px-3 py-2 transition-all hover:text-primary",
-                    isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                    isActive ? "text-primary font-semibold" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {isActive && (
@@ -59,14 +59,14 @@ export function Sidebar() {
                       transition={{ type: "spring", stiffness: 350, damping: 30 }}
                     />
                   )}
-                  <item.icon className="h-4 w-4 relative z-10" />
-                  <span className="relative z-10">{item.name}</span>
+                  <item.icon className="h-4 w-4 relative z-10 shrink-0" />
+                  <span className="relative z-10 truncate">{item.name}</span>
                 </Link>
               )
             })}
           </nav>
         </div>
       </div>
-    </div>
+    </aside>
   )
 }
