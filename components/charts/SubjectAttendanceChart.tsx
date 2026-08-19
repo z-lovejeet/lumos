@@ -74,7 +74,7 @@ export function SubjectAttendanceChart({ data }: SubjectAttendanceChartProps) {
                 domain={[0, 100]}
                 tickMargin={8}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} />
               <ReferenceLine 
                 y={75} 
                 stroke="#ef4444" 

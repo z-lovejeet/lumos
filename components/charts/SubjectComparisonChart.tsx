@@ -69,7 +69,7 @@ export function SubjectComparisonChart({ data }: SubjectComparisonChartProps) {
                 tickFormatter={(value) => `${value}%`}
                 tickMargin={8}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'transparent' }} />
               <Bar 
                 dataKey="percentage" 
                 name="Score"

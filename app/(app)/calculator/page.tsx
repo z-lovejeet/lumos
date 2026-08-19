@@ -3,10 +3,11 @@ import { createClient } from '@/lib/supabase/server';
 import prisma from '@/lib/prisma';
 import defaultGradeScale from '@/data/default-grade-scale.json';
 import { CalculatorClient } from './CalculatorClient';
+import { Calculator } from 'lucide-react';
 
 export const metadata = {
   title: 'SGPA / CGPA Calculator - Lumos',
-  description: 'Calculate your academic performance metrics',
+  description: 'Interactive GPA / CGPA calculation engine with real-time grade curving and Supabase sync',
 };
 
 export default async function CalculatorPage() {
@@ -24,7 +25,8 @@ export default async function CalculatorPage() {
         subjects: {
           include: {
             marks: true,
-            markingScheme: true
+            markingScheme: true,
+            attendance: true
           }
         }
       },
@@ -43,15 +45,24 @@ export default async function CalculatorPage() {
     ? (gradeScaleRecord.grades as any[]) 
     : defaultGradeScale;
 
-  const userSettings = dbUser?.settings as any || {};
+  const userSettings = (dbUser?.settings as any) || {};
+  const baselineSettings = {
+    baselineCGPA: userSettings.baselineCGPA ? Number(userSettings.baselineCGPA) : null,
+    baselineCredits: userSettings.baselineCredits ? Number(userSettings.baselineCredits) : null,
+    targetSGPA: userSettings.targetSGPA ? Number(userSettings.targetSGPA) : 8.0,
+    targetCGPA: userSettings.targetCGPA ? Number(userSettings.targetCGPA) : 8.5
+  };
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
+    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">GPA Calculator</h2>
-          <p className="text-muted-foreground mt-1">
-            Automated calculations based on your marks, with manual overrides.
+          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
+            <Calculator className="h-7 w-7 text-primary" />
+            GPA & CGPA Calculator Engine
+          </h2>
+          <p className="text-muted-foreground text-sm mt-0.5">
+            Automated mark-based calculations, instant grading curve nudges, and multi-semester CGPA forecasting.
           </p>
         </div>
       </div>
@@ -59,8 +70,7 @@ export default async function CalculatorPage() {
       <CalculatorClient 
         semesters={semesters} 
         gradeScale={rawGradeScale as any} 
-        savedSGPA={userSettings.savedSGPA}
-        savedCGPA={userSettings.savedCGPA}
+        baselineSettings={baselineSettings}
       />
     </div>
   );

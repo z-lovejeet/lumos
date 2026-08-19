@@ -1,460 +1,626 @@
-'use client';
+'use client'
 
-import { useState, useMemo, useEffect } from 'react';
-import { GradeRange, calculateSGPA, getGPAValueFromPercentage, getGradeFromPercentage } from '@/lib/calculations/sgpa';
-import { calculateCGPA } from '@/lib/calculations/cgpa';
-import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
-import { Save, Loader2, Calculator, Activity, TrendingUp, Award } from 'lucide-react';
-import { saveCGPA, saveSGPA } from '../profile/actions';
-import { toast } from 'sonner';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useState, useMemo, useTransition } from 'react'
+import { GradeRange, calculateSGPA, getGradeFromPercentage, SubjectForSGPA } from '@/lib/calculations/sgpa'
+import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
+import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { 
+  Calculator, 
+  Award, 
+  TrendingUp, 
+  Save, 
+  RotateCcw, 
+  ArrowUp, 
+  ArrowDown, 
+  SlidersHorizontal, 
+  CheckCircle2, 
+  Loader2, 
+  Sparkles,
+  BookOpen,
+  Settings2,
+  ChevronRight
+} from 'lucide-react'
+import { updateSubjectSavedGrade, batchUpdateSubjectGrades, updateAcademicBaseline } from '../profile/actions'
+import { toast } from 'sonner'
+import Link from 'next/link'
 
 interface CalculatorClientProps {
-  semesters: any[];
-  gradeScale: any[];
-  savedSGPA?: number;
-  savedCGPA?: number;
+  semesters: any[]
+  gradeScale: any[]
+  baselineSettings?: {
+    baselineCGPA?: number | null
+    baselineCredits?: number | null
+    targetSGPA?: number | null
+    targetCGPA?: number | null
+  }
 }
 
-export function CalculatorClient({ semesters, gradeScale, savedSGPA, savedCGPA }: CalculatorClientProps) {
-  // Parse grade scale
-  const scaleRanges: GradeRange[] = gradeScale.map((g) => ({
-    grade: g.grade,
-    minPercentage: g.minPercent,
-    maxPercentage: 100,
-    gpaValue: g.point
-  }));
-  scaleRanges.sort((a, b) => b.minPercentage - a.minPercentage);
-  for (let i = 1; i < scaleRanges.length; i++) {
-    scaleRanges[i].maxPercentage = scaleRanges[i - 1].minPercentage - 0.01;
-  }
-  scaleRanges[0].maxPercentage = 100;
+export function CalculatorClient({ semesters, gradeScale: rawGradeScale, baselineSettings }: CalculatorClientProps) {
+  const [isPending, startTransition] = useTransition()
+  const [isSaving, setIsSaving] = useState(false)
+  const [isSavingBaseline, setIsSavingBaseline] = useState(false)
+  const [showBaselineSettings, setShowBaselineSettings] = useState(false)
 
-  // Find active semester (or fallback to latest)
-  const activeSemester = semesters.find(s => s.status === 'active') || semesters[semesters.length - 1];
+  // Baseline credentials state
+  const [baselineCGPA, setBaselineCGPA] = useState<string>(baselineSettings?.baselineCGPA ? String(baselineSettings.baselineCGPA) : '')
+  const [baselineCredits, setBaselineCredits] = useState<string>(baselineSettings?.baselineCredits ? String(baselineSettings.baselineCredits) : '')
+  const [targetSGPA, setTargetSGPA] = useState<string>(baselineSettings?.targetSGPA ? String(baselineSettings.targetSGPA) : '8.0')
 
-  // Manual overrides mapping: { subjectId: gradeString }
-  const [manualSgpaOverrides, setManualSgpaOverrides] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
-    if (activeSemester?.subjects) {
-      activeSemester.subjects.forEach((sub: any) => {
-        if (sub.savedGrade) initial[sub.id] = sub.savedGrade;
-      });
+  // Normalized Grade Scale
+  const scaleRanges: GradeRange[] = useMemo(() => {
+    const sorted = rawGradeScale.map((g: any) => ({
+      grade: g.grade,
+      minPercentage: g.minPercent,
+      maxPercentage: 100,
+      gpaValue: g.point
+    })).sort((a: any, b: any) => b.minPercentage - a.minPercentage)
+
+    for (let i = 1; i < sorted.length; i++) {
+      sorted[i].maxPercentage = sorted[i - 1].minPercentage - 0.01
     }
-    return initial;
-  });
-  const [manualCgpaOverrides, setManualCgpaOverrides] = useState<Record<string, string>>(() => {
-    const initial: Record<string, string> = {};
-    semesters.forEach((sem: any) => {
+    if (sorted.length > 0) sorted[0].maxPercentage = 100
+    return sorted
+  }, [rawGradeScale])
+
+  // Selected Semester ID (defaults to active term or latest)
+  const defaultSemId = useMemo(() => {
+    const active = semesters.find(s => s.status === 'active')
+    return active ? active.id : (semesters[semesters.length - 1]?.id || '')
+  }, [semesters])
+
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string>(defaultSemId)
+
+  // Global manual grade overrides map { subjectId: gradeString | null }
+  const [subjectOverrides, setSubjectOverrides] = useState<Record<string, string | null>>(() => {
+    const initial: Record<string, string | null> = {}
+    semesters.forEach(sem => {
       if (sem.subjects) {
         sem.subjects.forEach((sub: any) => {
-          if (sub.savedGrade) initial[sub.id] = sub.savedGrade;
-        });
+          if (sub.savedGrade) initial[sub.id] = sub.savedGrade
+        })
       }
-    });
-    return initial;
-  });
-  
-  const [isSavingSgpa, setIsSavingSgpa] = useState(false);
-  const [isSavingCgpa, setIsSavingCgpa] = useState(false);
-  
-  // Displayed values (initially set to saved values, then updated on 'Calculate')
-  const [displayedSgpa, setDisplayedSgpa] = useState<number | null>(savedSGPA ?? null);
-  const [displayedCgpa, setDisplayedCgpa] = useState<number | null>(savedCGPA ?? null);
+    })
+    return initial
+  })
 
-  // Compute SGPA logic (for the active semester only)
-  const computedActiveSemester = useMemo(() => {
-    if (!activeSemester) return null;
-    const subjectsForSgpa = activeSemester.subjects.map((sub: any) => {
-      if (manualSgpaOverrides[sub.id] !== undefined) {
-        const overrideGrade = manualSgpaOverrides[sub.id];
-        const overrideGpaValue = scaleRanges.find(g => g.grade === overrideGrade)?.gpaValue || 0;
-        return { credits: sub.credits, gpaValue: overrideGpaValue };
-      }
-      let components: CalculationComponent[] = [];
-      if (sub.markingScheme?.components) {
-        components = sub.markingScheme.components as CalculationComponent[];
-      }
-      const pct = calculateSubjectPercentage(sub.marks || [], components);
-      return { credits: sub.credits, percentage: pct };
-    });
+  // Selected Semester object
+  const selectedSemester = useMemo(() => {
+    return semesters.find(s => s.id === selectedSemesterId) || semesters[0]
+  }, [semesters, selectedSemesterId])
 
-    const sgpa = calculateSGPA(subjectsForSgpa, scaleRanges);
-    const totalCredits = activeSemester.subjects.reduce((sum: number, sub: any) => sum + sub.credits, 0);
+  // Active Baseline Metrics
+  const activeBaseline: BaselineMetrics | null = useMemo(() => {
+    const c = parseFloat(baselineCredits)
+    const g = parseFloat(baselineCGPA)
+    if (!isNaN(c) && !isNaN(g) && c > 0 && g > 0) {
+      return { cgpa: g, credits: c }
+    }
+    return null
+  }, [baselineCredits, baselineCGPA])
+
+  // Real-time calculation of ALL semesters & CGPA
+  const { semesterCalculations, cumulativeCGPA, totalCreditsAccumulated } = useMemo(() => {
+    const semCalcs: Record<string, { sgpa: number; totalCredits: number; subjects: any[] }> = {}
+    const cgpaSemesters: SemesterForCGPA[] = []
+    let totalCreds = activeBaseline?.credits || 0
+
+    semesters.forEach(sem => {
+      let semCredits = 0
+      const subjectsForSgpa: SubjectForSGPA[] = []
+      const detailedSubjects: any[] = []
+
+      sem.subjects.forEach((sub: any) => {
+        semCredits += sub.credits
+        const savedGrade = subjectOverrides[sub.id] !== undefined ? subjectOverrides[sub.id] : (sub.savedGrade || null)
+        const components = (sub.markingScheme?.components || []) as CalculationComponent[]
+        const marks = sub.marks || []
+        const currentPct = calculateSubjectPercentage(marks, components)
+        const autoGrade = getGradeFromPercentage(currentPct, scaleRanges)
+
+        detailedSubjects.push({
+          ...sub,
+          currentPercentage: currentPct,
+          autoGrade,
+          effectiveGrade: savedGrade || autoGrade,
+          isOverridden: savedGrade !== null
+        })
+
+        if (savedGrade) {
+          const scaleItem = scaleRanges.find(g => g.grade === savedGrade)
+          if (scaleItem) {
+            subjectsForSgpa.push({ credits: sub.credits, gpaValue: scaleItem.gpaValue })
+          } else {
+            subjectsForSgpa.push({ credits: sub.credits, percentage: 0 })
+          }
+        } else {
+          subjectsForSgpa.push({ credits: sub.credits, percentage: currentPct })
+        }
+      })
+
+      const sgpa = calculateSGPA(subjectsForSgpa, scaleRanges)
+      semCalcs[sem.id] = { sgpa, totalCredits: semCredits, subjects: detailedSubjects }
+      totalCreds += semCredits
+      cgpaSemesters.push({ sgpa, totalCredits: semCredits })
+    })
+
+    const cgpa = calculateCGPA(cgpaSemesters, activeBaseline)
 
     return {
-      ...activeSemester,
-      totalCredits,
-      sgpa,
-      subjects: activeSemester.subjects
-    };
-  }, [activeSemester, manualSgpaOverrides, scaleRanges]);
-
-  // Compute ALL semesters for CGPA
-  const computedSemestersForCgpa = useMemo(() => {
-    return semesters.map(sem => {
-      const subjectsForSgpa = sem.subjects.map((sub: any) => {
-        if (manualCgpaOverrides[sub.id] !== undefined) {
-          const overrideGrade = manualCgpaOverrides[sub.id];
-          const overrideGpaValue = scaleRanges.find(g => g.grade === overrideGrade)?.gpaValue || 0;
-          return { credits: sub.credits, gpaValue: overrideGpaValue };
-        }
-        let components: CalculationComponent[] = [];
-        if (sub.markingScheme?.components) {
-          components = sub.markingScheme.components as CalculationComponent[];
-        }
-        const pct = calculateSubjectPercentage(sub.marks || [], components);
-        return { credits: sub.credits, percentage: pct };
-      });
-
-      const sgpa = calculateSGPA(subjectsForSgpa, scaleRanges);
-      const totalCredits = sem.subjects.reduce((sum: number, sub: any) => sum + sub.credits, 0);
-
-      return {
-        id: sem.id,
-        name: sem.name,
-        totalCredits,
-        sgpa,
-        subjects: sem.subjects
-      };
-    });
-  }, [semesters, manualCgpaOverrides, scaleRanges]);
-
-  const liveSgpa = computedActiveSemester?.sgpa || 0;
-  const liveCgpa = useMemo(() => calculateCGPA(computedSemestersForCgpa), [computedSemestersForCgpa]);
-
-  // If no saved values, auto-set to computed initially
-  useEffect(() => {
-    if (displayedSgpa === null && computedActiveSemester) {
-      setDisplayedSgpa(liveSgpa);
+      semesterCalculations: semCalcs,
+      cumulativeCGPA: cgpa,
+      totalCreditsAccumulated: totalCreds
     }
-  }, [computedActiveSemester, liveSgpa, displayedSgpa]);
+  }, [semesters, subjectOverrides, scaleRanges, activeBaseline])
 
-  useEffect(() => {
-    if (displayedCgpa === null && computedSemestersForCgpa.length > 0) {
-      setDisplayedCgpa(liveCgpa);
+  // Current selected semester's live calculated metrics
+  const currentSemCalc = semesterCalculations[selectedSemesterId] || { sgpa: 0, totalCredits: 0, subjects: [] }
+
+  // Handlers for grade changes
+  const handleGradeChange = (subjectId: string, grade: string | null) => {
+    setSubjectOverrides(prev => ({
+      ...prev,
+      [subjectId]: grade === 'auto' || !grade ? null : grade
+    }))
+  }
+
+  const handleNudge = (subjectId: string, currentGrade: string, direction: 'up' | 'down') => {
+    const sortedGrades = scaleRanges.map(g => g.grade)
+    const currentIndex = sortedGrades.indexOf(currentGrade)
+    if (currentIndex === -1) return
+
+    let targetIndex = currentIndex
+    if (direction === 'up' && currentIndex > 0) {
+      targetIndex = currentIndex - 1
+    } else if (direction === 'down' && currentIndex < sortedGrades.length - 1) {
+      targetIndex = currentIndex + 1
     }
-  }, [computedSemestersForCgpa, liveCgpa, displayedCgpa]);
 
-  // Handlers for SGPA
-  const handleCalculateSgpa = () => {
-    setDisplayedSgpa(liveSgpa);
-    toast.success('SGPA Calculated!');
-  };
+    if (targetIndex !== currentIndex) {
+      handleGradeChange(subjectId, sortedGrades[targetIndex])
+    }
+  }
 
-  const handleCalculateAndSaveSgpa = async () => {
-    setDisplayedSgpa(liveSgpa);
-    setIsSavingSgpa(true);
-    
-    // Auto-calculate the new CGPA by injecting the new SGPA for the active semester
-    const updatedCgpaSemesters = computedSemestersForCgpa.map(sem => {
-      if (computedActiveSemester && sem.id === computedActiveSemester.id) {
-        return { ...sem, sgpa: liveSgpa };
+  // Save changes to Supabase Database
+  const handleSaveToDatabase = async () => {
+    setIsSaving(true)
+    try {
+      // Build overrides payload for all subjects in selected semester
+      const overrides: Record<string, string | null> = {}
+      currentSemCalc.subjects.forEach(sub => {
+        const val = subjectOverrides[sub.id] !== undefined ? subjectOverrides[sub.id] : (sub.savedGrade || null)
+        overrides[sub.id] = val
+      })
+
+      const res = await batchUpdateSubjectGrades(overrides)
+      if (res?.error) {
+        toast.error(res.error)
+      } else {
+        toast.success('All course grades & calculated SGPA successfully synced with Supabase!')
       }
-      return sem;
-    });
-    
-    const newLiveCgpa = calculateCGPA(updatedCgpaSemesters);
-    setDisplayedCgpa(newLiveCgpa);
-
-    // Save both to the database
-    const [sgpaResult, cgpaResult] = await Promise.all([
-      saveSGPA(liveSgpa, manualSgpaOverrides),
-      saveCGPA(newLiveCgpa)
-    ]);
-    
-    setIsSavingSgpa(false);
-    
-    if (sgpaResult?.error) {
-      toast.error(sgpaResult.error);
-    } else {
-      toast.success('SGPA & CGPA updated and saved successfully!');
+    } catch {
+      toast.error('Failed to sync grades to database.')
+    } finally {
+      setIsSaving(false)
     }
-  };
+  }
 
-  // Handlers for CGPA
-  const handleCalculateCgpa = () => {
-    setDisplayedCgpa(liveCgpa);
-    toast.success('CGPA Calculated!');
-  };
+  // Reset selected semester to auto-calculated marks
+  const handleResetToAuto = async () => {
+    const overrides: Record<string, string | null> = {}
+    currentSemCalc.subjects.forEach(sub => {
+      overrides[sub.id] = null
+      handleGradeChange(sub.id, null)
+    })
 
-  const handleCalculateAndSaveCgpa = async () => {
-    setDisplayedCgpa(liveCgpa);
-    setIsSavingCgpa(true);
-    const result = await saveCGPA(liveCgpa);
-    setIsSavingCgpa(false);
-    
-    if (result?.error) {
-      toast.error(result.error);
-    } else {
-      toast.success('CGPA calculated and saved to profile successfully!');
+    try {
+      await batchUpdateSubjectGrades(overrides)
+      toast.success('Reset all subjects in this semester to auto-calculated marks.')
+    } catch {
+      toast.error('Failed to reset grades.')
     }
-  };
+  }
+
+  // Save Baseline Settings
+  const handleSaveBaseline = async () => {
+    setIsSavingBaseline(true)
+    try {
+      const parsedCGPA = baselineCGPA ? parseFloat(baselineCGPA) : null
+      const parsedCredits = baselineCredits ? parseFloat(baselineCredits) : null
+      const parsedTarget = targetSGPA ? parseFloat(targetSGPA) : null
+
+      const res = await updateAcademicBaseline({
+        baselineCGPA: parsedCGPA,
+        baselineCredits: parsedCredits,
+        targetSGPA: parsedTarget
+      })
+
+      if (res?.error) {
+        toast.error(res.error)
+      } else {
+        toast.success('Academic baseline and target settings saved successfully!')
+        setShowBaselineSettings(false)
+      }
+    } catch {
+      toast.error('Failed to save settings.')
+    } finally {
+      setIsSavingBaseline(false)
+    }
+  }
 
   if (semesters.length === 0) {
     return (
-      <div className="mt-8 border rounded-lg p-12 text-center text-muted-foreground">
-        No semesters found. Add a semester and subjects to use the calculator.
-      </div>
-    );
+      <Card className="border-dashed border-2 bg-muted/10 p-12 text-center space-y-3">
+        <BookOpen className="h-10 w-10 text-muted-foreground mx-auto" />
+        <CardTitle>No Semesters Found</CardTitle>
+        <CardDescription>Add a semester and courses to start using the GPA Calculator engine.</CardDescription>
+        <Link href="/semesters" className="inline-block pt-2">
+          <Button>Set Up First Semester</Button>
+        </Link>
+      </Card>
+    )
   }
 
+  // Academic Standing Tier
+  const getStandingBadge = (gpa: number) => {
+    if (gpa >= 9.0) return { label: 'Outstanding (Honors)', color: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30' }
+    if (gpa >= 8.0) return { label: 'First Class with Distinction', color: 'bg-blue-500/10 text-blue-600 border-blue-500/30' }
+    if (gpa >= 6.5) return { label: 'First Class', color: 'bg-violet-500/10 text-violet-600 border-violet-500/30' }
+    if (gpa >= 5.0) return { label: 'Second Class', color: 'bg-amber-500/10 text-amber-600 border-amber-500/30' }
+    return { label: 'Academic Alert', color: 'bg-destructive/10 text-destructive border-destructive/30' }
+  }
+
+  const standing = getStandingBadge(cumulativeCGPA)
+
   return (
-    <div className="mt-6">
-      <Tabs defaultValue="sgpa" className="space-y-6">
-        <TabsList className="bg-muted/50 backdrop-blur-md border border-border/50 p-1 rounded-xl w-full grid grid-cols-2 h-auto sm:inline-flex sm:w-auto">
-          <TabsTrigger value="sgpa" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all px-2 sm:px-6 py-2 text-xs sm:text-sm">SGPA Calculator</TabsTrigger>
-          <TabsTrigger value="cgpa" className="rounded-lg data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all px-2 sm:px-6 py-2 text-xs sm:text-sm">CGPA Calculator</TabsTrigger>
-        </TabsList>
+    <div className="space-y-6">
+      {/* 1. Hero Stat Barometer */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Selected Semester SGPA */}
+        <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500/10 via-card to-background border-blue-500/20 shadow-sm">
+          <CardHeader className="pb-2">
+            <div className="flex justify-between items-start">
+              <CardDescription className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                Term SGPA
+              </CardDescription>
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-blue-500/30 text-blue-600 dark:text-blue-400 font-semibold">
+                {selectedSemester?.name}
+              </Badge>
+            </div>
+            <CardTitle className="text-4xl font-extrabold tracking-tight flex items-baseline gap-2">
+              <span>{currentSemCalc.sgpa.toFixed(2)}</span>
+              <span className="text-xs font-normal text-muted-foreground">/ 10.00</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground space-y-1 pt-0">
+            <div className="flex justify-between items-center text-[11px]">
+              <span>Semester Workload</span>
+              <span className="font-bold text-foreground">{currentSemCalc.totalCredits} Credits</span>
+            </div>
+          </CardContent>
+        </Card>
 
-        <TabsContent value="sgpa" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-12">
-            <div className="md:col-span-4 space-y-6 min-w-0">
-              <div className="grid grid-cols-1 gap-4">
-                <Card className="bg-blue-500/5 border-blue-500/20 text-center md:text-left">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-lg font-medium flex items-center justify-center md:justify-start gap-2">
-                      <Activity className="h-5 w-5 text-blue-500" />
-                      Current SGPA
-                    </CardTitle>
-                    <CardDescription>
-                      {displayedSgpa === savedSGPA ? 'Saved to Profile' : 'Calculated'}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-5xl font-bold">{displayedSgpa?.toFixed(2) || '0.00'}</div>
-                  </CardContent>
-                </Card>
-                <Card className="bg-emerald-500/5 border-emerald-500/20 text-center md:text-left">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-lg font-medium flex items-center justify-center md:justify-start gap-2">
-                      <TrendingUp className="h-5 w-5 text-emerald-500" />
-                      Predicted SGPA
-                    </CardTitle>
-                    <CardDescription>Based on live inputs</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold">{liveSgpa.toFixed(2)}</div>
-                  </CardContent>
-                </Card>
+        {/* Degree Cumulative CGPA */}
+        <Card className="relative overflow-hidden bg-gradient-to-br from-violet-500/10 via-card to-background border-violet-500/20 shadow-sm">
+          <CardHeader className="pb-2">
+            <div className="flex justify-between items-start">
+              <CardDescription className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                Cumulative CGPA
+              </CardDescription>
+              <Award className="h-4 w-4 text-violet-500" />
+            </div>
+            <CardTitle className="text-4xl font-extrabold tracking-tight flex items-baseline gap-2">
+              <span>{cumulativeCGPA.toFixed(2)}</span>
+              <span className="text-xs font-normal text-muted-foreground">/ 10.00</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground space-y-1 pt-0">
+            <div className="flex justify-between items-center text-[11px]">
+              <span>Total Degree Credits</span>
+              <span className="font-bold text-foreground">{totalCreditsAccumulated} Credits</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Academic Standing & Target */}
+        <Card className="relative overflow-hidden bg-gradient-to-br from-emerald-500/10 via-card to-background border-emerald-500/20 shadow-sm sm:col-span-2 lg:col-span-1">
+          <CardHeader className="pb-2">
+            <div className="flex justify-between items-start">
+              <CardDescription className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                Degree Standing
+              </CardDescription>
+              <Sparkles className="h-4 w-4 text-emerald-500" />
+            </div>
+            <CardTitle className="text-xl font-bold tracking-tight pt-1">
+              <Badge variant="outline" className={`text-xs px-2.5 py-1 font-semibold ${standing.color}`}>
+                {standing.label}
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xs text-muted-foreground space-y-1 pt-2">
+            <div className="flex justify-between items-center text-[11px]">
+              <span>Target SGPA: {parseFloat(targetSGPA || '8.0').toFixed(1)}</span>
+              <span className={currentSemCalc.sgpa >= parseFloat(targetSGPA || '8.0') ? 'text-emerald-500 font-bold' : 'text-amber-500 font-bold'}>
+                {currentSemCalc.sgpa >= parseFloat(targetSGPA || '8.0') ? '✓ Target Achieved' : `${(parseFloat(targetSGPA || '8.0') - currentSemCalc.sgpa).toFixed(2)} pts needed`}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* 2. Interactive Semester Switcher & Database Sync Bar */}
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 p-3.5 rounded-xl border bg-card/60 shadow-xs">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider shrink-0">
+            Select Term:
+          </span>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {semesters.map((sem) => {
+              const isSelected = sem.id === selectedSemesterId
+              return (
+                <Button
+                  key={sem.id}
+                  size="sm"
+                  variant={isSelected ? 'default' : 'outline'}
+                  onClick={() => setSelectedSemesterId(sem.id)}
+                  className={`text-xs h-8 px-3 rounded-lg ${isSelected ? 'font-bold shadow-xs' : 'text-muted-foreground'}`}
+                >
+                  {sem.name}
+                  {sem.status === 'active' && (
+                    <span className="ml-1.5 text-[9px] px-1 py-0 rounded bg-primary-foreground/20 text-current">
+                      Active
+                    </span>
+                  )}
+                </Button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setShowBaselineSettings(!showBaselineSettings)}
+            className="text-xs h-8"
+          >
+            <Settings2 className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
+            Transfer & Target Credits
+          </Button>
+
+          <Button
+            size="sm"
+            onClick={handleSaveToDatabase}
+            disabled={isSaving}
+            className="text-xs h-8 font-semibold shadow-xs"
+          >
+            {isSaving ? (
+              <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5 mr-1.5" />
+            )}
+            Sync to Supabase
+          </Button>
+        </div>
+      </div>
+
+      {/* Baseline & Target Credits Settings Drawer */}
+      {showBaselineSettings && (
+        <Card className="border border-primary/30 bg-primary/5 p-4 shadow-sm animate-in fade-in-50 duration-200">
+          <div className="space-y-3">
+            <div>
+              <h4 className="font-bold text-sm text-foreground flex items-center gap-1.5">
+                <Settings2 className="h-4 w-4 text-primary" />
+                Transfer Credits & Prior Baseline Configuration
+              </h4>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                If you joined university with transfer credits or started using Lumos mid-degree, enter your prior cumulative CGPA and credits below to automatically blend them into all degree calculations.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div>
+                <Label className="text-xs font-semibold">Prior Baseline CGPA</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="10"
+                  placeholder="e.g. 8.45"
+                  value={baselineCGPA}
+                  onChange={(e) => setBaselineCGPA(e.target.value)}
+                  className="h-8 text-xs mt-1"
+                />
               </div>
 
-              <div className="flex flex-col gap-3">
-                <Button className="w-full" variant="default" onClick={handleCalculateSgpa}>
-                  <Calculator className="mr-2 h-4 w-4" />
-                  Calculate SGPA
-                </Button>
-                <Button className="w-full" variant="outline" onClick={handleCalculateAndSaveSgpa} disabled={isSavingSgpa}>
-                  {isSavingSgpa ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                  Calculate & Save SGPA
-                </Button>
+              <div>
+                <Label className="text-xs font-semibold">Prior Baseline Credits</Label>
+                <Input
+                  type="number"
+                  step="1"
+                  min="0"
+                  placeholder="e.g. 40"
+                  value={baselineCredits}
+                  onChange={(e) => setBaselineCredits(e.target.value)}
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+
+              <div>
+                <Label className="text-xs font-semibold">Target Term SGPA</Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="10"
+                  placeholder="e.g. 8.5"
+                  value={targetSGPA}
+                  onChange={(e) => setTargetSGPA(e.target.value)}
+                  className="h-8 text-xs mt-1"
+                />
               </div>
             </div>
-            
-            <div className="md:col-span-8 min-w-0">
-              {computedActiveSemester && (
-                <Card className="overflow-hidden">
-                  <CardHeader className="text-center md:text-left flex flex-col md:flex-row md:items-center justify-between space-y-2 md:space-y-0">
-                    <div>
-                      <CardTitle>{computedActiveSemester.name} Subject Breakdown</CardTitle>
-                      <CardDescription>Active semester. Auto-calculated from marks. Use dropdowns for manual overrides.</CardDescription>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-0 sm:p-6 overflow-x-auto">
-                    <Table className="min-w-[500px]">
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Subject</TableHead>
-                          <TableHead className="w-[80px]">Credits</TableHead>
-                          <TableHead>Auto Grade</TableHead>
-                          <TableHead className="w-[140px]">Manual Grade</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {computedActiveSemester.subjects.map((subject: any) => {
-                          let components: CalculationComponent[] = [];
-                          if (subject.markingScheme?.components) {
-                            components = subject.markingScheme.components as CalculationComponent[];
-                          }
-                          const pct = calculateSubjectPercentage(subject.marks || [], components);
-                          const autoGrade = getGradeFromPercentage(pct, scaleRanges);
-                          const isOverridden = manualSgpaOverrides[subject.id] !== undefined;
 
-                          return (
-                            <TableRow key={subject.id} className={isOverridden ? "bg-muted/50" : ""}>
-                              <TableCell className="font-medium">
-                                <div>{subject.code}</div>
-                                <div className="text-xs text-muted-foreground line-clamp-1">{subject.name}</div>
-                              </TableCell>
-                              <TableCell>{subject.credits}</TableCell>
-                              <TableCell>
-                                <div className="font-semibold">{autoGrade}</div>
-                                <div className="text-xs text-muted-foreground">({pct.toFixed(1)}%)</div>
-                              </TableCell>
-                              <TableCell>
-                                <Select 
-                                  value={isOverridden ? manualSgpaOverrides[subject.id] : "auto"}
-                                  onValueChange={(val) => {
-                                    if (!val) return;
-                                    if (val === "auto") {
-                                      const newOverrides = { ...manualSgpaOverrides };
-                                      delete newOverrides[subject.id];
-                                      setManualSgpaOverrides(newOverrides);
-                                    } else {
-                                      setManualSgpaOverrides({ ...manualSgpaOverrides, [subject.id]: val });
-                                    }
-                                  }}
-                                >
-                                  <SelectTrigger className="h-8">
-                                    <SelectValue placeholder="Auto" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="auto">Auto ({autoGrade})</SelectItem>
-                                    {scaleRanges.map(g => (
-                                      <SelectItem key={g.grade} value={g.grade}>{g.grade}</SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              )}
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setShowBaselineSettings(false)}
+                className="text-xs h-7"
+              >
+                Cancel
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleSaveBaseline}
+                disabled={isSavingBaseline}
+                className="text-xs h-7 font-semibold"
+              >
+                {isSavingBaseline ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
+                Save Baseline Settings
+              </Button>
             </div>
           </div>
-        </TabsContent>
+        </Card>
+      )}
 
-        <TabsContent value="cgpa" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-12">
-            <div className="md:col-span-4 space-y-6 min-w-0">
-              <div className="grid grid-cols-1 gap-4">
-                <Card className="bg-violet-500/5 border-violet-500/20 text-center md:text-left">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-lg font-medium flex items-center justify-center md:justify-start gap-2">
-                      <Award className="h-5 w-5 text-violet-500" />
-                      Current CGPA
-                    </CardTitle>
-                    <CardDescription>
-                      {displayedCgpa === savedCGPA ? 'Saved to Profile' : 'Calculated'}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-5xl font-bold">{displayedCgpa?.toFixed(2) || '0.00'}</div>
-                  </CardContent>
-                </Card>
-                <Card className="bg-emerald-500/5 border-emerald-500/20 text-center md:text-left">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-lg font-medium flex items-center justify-center md:justify-start gap-2">
-                      <TrendingUp className="h-5 w-5 text-emerald-500" />
-                      Predicted CGPA
-                    </CardTitle>
-                    <CardDescription>Based on live inputs</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="text-3xl font-bold">{liveCgpa.toFixed(2)}</div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              <div className="flex flex-col gap-3">
-                <Button className="w-full" variant="default" onClick={handleCalculateCgpa}>
-                  <Calculator className="mr-2 h-4 w-4" />
-                  Calculate CGPA
-                </Button>
-                <Button className="w-full" variant="outline" onClick={handleCalculateAndSaveCgpa} disabled={isSavingCgpa}>
-                  {isSavingCgpa ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                  Calculate & Save CGPA
-                </Button>
-              </div>
+      {/* 3. Course Breakdown Table with Live Curve Manager */}
+      <Card className="border shadow-sm overflow-hidden">
+        <CardHeader className="pb-3">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+            <div>
+              <CardTitle className="text-lg font-bold flex items-center gap-2">
+                <SlidersHorizontal className="h-5 w-5 text-primary" />
+                {selectedSemester?.name} Course Performance & Curve Tuner
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Auto-calculated from logged marks. Use nudge buttons or grade dropdowns to test grading curves with live SGPA and CGPA recalculation.
+              </CardDescription>
             </div>
-            
-            <div className="md:col-span-8 space-y-6 min-w-0">
-              {computedSemestersForCgpa.map((computedSem) => (
-                <Card key={computedSem.id} className="overflow-hidden">
-                  <CardHeader className="text-center md:text-left flex flex-col md:flex-row md:items-center justify-between space-y-2 md:space-y-0">
-                    <div>
-                      <CardTitle>{computedSem.name}</CardTitle>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-semibold text-lg">SGPA: {computedSem.sgpa.toFixed(2)}</div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-0 sm:p-6 overflow-x-auto">
-                    <Table className="min-w-[500px]">
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Subject</TableHead>
-                          <TableHead className="w-[80px]">Credits</TableHead>
-                          <TableHead>Auto Grade</TableHead>
-                          <TableHead className="w-[140px]">Manual Grade</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {computedSem.subjects.map((subject: any) => {
-                          let components: CalculationComponent[] = [];
-                          if (subject.markingScheme?.components) {
-                            components = subject.markingScheme.components as CalculationComponent[];
-                          }
-                          const pct = calculateSubjectPercentage(subject.marks || [], components);
-                          const autoGrade = getGradeFromPercentage(pct, scaleRanges);
-                          const isOverridden = manualCgpaOverrides[subject.id] !== undefined;
 
-                          return (
-                            <TableRow key={subject.id} className={isOverridden ? "bg-muted/50" : ""}>
-                              <TableCell className="font-medium">
-                                <div>{subject.code}</div>
-                                <div className="text-xs text-muted-foreground line-clamp-1">{subject.name}</div>
-                              </TableCell>
-                              <TableCell>{subject.credits}</TableCell>
-                              <TableCell>
-                                <div className="font-semibold">{autoGrade}</div>
-                                <div className="text-xs text-muted-foreground">({pct.toFixed(1)}%)</div>
-                              </TableCell>
-                              <TableCell>
-                                <Select 
-                                  value={isOverridden ? manualCgpaOverrides[subject.id] : "auto"}
-                                  onValueChange={(val) => {
-                                    if (!val) return;
-                                    if (val === "auto") {
-                                      const newOverrides = { ...manualCgpaOverrides };
-                                      delete newOverrides[subject.id];
-                                      setManualCgpaOverrides(newOverrides);
-                                    } else {
-                                      setManualCgpaOverrides({ ...manualCgpaOverrides, [subject.id]: val });
-                                    }
-                                  }}
-                                >
-                                  <SelectTrigger className="h-8">
-                                    <SelectValue placeholder="Auto" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="auto">Auto ({autoGrade})</SelectItem>
-                                    {scaleRanges.map(g => (
-                                      <SelectItem key={g.grade} value={g.grade}>{g.grade}</SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </TableCell>
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleResetToAuto}
+              className="text-xs h-8 text-muted-foreground hover:text-foreground shrink-0"
+            >
+              <RotateCcw className="h-3.5 w-3.5 mr-1" />
+              Reset Term to Auto Marks
+            </Button>
           </div>
-        </TabsContent>
-      </Tabs>
+        </CardHeader>
+
+        <CardContent className="p-0 overflow-x-auto">
+          <Table className="min-w-[650px]">
+            <TableHeader className="bg-muted/40">
+              <TableRow>
+                <TableHead className="w-[180px] font-bold text-xs">Course</TableHead>
+                <TableHead className="w-[80px] font-bold text-xs text-center">Credits</TableHead>
+                <TableHead className="w-[120px] font-bold text-xs text-center">Logged Marks</TableHead>
+                <TableHead className="w-[120px] font-bold text-xs text-center">Auto Grade</TableHead>
+                <TableHead className="w-[160px] font-bold text-xs text-center">Curve & Override</TableHead>
+                <TableHead className="w-[100px] font-bold text-xs text-right pr-4">Effective GPA</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {currentSemCalc.subjects.map((sub) => {
+                const isOverridden = sub.isOverridden
+                const effectiveGpa = scaleRanges.find(g => g.grade === sub.effectiveGrade)?.gpaValue || 0
+
+                return (
+                  <TableRow
+                    key={sub.id}
+                    className={`transition-colors ${isOverridden ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-muted/30'}`}
+                  >
+                    {/* Course Code & Name */}
+                    <TableCell className="font-semibold text-xs py-3.5">
+                      <div className="text-foreground">{sub.code}</div>
+                      <div className="text-[11px] text-muted-foreground line-clamp-1 font-normal">{sub.name}</div>
+                    </TableCell>
+
+                    {/* Credits */}
+                    <TableCell className="text-center text-xs font-semibold py-3.5">
+                      <Badge variant="outline" className="text-[10px] px-2 py-0">
+                        {sub.credits} cr
+                      </Badge>
+                    </TableCell>
+
+                    {/* Logged Marks */}
+                    <TableCell className="text-center text-xs py-3.5">
+                      <span className="font-bold text-foreground">{sub.currentPercentage.toFixed(1)}%</span>
+                    </TableCell>
+
+                    {/* Auto Grade */}
+                    <TableCell className="text-center text-xs py-3.5">
+                      <Badge variant="secondary" className="text-xs font-bold px-2 py-0.5">
+                        Grade {sub.autoGrade}
+                      </Badge>
+                    </TableCell>
+
+                    {/* Curve & Override Controls */}
+                    <TableCell className="py-3.5">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          className="h-7 w-7 rounded-md"
+                          title="Curve Up (+1 Grade)"
+                          onClick={() => handleNudge(sub.id, sub.effectiveGrade, 'up')}
+                        >
+                          <ArrowUp className="h-3.5 w-3.5 text-emerald-500" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="outline"
+                          className="h-7 w-7 rounded-md"
+                          title="Curve Down (-1 Grade)"
+                          onClick={() => handleNudge(sub.id, sub.effectiveGrade, 'down')}
+                        >
+                          <ArrowDown className="h-3.5 w-3.5 text-destructive" />
+                        </Button>
+
+                        <div className="w-[105px]">
+                          <Select
+                            value={sub.isOverridden ? (subjectOverrides[sub.id] || 'auto') : 'auto'}
+                            onValueChange={(val) => handleGradeChange(sub.id, val)}
+                          >
+                            <SelectTrigger className="h-7 text-xs font-semibold px-2">
+                              <SelectValue placeholder="Auto">
+                                {sub.isOverridden ? `${sub.effectiveGrade} (Manual)` : 'Auto'}
+                              </SelectValue>
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="auto">Auto ({sub.autoGrade})</SelectItem>
+                              {scaleRanges.map((g) => (
+                                <SelectItem key={g.grade} value={g.grade}>
+                                  {g.grade} ({g.gpaValue} pts)
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    </TableCell>
+
+                    {/* Effective GPA Points */}
+                    <TableCell className="text-right pr-4 text-xs font-bold py-3.5">
+                      <span className={isOverridden ? 'text-primary' : 'text-foreground'}>
+                        {effectiveGpa.toFixed(1)} pts
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
-  );
+  )
 }
