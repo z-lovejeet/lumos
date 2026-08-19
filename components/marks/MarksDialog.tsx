@@ -1,11 +1,11 @@
 'use client'
 
 import * as React from 'react'
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
+import { Loader2, PenTool, CheckCircle2, Sparkles } from 'lucide-react'
 import { upsertMarks } from '@/app/(app)/marks/actions'
 
 import { Button } from '@/components/ui/button'
@@ -27,6 +27,9 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
+import { Progress } from '@/components/ui/progress'
+import { toast } from 'sonner'
 
 interface MarksDialogProps {
   subject: any
@@ -34,7 +37,6 @@ interface MarksDialogProps {
   onSuccess?: () => void
 }
 
-// Generate schema dynamically based on components? Actually we can just use a generic array schema
 const marksFormSchema = z.object({
   marks: z.array(z.object({
     componentName: z.string(),
@@ -50,18 +52,19 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
   const [open, setOpen] = useState(false)
   const [isPending, setIsPending] = useState(false)
 
-  // Merge marking scheme components with existing marks
   const schemeComponents = subject.markingScheme?.components || []
   
-  const defaultMarks = schemeComponents.map((comp: any) => {
-    const existingMark = subject.marks?.find((m: any) => m.componentName === comp.name)
-    return {
-      componentName: comp.name,
-      maxMarks: comp.maxMarks || 100,
-      obtainedMarks: existingMark?.obtainedMarks ?? null,
-      examDate: existingMark?.examDate ? new Date(existingMark.examDate).toISOString().split('T')[0] : ''
-    }
-  })
+  const defaultMarks = useMemo(() => {
+    return schemeComponents.map((comp: any) => {
+      const existingMark = subject.marks?.find((m: any) => m.componentName === comp.name)
+      return {
+        componentName: comp.name,
+        maxMarks: comp.maxMarks || 100,
+        obtainedMarks: existingMark?.obtainedMarks ?? null,
+        examDate: existingMark?.examDate ? new Date(existingMark.examDate).toISOString().split('T')[0] : ''
+      }
+    })
+  }, [schemeComponents, subject.marks])
 
   const form = useForm<MarksFormValues>({
     resolver: zodResolver(marksFormSchema),
@@ -75,10 +78,32 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
     name: 'marks',
   })
 
+  const watchMarks = form.watch('marks')
+
+  // Live preview percentage
+  const previewPercentage = useMemo(() => {
+    let earnedWeighted = 0
+    let evaluatedWeight = 0
+
+    schemeComponents.forEach((comp: any) => {
+      const currentMark = watchMarks.find(m => m.componentName === comp.name)
+      if (currentMark && currentMark.obtainedMarks !== null && !isNaN(currentMark.obtainedMarks)) {
+        const ratio = currentMark.obtainedMarks / (comp.maxMarks || 100)
+        earnedWeighted += ratio * comp.weight
+        evaluatedWeight += comp.weight
+      }
+    })
+
+    return {
+      percentage: evaluatedWeight > 0 ? (earnedWeighted / evaluatedWeight) * 100 : 0,
+      evaluatedWeight,
+      totalEarned: earnedWeighted
+    }
+  }, [watchMarks, schemeComponents])
+
   async function onSubmit(data: MarksFormValues) {
     setIsPending(true)
     
-    // Convert nulls and empty strings correctly
     const cleanData = data.marks.map(m => ({
       ...m,
       obtainedMarks: isNaN(m.obtainedMarks as any) || m.obtainedMarks === null ? null : Number(m.obtainedMarks),
@@ -90,93 +115,135 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
 
       if (res?.error) {
         form.setError('root', { message: res.error })
+        toast.error(res.error)
       } else {
         setOpen(false)
+        toast.success(`Marks saved for ${subject.code}`)
         if (onSuccess) onSuccess()
       }
     } catch (error) {
       form.setError('root', { message: 'An unexpected error occurred' })
+      toast.error('Failed to save marks')
     } finally {
       setIsPending(false)
     }
   }
 
-  // Handle dialog opening to reset form state in case external data changed
   React.useEffect(() => {
     if (open) {
       form.reset({ marks: defaultMarks })
     }
-  }, [open, subject])
+  }, [open, defaultMarks, form])
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={trigger || <Button variant="outline" size="sm">Enter Marks</Button>} />
-      <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
+      <DialogTrigger render={trigger || (
+        <Button size="sm" variant="outline" className="w-full text-xs h-8 font-semibold shadow-xs">
+          <PenTool className="h-3.5 w-3.5 mr-1.5" />
+          Enter Marks
+        </Button>
+      )} />
+      <DialogContent className="sm:max-w-[560px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Enter Marks: {subject.name}</DialogTitle>
-          <DialogDescription>
+          <div className="flex items-center gap-2">
+            <DialogTitle className="text-lg font-bold">
+              {subject.code} — Marks Entry
+            </DialogTitle>
+            <Badge variant="outline" className="text-[10px] font-bold">
+              {subject.credits} Credits
+            </Badge>
+          </div>
+          <DialogDescription className="text-xs">
             {subject.markingScheme 
               ? `Scheme: ${subject.markingScheme.name}` 
-              : 'No marking scheme attached to this subject!'}
+              : 'No marking scheme attached.'}
           </DialogDescription>
         </DialogHeader>
 
         {!subject.markingScheme || schemeComponents.length === 0 ? (
-          <div className="py-6 text-center text-muted-foreground">
-            Please attach a Marking Scheme to this subject first to enter marks.
+          <div className="py-8 text-center text-xs text-muted-foreground space-y-2">
+            <p>Please attach a Marking Scheme to this course before logging marks.</p>
           </div>
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="space-y-4">
+              {/* Live Preview Header */}
+              <div className="p-3 rounded-lg border bg-primary/5 space-y-2">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-semibold text-foreground flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    Live Evaluated Score:
+                  </span>
+                  <span className="font-extrabold text-primary text-sm">
+                    {previewPercentage.percentage.toFixed(1)}% 
+                    <span className="text-[11px] font-normal text-muted-foreground ml-1">
+                      ({previewPercentage.totalEarned.toFixed(1)} / {previewPercentage.evaluatedWeight}% weight)
+                    </span>
+                  </span>
+                </div>
+                <Progress value={previewPercentage.evaluatedWeight} className="h-1.5 rounded-full" />
+              </div>
+
+              {/* Assessment Rows */}
+              <div className="space-y-2.5">
                 {fields.map((field, index) => {
                   const compConfig = schemeComponents.find((c: any) => c.name === field.componentName)
                   const weight = compConfig?.weight || 0
 
                   return (
-                    <div key={field.id} className="flex gap-4 items-center bg-muted/30 p-3 rounded-lg border">
-                      <div className="flex-1">
-                        <div className="font-semibold text-sm">{field.componentName}</div>
-                        <div className="text-xs text-muted-foreground">Weight: {weight}% | Max: {field.maxMarks}</div>
+                    <div key={field.id} className="p-3 rounded-lg border bg-card/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bold text-xs text-foreground truncate">
+                          {field.componentName}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                          <span>Weight: <strong>{weight}%</strong></span>
+                          <span>•</span>
+                          <span>Max: <strong>{field.maxMarks} marks</strong></span>
+                        </div>
                       </div>
                       
-                      <FormField
-                        control={form.control}
-                        name={`marks.${index}.obtainedMarks`}
-                        render={({ field: inputField }) => (
-                          <FormItem className="w-24">
-                            <FormControl>
-                              <Input 
-                                type="number" 
-                                step="0.5"
-                                placeholder="Marks"
-                                value={inputField.value ?? ''}
-                                onChange={e => {
-                                  const val = e.target.value === '' ? null : parseFloat(e.target.value)
-                                  inputField.onChange(val)
-                                }}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name={`marks.${index}.examDate`}
-                        render={({ field: inputField }) => (
-                          <FormItem className="w-32">
-                            <FormControl>
-                              <Input 
-                                type="date"
-                                {...inputField}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <div className="flex items-center gap-2">
+                        <FormField
+                          control={form.control}
+                          name={`marks.${index}.obtainedMarks`}
+                          render={({ field: inputField }) => (
+                            <FormItem className="w-24">
+                              <FormControl>
+                                <Input 
+                                  type="number" 
+                                  step="0.5"
+                                  placeholder="Score"
+                                  className="text-xs h-8"
+                                  value={inputField.value ?? ''}
+                                  onChange={e => {
+                                    const val = e.target.value === '' ? null : parseFloat(e.target.value)
+                                    inputField.onChange(val)
+                                  }}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={form.control}
+                          name={`marks.${index}.examDate`}
+                          render={({ field: inputField }) => (
+                            <FormItem className="w-32">
+                              <FormControl>
+                                <Input 
+                                  type="date"
+                                  className="text-xs h-8"
+                                  {...inputField}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
                     </div>
                   )
                 })}
@@ -188,10 +255,10 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
                 </p>
               )}
 
-              <DialogFooter>
-                <Button type="submit" disabled={isPending}>
+              <DialogFooter className="pt-2">
+                <Button type="submit" disabled={isPending} className="w-full sm:w-auto font-semibold">
                   {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Save Marks
+                  Save Assessment Marks
                 </Button>
               </DialogFooter>
             </form>
