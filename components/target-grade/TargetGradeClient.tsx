@@ -1,102 +1,86 @@
-'use client';
+'use client'
 
-import { useState, useMemo } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { SimulatorInputs } from './SimulatorInputs';
-import { StrategyDisplay } from './StrategyDisplay';
-
-type ComponentScheme = { name: string; maxMarks: number; weight: number; isOptional?: boolean };
-
-export type SubjectPredictionDTO = {
-  id: string;
-  name: string;
-  code: string;
-  markingScheme: { components: ComponentScheme[] } | null;
-  marks: { componentName: string; obtainedMarks: number | null }[];
-};
-
-export type GradeScaleEntry = {
-  grade: string;
-  minPercent: number;
-  point?: number;
-};
+import { useState } from 'react'
+import { CourseTargetOptimizer } from './CourseTargetOptimizer'
+import { SemesterTargetPlanner } from './SemesterTargetPlanner'
+import { DegreeTargetForecaster } from './DegreeTargetForecaster'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { GradeRange } from '@/lib/calculations/sgpa'
+import { Target, Scale, GraduationCap } from 'lucide-react'
 
 interface TargetGradeClientProps {
-  subjects: SubjectPredictionDTO[];
-  gradeScale: GradeScaleEntry[];
+  semesters: any[]
+  gradeScale: GradeRange[]
+  currentCgpa: number
+  totalCreditsCompleted: number
+  baselineSettings?: {
+    baselineCGPA?: number | null
+    baselineCredits?: number | null
+    targetSGPA?: number | null
+    targetCGPA?: number | null
+  }
 }
 
-export function TargetGradeClient({ subjects, gradeScale }: TargetGradeClientProps) {
-  const [selectedSubjectId, setSelectedSubjectId] = useState<string>('');
-  
-  // This state holds the marks the user is playing around with.
-  // Record<componentName, inputtedMark | null>
-  const [simulatedMarks, setSimulatedMarks] = useState<Record<string, number | null>>({});
-
-  const selectedSubject = useMemo(() => {
-    return subjects.find(s => s.id === selectedSubjectId) || null;
-  }, [subjects, selectedSubjectId]);
-
-  const handleSubjectSelect = (val: string) => {
-    setSelectedSubjectId(val);
-    setSimulatedMarks({});
-  };
+export function TargetGradeClient({
+  semesters,
+  gradeScale,
+  currentCgpa,
+  totalCreditsCompleted,
+  baselineSettings
+}: TargetGradeClientProps) {
+  const activeSemester = semesters.find(s => s.status === 'active') || semesters[semesters.length - 1]
+  const [selectedSemesterId, setSelectedSemesterId] = useState<string>(activeSemester?.id || semesters[0]?.id || '')
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7 mt-4">
-      <Card className="lg:col-span-3 h-fit">
-        <CardHeader>
-          <CardTitle>Subject Selection</CardTitle>
-          <CardDescription>
-            Select a subject to start simulating your grades.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium leading-none">Select Subject</label>
-            <Select value={selectedSubjectId} onValueChange={handleSubjectSelect}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a subject...">
-                  {selectedSubject ? `${selectedSubject.code} - ${selectedSubject.name}` : null}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {subjects.map(subject => (
-                  <SelectItem key={subject.id} value={subject.id}>
-                    {subject.code} - {subject.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+    <div className="space-y-6">
+      {/* 3-Tier Target Tabs */}
+      <Tabs defaultValue="course" className="space-y-6">
+        <TabsList className="bg-muted/60 p-1 rounded-xl grid grid-cols-3 w-full sm:w-auto h-auto">
+          <TabsTrigger value="course" className="text-xs font-semibold py-2 px-4">
+            <Target className="h-4 w-4 mr-2" />
+            Course Optimizer
+          </TabsTrigger>
+          <TabsTrigger value="semester" className="text-xs font-semibold py-2 px-4">
+            <Scale className="h-4 w-4 mr-2" />
+            Semester SGPA Planner
+          </TabsTrigger>
+          <TabsTrigger value="degree" className="text-xs font-semibold py-2 px-4">
+            <GraduationCap className="h-4 w-4 mr-2" />
+            Degree CGPA Forecaster
+          </TabsTrigger>
+        </TabsList>
 
-          {selectedSubject && (
-            <SimulatorInputs 
-              subject={selectedSubject} 
-              simulatedMarks={simulatedMarks}
-              setSimulatedMarks={setSimulatedMarks}
-            />
-          )}
-        </CardContent>
-      </Card>
-
-      <div className="lg:col-span-4 h-fit">
-        {selectedSubject ? (
-          <StrategyDisplay 
-            subject={selectedSubject}
-            simulatedMarks={simulatedMarks}
+        {/* Tab 1: Course-Level Target Optimizer */}
+        <TabsContent value="course" className="pt-1">
+          <CourseTargetOptimizer
+            semesters={semesters}
             gradeScale={gradeScale}
+            selectedSemesterId={selectedSemesterId}
+            onSemesterChange={setSelectedSemesterId}
           />
-        ) : (
-          <Card className="h-[300px] flex items-center justify-center border-dashed">
-            <div className="text-center space-y-2">
-              <h3 className="font-medium text-lg">No Subject Selected</h3>
-              <p className="text-sm text-muted-foreground">Select a subject on the left to view strategies.</p>
-            </div>
-          </Card>
-        )}
-      </div>
+        </TabsContent>
+
+        {/* Tab 2: Semester SGPA Planner */}
+        <TabsContent value="semester" className="pt-1">
+          <SemesterTargetPlanner
+            semesters={semesters}
+            gradeScale={gradeScale}
+            selectedSemesterId={selectedSemesterId}
+            onSemesterChange={setSelectedSemesterId}
+            initialTargetSgpa={baselineSettings?.targetSGPA || 8.5}
+          />
+        </TabsContent>
+
+        {/* Tab 3: Degree CGPA Forecaster */}
+        <TabsContent value="degree" className="pt-1">
+          <DegreeTargetForecaster
+            currentCgpa={currentCgpa}
+            completedCredits={totalCreditsCompleted}
+            baselineCredits={baselineSettings?.baselineCredits}
+            initialTargetCgpa={baselineSettings?.targetCGPA || 8.5}
+          />
+        </TabsContent>
+      </Tabs>
     </div>
-  );
+  )
 }
