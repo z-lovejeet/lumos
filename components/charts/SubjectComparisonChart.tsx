@@ -1,8 +1,9 @@
 'use client';
 
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CustomTooltip } from './CustomTooltip';
+import { BarChart3 } from 'lucide-react';
 
 interface SubjectComparisonChartProps {
   data: {
@@ -15,65 +16,67 @@ interface SubjectComparisonChartProps {
 export function SubjectComparisonChart({ data }: SubjectComparisonChartProps) {
   if (!data || data.length === 0) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Subject Performance</CardTitle>
-          <CardDescription>Comparison across current subjects</CardDescription>
+      <Card className="border border-border/60 shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base font-bold flex items-center gap-2">
+            <BarChart3 className="h-4 w-4 text-primary" />
+            Subject Score Distribution
+          </CardTitle>
+          <CardDescription className="text-xs">Comparative percentage standing across current subjects</CardDescription>
         </CardHeader>
-        <CardContent className="h-[300px] flex items-center justify-center text-muted-foreground">
-          No data available yet.
+        <CardContent className="h-[280px] flex items-center justify-center text-xs text-muted-foreground">
+          No subject data available.
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Subject Performance</CardTitle>
-        <CardDescription>Percentage comparison across current subjects</CardDescription>
+    <Card className="border border-border/60 shadow-sm overflow-hidden">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base font-bold flex items-center gap-2">
+          <BarChart3 className="h-4 w-4 text-primary" />
+          Subject Score Distribution
+        </CardTitle>
+        <CardDescription className="text-xs">Comparative percentage standing across current subjects</CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="h-[300px] w-full">
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" strokeOpacity={0.4} />
+      <CardContent className="pt-2">
+        <div className="h-[280px] w-full min-w-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 15, right: 15, left: -25, bottom: 0 }}>
+              <defs>
+                <linearGradient id="colorBarSubject" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.9} />
+                  <stop offset="100%" stopColor="#2563eb" stopOpacity={0.6} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" strokeOpacity={0.5} />
               <XAxis 
                 dataKey="subject" 
                 stroke="var(--muted-foreground)" 
-                fontSize={12} 
+                fontSize={11} 
                 tickLine={false} 
                 axisLine={false} 
-                tickMargin={10}
-                tickFormatter={(value) => value?.length > 10 ? value.substring(0, 10) + '...' : value || ''}
+                tickMargin={8}
+                tickFormatter={(value) => value.length > 9 ? value.substring(0, 8) + '…' : value}
               />
               <YAxis 
                 stroke="var(--muted-foreground)" 
-                fontSize={12} 
+                fontSize={11} 
                 tickLine={false} 
                 axisLine={false} 
-                domain={[0, 100]}
+                domain={[0, 100]} 
                 tickFormatter={(value) => `${value}%`}
-                tickMargin={10}
+                tickMargin={8}
               />
-              <Tooltip cursor={{ fill: 'hsl(var(--muted))', opacity: 0.2 }} content={<CustomTooltip />} />
-              <Legend wrapperStyle={{ fontSize: '12px' }} />
+              <Tooltip content={<CustomTooltip />} />
               <Bar 
-                name="Your Score"
                 dataKey="percentage" 
-                fill="var(--chart-1)" 
+                name="Score"
+                fill="url(#colorBarSubject)" 
                 radius={[6, 6, 0, 0]} 
-                maxBarSize={50}
+                maxBarSize={45} 
               />
-              {data.some(d => d.classAverage !== undefined) && (
-                <Bar 
-                  name="Class Average"
-                  dataKey="classAverage" 
-                  fill="var(--chart-4)" 
-                  radius={[6, 6, 0, 0]} 
-                  maxBarSize={50}
-                />
-              )}
             </BarChart>
           </ResponsiveContainer>
         </div>

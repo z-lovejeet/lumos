@@ -3,6 +3,7 @@
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ZAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CustomTooltip } from './CustomTooltip';
+import { Layers } from 'lucide-react';
 
 interface CreditWeightedChartProps {
   data: {
@@ -15,67 +16,72 @@ interface CreditWeightedChartProps {
 export function CreditWeightedChart({ data }: CreditWeightedChartProps) {
   if (!data || data.length === 0) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Credit vs Performance</CardTitle>
-          <CardDescription>Visualizing subject impact</CardDescription>
+      <Card className="border border-border/60 shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base font-bold flex items-center gap-2">
+            <Layers className="h-4 w-4 text-violet-500" />
+            Credit Weight vs Performance
+          </CardTitle>
+          <CardDescription className="text-xs">Bubble size represents credit impact on final SGPA</CardDescription>
         </CardHeader>
-        <CardContent className="h-[300px] flex items-center justify-center text-muted-foreground">
-          No data available yet.
+        <CardContent className="h-[280px] flex items-center justify-center text-xs text-muted-foreground">
+          No credit-weighted data available.
         </CardContent>
       </Card>
     );
   }
 
-  // Define bubble sizes based on credits. ZAxis handles the radius.
-  // We'll map credits to a reasonable range, e.g., 100 to 1000.
-  const minCredits = Math.min(...data.map(d => d.credits));
-  const maxCredits = Math.max(...data.map(d => d.credits));
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Credit vs Performance</CardTitle>
-        <CardDescription>Size represents credit weight</CardDescription>
+    <Card className="border border-border/60 shadow-sm overflow-hidden">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base font-bold flex items-center gap-2">
+          <Layers className="h-4 w-4 text-violet-500" />
+          Credit Weight vs Performance Impact
+        </CardTitle>
+        <CardDescription className="text-xs">
+          Bubble size indicates course credit weighting (larger bubbles have higher mathematical impact on SGPA)
+        </CardDescription>
       </CardHeader>
-      <CardContent>
-        <div className="h-[300px] w-full">
-          <ResponsiveContainer width="100%" height={300}>
-            <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: -20 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} className="stroke-muted" />
+      <CardContent className="pt-2">
+        <div className="h-[280px] w-full min-w-0">
+          <ResponsiveContainer width="100%" height="100%">
+            <ScatterChart margin={{ top: 20, right: 20, bottom: 10, left: -25 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" strokeOpacity={0.5} />
               <XAxis 
                 type="category" 
                 dataKey="subject" 
                 name="Subject" 
-                stroke="#888888" 
-                fontSize={12} 
+                stroke="var(--muted-foreground)" 
+                fontSize={11} 
                 tickLine={false} 
                 axisLine={false} 
-                tickFormatter={(value) => value?.length > 8 ? value.substring(0, 8) + '...' : value || ''}
+                tickMargin={8}
+                tickFormatter={(value) => value?.length > 8 ? value.substring(0, 8) + '…' : value || ''}
               />
               <YAxis 
                 type="number" 
                 dataKey="percentage" 
                 name="Performance" 
                 domain={[0, 100]} 
-                stroke="#888888" 
-                fontSize={12} 
+                stroke="var(--muted-foreground)" 
+                fontSize={11} 
                 tickLine={false} 
                 axisLine={false} 
+                tickMargin={8}
                 tickFormatter={(value) => `${value}%`}
               />
               <ZAxis 
                 type="number" 
                 dataKey="credits" 
                 name="Credits" 
-                range={[200, 1500]} // Controls the min and max area of the circles
+                range={[250, 1200]} 
               />
               <Tooltip cursor={{ strokeDasharray: '3 3' }} content={<CustomTooltip />} />
               <Scatter 
-                name="Subjects" 
+                name="Courses" 
                 data={data} 
-                fill="var(--chart-2)" 
-                fillOpacity={0.7}
+                fill="#8b5cf6" 
+                fillOpacity={0.8}
               />
             </ScatterChart>
           </ResponsiveContainer>

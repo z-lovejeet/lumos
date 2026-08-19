@@ -314,14 +314,9 @@ export function DashboardClient({
         </TabsContent>
       </Tabs>
 
-      {/* 4. Action Hub & Risk Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8">
-          <DashboardActionHub />
-        </div>
-        <div className="lg:col-span-4">
-          <RiskAlerts health={activeMetrics.healthAnalysis} />
-        </div>
+      {/* 4. Action Hub (Full Width) */}
+      <div className="w-full">
+        <DashboardActionHub />
       </div>
     </div>
   )
