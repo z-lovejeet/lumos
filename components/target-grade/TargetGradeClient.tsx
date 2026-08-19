@@ -35,20 +35,22 @@ export function TargetGradeClient({
     <div className="space-y-6">
       {/* 3-Tier Target Tabs */}
       <Tabs defaultValue="course" className="space-y-6">
-        <TabsList className="bg-muted/60 p-1 rounded-xl grid grid-cols-3 w-full sm:w-auto h-auto">
-          <TabsTrigger value="course" className="text-xs font-semibold py-2 px-4">
-            <Target className="h-4 w-4 mr-2" />
-            Course Optimizer
-          </TabsTrigger>
-          <TabsTrigger value="semester" className="text-xs font-semibold py-2 px-4">
-            <Scale className="h-4 w-4 mr-2" />
-            Semester SGPA Planner
-          </TabsTrigger>
-          <TabsTrigger value="degree" className="text-xs font-semibold py-2 px-4">
-            <GraduationCap className="h-4 w-4 mr-2" />
-            Degree CGPA Forecaster
-          </TabsTrigger>
-        </TabsList>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <TabsList className="bg-muted/60 p-1 rounded-xl grid grid-cols-3 w-full sm:w-auto h-auto">
+            <TabsTrigger value="course" className="text-xs font-semibold py-1.5 px-3">
+              <Target className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+              Course Optimizer
+            </TabsTrigger>
+            <TabsTrigger value="semester" className="text-xs font-semibold py-1.5 px-3">
+              <Scale className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+              Semester Planner
+            </TabsTrigger>
+            <TabsTrigger value="degree" className="text-xs font-semibold py-1.5 px-3">
+              <GraduationCap className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+              Degree Forecaster
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         {/* Tab 1: Course-Level Target Optimizer */}
         <TabsContent value="course" className="pt-1">
