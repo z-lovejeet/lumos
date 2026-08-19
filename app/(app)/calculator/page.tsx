@@ -17,7 +17,7 @@ export default async function CalculatorPage() {
     redirect('/login');
   }
 
-  const [semesters, dbUser] = await Promise.all([
+  const [semesters, gradeScaleRecord, dbUser] = await Promise.all([
     prisma.semester.findMany({
       where: { userId: user.id },
       include: {
@@ -30,11 +30,18 @@ export default async function CalculatorPage() {
       },
       orderBy: { number: 'asc' }
     }),
+    prisma.gradeScale.findFirst({
+      where: { userId: user.id, isActive: true }
+    }),
     prisma.user.findUnique({
       where: { id: user.id },
       select: { settings: true }
     })
   ]);
+
+  const rawGradeScale = (gradeScaleRecord && gradeScaleRecord.grades) 
+    ? (gradeScaleRecord.grades as any[]) 
+    : defaultGradeScale;
 
   const userSettings = dbUser?.settings as any || {};
 
@@ -51,7 +58,7 @@ export default async function CalculatorPage() {
 
       <CalculatorClient 
         semesters={semesters} 
-        gradeScale={defaultGradeScale as any} 
+        gradeScale={rawGradeScale as any} 
         savedSGPA={userSettings.savedSGPA}
         savedCGPA={userSettings.savedCGPA}
       />

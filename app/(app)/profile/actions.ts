@@ -58,6 +58,126 @@ export async function updateProfile(formData: FormData) {
   }
 }
 
+/**
+ * Updates or clears a single subject's manual grade override (e.g. 'A+', 'B', or null for Auto).
+ */
+export async function updateSubjectSavedGrade(subjectId: string, grade: string | null) {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+      return { error: 'Unauthorized. Please log in.' };
+    }
+
+    const normalizedGrade = grade === 'auto' || !grade ? null : grade;
+
+    await prisma.subject.update({
+      where: {
+        id: subjectId,
+        userId: user.id
+      },
+      data: {
+        savedGrade: normalizedGrade
+      }
+    });
+
+    revalidatePath('/dashboard');
+    revalidatePath('/calculator');
+    revalidatePath('/health');
+    revalidatePath('/compare');
+    revalidatePath('/marks');
+    return { success: true, savedGrade: normalizedGrade };
+  } catch (error) {
+    console.error('Failed to update subject grade override:', error);
+    return { error: 'Failed to update grade override.' };
+  }
+}
+
+/**
+ * Batch updates manual grade overrides for multiple subjects at once.
+ */
+export async function batchUpdateSubjectGrades(overrides: Record<string, string | null>) {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+      return { error: 'Unauthorized. Please log in.' };
+    }
+
+    const promises = Object.entries(overrides).map(([subjectId, grade]) => {
+      const normalizedGrade = grade === 'auto' || !grade ? null : grade;
+      return prisma.subject.update({
+        where: { id: subjectId, userId: user.id },
+        data: { savedGrade: normalizedGrade }
+      });
+    });
+
+    await Promise.all(promises);
+
+    revalidatePath('/dashboard');
+    revalidatePath('/calculator');
+    revalidatePath('/health');
+    revalidatePath('/compare');
+    revalidatePath('/marks');
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to batch update subject grades:', error);
+    return { error: 'Failed to update grades.' };
+  }
+}
+
+/**
+ * Updates academic target and prior baseline credits / CGPA in user settings.
+ */
+export async function updateAcademicBaseline(data: {
+  baselineCGPA?: number | null;
+  baselineCredits?: number | null;
+  targetSGPA?: number | null;
+  targetCGPA?: number | null;
+}) {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user || !user.email) {
+      return { error: 'Unauthorized. Please log in.' };
+    }
+
+    const dbUser = await prisma.user.findUnique({
+      where: { email: user.email },
+      select: { settings: true }
+    });
+
+    const currentSettings = typeof dbUser?.settings === 'object' && dbUser.settings !== null 
+      ? (dbUser.settings as Record<string, any>) 
+      : {};
+
+    const updatedSettings = {
+      ...currentSettings,
+      ...(data.baselineCGPA !== undefined ? { baselineCGPA: data.baselineCGPA } : {}),
+      ...(data.baselineCredits !== undefined ? { baselineCredits: data.baselineCredits } : {}),
+      ...(data.targetSGPA !== undefined ? { targetSGPA: data.targetSGPA } : {}),
+      ...(data.targetCGPA !== undefined ? { targetCGPA: data.targetCGPA } : {})
+    };
+
+    await prisma.user.update({
+      where: { email: user.email },
+      data: { settings: updatedSettings }
+    });
+
+    revalidatePath('/dashboard');
+    revalidatePath('/calculator');
+    revalidatePath('/health');
+    revalidatePath('/profile');
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to update academic baseline:', error);
+    return { error: 'Failed to update settings.' };
+  }
+}
+
 export async function saveCGPA(cgpa: number) {
   try {
     const supabase = await createClient();
@@ -97,6 +217,7 @@ export async function saveCGPA(cgpa: number) {
     return { error: 'Failed to save CGPA. Please try again.' };
   }
 }
+
 export async function saveSGPA(sgpa: number, manualOverrides?: Record<string, string>) {
   try {
     const supabase = await createClient();
@@ -106,32 +227,12 @@ export async function saveSGPA(sgpa: number, manualOverrides?: Record<string, st
       return { error: 'Unauthorized. Please log in.' };
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { email: user.email },
-      select: { settings: true }
-    });
-
-    if (!dbUser) return { error: 'User not found' };
-
-    const settings = typeof dbUser.settings === 'object' && dbUser.settings !== null 
-      ? dbUser.settings 
-      : {};
-
-    await prisma.user.update({
-      where: { email: user.email },
-      data: {
-        settings: {
-          ...(settings as any),
-          savedSGPA: sgpa
-        }
-      }
-    });
-
     if (manualOverrides && Object.keys(manualOverrides).length > 0) {
       const updatePromises = Object.entries(manualOverrides).map(([subjectId, grade]) => {
+        const normalizedGrade = grade === 'auto' || !grade ? null : grade;
         return prisma.subject.update({
-          where: { id: subjectId },
-          data: { savedGrade: grade }
+          where: { id: subjectId, userId: user.id },
+          data: { savedGrade: normalizedGrade }
         });
       });
       await Promise.all(updatePromises);

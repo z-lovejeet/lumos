@@ -38,8 +38,26 @@ export function CalculatorClient({ semesters, gradeScale, savedSGPA, savedCGPA }
   const activeSemester = semesters.find(s => s.status === 'active') || semesters[semesters.length - 1];
 
   // Manual overrides mapping: { subjectId: gradeString }
-  const [manualSgpaOverrides, setManualSgpaOverrides] = useState<Record<string, string>>({});
-  const [manualCgpaOverrides, setManualCgpaOverrides] = useState<Record<string, string>>({});
+  const [manualSgpaOverrides, setManualSgpaOverrides] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    if (activeSemester?.subjects) {
+      activeSemester.subjects.forEach((sub: any) => {
+        if (sub.savedGrade) initial[sub.id] = sub.savedGrade;
+      });
+    }
+    return initial;
+  });
+  const [manualCgpaOverrides, setManualCgpaOverrides] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    semesters.forEach((sem: any) => {
+      if (sem.subjects) {
+        sem.subjects.forEach((sub: any) => {
+          if (sub.savedGrade) initial[sub.id] = sub.savedGrade;
+        });
+      }
+    });
+    return initial;
+  });
   
   const [isSavingSgpa, setIsSavingSgpa] = useState(false);
   const [isSavingCgpa, setIsSavingCgpa] = useState(false);

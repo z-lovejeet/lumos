@@ -1,0 +1,328 @@
+'use client'
+
+import { useState, useMemo } from 'react'
+import { HeroMetricsBarometer } from './HeroMetricsBarometer'
+import { QuickGradeTuner, TunableSubject } from './QuickGradeTuner'
+import { DashboardActionHub } from './DashboardActionHub'
+import { RiskAlerts } from './RiskAlerts'
+import { SGPATrendChart } from '@/components/charts/SGPATrendChart'
+import { CGPAProgressionChart } from '@/components/charts/CGPAProgressionChart'
+import { SubjectAttendanceChart } from '@/components/charts/SubjectAttendanceChart'
+import { SubjectComparisonChart } from '@/components/charts/SubjectComparisonChart'
+import { GradeDistributionPie } from '@/components/charts/GradeDistributionPie'
+import { CreditWeightedChart } from '@/components/charts/CreditWeightedChart'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { calculateSGPA, getGradeFromPercentage, GradeRange, SubjectForSGPA } from '@/lib/calculations/sgpa'
+import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
+import { predictGrade } from '@/lib/predictions/grade-predictor'
+import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
+import { analyzeSemesterHealth } from '@/lib/analysis/semester-health'
+import { TrendingUp, PieChart, CalendarDays, LineChart } from 'lucide-react'
+
+export interface InitialSemester {
+  id: string
+  number: number
+  name: string
+  status: string
+  subjects: any[]
+}
+
+interface DashboardClientProps {
+  allSemesters: InitialSemester[]
+  activeSemester: InitialSemester
+  gradeScale: GradeRange[]
+  baselineSettings?: {
+    baselineCGPA?: number | null
+    baselineCredits?: number | null
+    targetSGPA?: number | null
+    targetCGPA?: number | null
+  }
+}
+
+export function DashboardClient({
+  allSemesters,
+  activeSemester,
+  gradeScale,
+  baselineSettings
+}: DashboardClientProps) {
+  const targetSgpa = baselineSettings?.targetSGPA || 8.0
+  const baseline: BaselineMetrics | null = (baselineSettings?.baselineCredits && baselineSettings?.baselineCGPA)
+    ? { cgpa: baselineSettings.baselineCGPA, credits: baselineSettings.baselineCredits }
+    : null
+
+  // Local state for subject grade overrides to allow real-time optimistic updates
+  const [subjectOverrides, setSubjectOverrides] = useState<Record<string, string | null>>(() => {
+    const initial: Record<string, string | null> = {}
+    activeSemester.subjects.forEach(s => {
+      initial[s.id] = s.savedGrade || null
+    })
+    return initial
+  })
+
+  const handleGradeChange = (subjectId: string, newGrade: string | null) => {
+    setSubjectOverrides(prev => ({
+      ...prev,
+      [subjectId]: newGrade
+    }))
+  }
+
+  // Calculate active semester metrics and tunable subjects in real-time
+  const activeMetrics = useMemo(() => {
+    let currentSgpaSubs: SubjectForSGPA[] = []
+    let predictedSgpaSubs: SubjectForSGPA[] = []
+    let attendanceTotal = 0
+    let attendanceAttended = 0
+
+    const tunableSubjects: TunableSubject[] = []
+    const subjectComparisonData: any[] = []
+    const creditWeightedData: any[] = []
+    const gradeDistMap: Record<string, number> = {}
+    const subjectAttendanceData: any[] = []
+
+    activeSemester.subjects.forEach(sub => {
+      const savedGrade = subjectOverrides[sub.id] !== undefined ? subjectOverrides[sub.id] : (sub.savedGrade || null)
+      const components = (sub.markingScheme?.components || []) as CalculationComponent[]
+      const marks = sub.marks || []
+      const hasAnyMarks = marks.some((m: any) => m.obtainedMarks !== null && m.obtainedMarks !== undefined)
+
+      let currentPct = calculateSubjectPercentage(marks, components)
+      const prediction = predictGrade(
+        marks.map((m: any) => ({ componentName: m.componentName, obtainedMarks: m.obtainedMarks, maxMarks: m.maxMarks })),
+        components,
+        gradeScale
+      )
+      const autoGrade = prediction.predictedGrade || getGradeFromPercentage(currentPct, gradeScale)
+      const evaluatedWeight = components
+        .filter(c => marks.some((m: any) => m.componentName === c.name && m.obtainedMarks !== null && m.obtainedMarks !== undefined))
+        .reduce((sum, c) => sum + c.weight, 0)
+
+      // Attendance
+      let conducted = sub.totalClassesConducted || 0
+      let attended = sub.totalClassesAttended || 0
+      if (sub.attendance && sub.attendance.length > 0) {
+        conducted += sub.attendance.length
+        attended += sub.attendance.filter((a: any) => a.attended).length
+      }
+      attendanceTotal += conducted
+      attendanceAttended += attended
+      const subAttPct = conducted > 0 ? Math.round((attended / conducted) * 100) : 100
+
+      subjectAttendanceData.push({
+        subject: sub.code || sub.name,
+        percentage: subAttPct,
+        attended,
+        conducted
+      })
+
+      tunableSubjects.push({
+        id: sub.id,
+        name: sub.name,
+        code: sub.code,
+        credits: sub.credits,
+        category: sub.category,
+        currentPercentage: currentPct,
+        autoGrade,
+        savedGrade,
+        attendancePercentage: subAttPct,
+        evaluatedWeight
+      })
+
+      // SGPA and score integration
+      let effectiveScore = currentPct
+      if (savedGrade) {
+        const scaleItem = gradeScale.find(g => g.grade === savedGrade)
+        if (scaleItem) {
+          currentSgpaSubs.push({ credits: sub.credits, gpaValue: scaleItem.gpaValue })
+          predictedSgpaSubs.push({ credits: sub.credits, gpaValue: scaleItem.gpaValue })
+          gradeDistMap[savedGrade] = (gradeDistMap[savedGrade] || 0) + 1
+          effectiveScore = scaleItem.minPercentage
+        } else {
+          currentSgpaSubs.push({ credits: sub.credits, percentage: 0 })
+          predictedSgpaSubs.push({ credits: sub.credits, percentage: 0 })
+        }
+      } else {
+        const scoreToUse = hasAnyMarks ? prediction.predictedPercentage : currentPct
+        currentSgpaSubs.push({ credits: sub.credits, percentage: scoreToUse })
+        predictedSgpaSubs.push({ credits: sub.credits, percentage: scoreToUse })
+        gradeDistMap[autoGrade] = (gradeDistMap[autoGrade] || 0) + 1
+        effectiveScore = scoreToUse
+      }
+
+      subjectComparisonData.push({
+        subject: sub.code || sub.name,
+        percentage: Math.round(effectiveScore)
+      })
+
+      creditWeightedData.push({
+        subject: sub.code || sub.name,
+        credits: sub.credits,
+        percentage: Math.round(effectiveScore)
+      })
+    })
+
+    const calculatedCurrentSgpa = calculateSGPA(currentSgpaSubs, gradeScale)
+    const calculatedPredictedSgpa = calculateSGPA(predictedSgpaSubs, gradeScale)
+    const creditsCompleted = activeSemester.subjects.reduce((sum, s) => sum + s.credits, 0)
+    const overallAttendance = attendanceTotal > 0 ? Math.round((attendanceAttended / attendanceTotal) * 100) : 100
+    const gradeDistData = Object.keys(gradeDistMap).map(k => ({ grade: k, count: gradeDistMap[k] }))
+
+    // Health Analysis
+    const healthAnalysis = analyzeSemesterHealth({
+      subjects: tunableSubjects.map(s => {
+        const originalSub = activeSemester.subjects.find(os => os.id === s.id)
+        return {
+          id: s.id,
+          name: s.name,
+          code: s.code,
+          credits: s.credits,
+          savedGrade: s.savedGrade,
+          marks: originalSub?.marks || [],
+          components: originalSub?.markingScheme?.components || [],
+          attendance: { attended: originalSub?.totalClassesAttended || 0, total: originalSub?.totalClassesConducted || 0 }
+        }
+      }),
+      gradeScale,
+      targetSgpa
+    })
+
+    return {
+      currentSgpa: calculatedCurrentSgpa,
+      predictedSgpa: calculatedPredictedSgpa,
+      creditsCompleted,
+      attendancePercentage: overallAttendance,
+      tunableSubjects,
+      subjectComparisonData,
+      creditWeightedData,
+      gradeDistData,
+      subjectAttendanceData,
+      healthScore: healthAnalysis.score,
+      healthStatus: healthAnalysis.status,
+      healthAnalysis
+    }
+  }, [activeSemester, subjectOverrides, gradeScale, targetSgpa])
+
+  // Real-time CGPA and Semester Trends calculation across ALL semesters
+  const { currentCgpa, totalDegreeCredits, sgpaTrendData, cgpaProgressionData } = useMemo(() => {
+    const sgpaTrend: { semester: string; sgpa: number }[] = []
+    const cgpaProgression: { semester: string; cgpa: number }[] = []
+    const cgpaSemesters: SemesterForCGPA[] = []
+    let totalCreditsAccumulated = baseline?.credits || 0
+
+    allSemesters.forEach(sem => {
+      const isCurrentActive = sem.id === activeSemester.id
+      let semSgpa = 0
+      const semCredits = sem.subjects.reduce((sum: number, s: any) => sum + s.credits, 0)
+      totalCreditsAccumulated += semCredits
+
+      if (isCurrentActive) {
+        semSgpa = activeMetrics.currentSgpa
+      } else {
+        const semSubs: SubjectForSGPA[] = []
+        sem.subjects.forEach((sub: any) => {
+          if (sub.savedGrade) {
+            const scaleItem = gradeScale.find(g => g.grade === sub.savedGrade)
+            if (scaleItem) {
+              semSubs.push({ credits: sub.credits, gpaValue: scaleItem.gpaValue })
+            }
+          } else {
+            const comps = (sub.markingScheme?.components || []) as CalculationComponent[]
+            const p = predictGrade(sub.marks || [], comps, gradeScale)
+            semSubs.push({ credits: sub.credits, percentage: p.predictedPercentage })
+          }
+        })
+        semSgpa = calculateSGPA(semSubs, gradeScale)
+      }
+
+      sgpaTrend.push({ semester: sem.name, sgpa: semSgpa })
+      cgpaSemesters.push({ sgpa: semSgpa, totalCredits: semCredits })
+      cgpaProgression.push({ semester: sem.name, cgpa: calculateCGPA(cgpaSemesters, baseline) })
+    })
+
+    const computedCgpa = calculateCGPA(cgpaSemesters, baseline)
+
+    return {
+      currentCgpa: computedCgpa,
+      totalDegreeCredits: totalCreditsAccumulated,
+      sgpaTrendData: sgpaTrend,
+      cgpaProgressionData: cgpaProgression
+    }
+  }, [allSemesters, activeSemester, activeMetrics.currentSgpa, gradeScale, baseline])
+
+  return (
+    <div className="space-y-6">
+      {/* 1. Hero Metrics Barometer */}
+      <HeroMetricsBarometer
+        currentSgpa={activeMetrics.currentSgpa}
+        predictedSgpa={activeMetrics.predictedSgpa}
+        targetSgpa={targetSgpa}
+        cgpa={currentCgpa}
+        totalCreditsCompleted={totalDegreeCredits}
+        attendancePercentage={activeMetrics.attendancePercentage}
+        healthScore={activeMetrics.healthScore}
+        healthStatus={activeMetrics.healthStatus}
+        activeSemesterName={activeSemester.name}
+      />
+
+      {/* 2. Interactive Quick Grade & Curve Tuner */}
+      <QuickGradeTuner
+        subjects={activeMetrics.tunableSubjects}
+        gradeScale={gradeScale}
+        onGradeChange={handleGradeChange}
+      />
+
+      {/* 3. Analytics Command Center */}
+      <Tabs defaultValue="trends" className="space-y-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <TabsList className="bg-muted/60 p-1 rounded-xl grid grid-cols-3 w-full sm:w-auto h-auto">
+            <TabsTrigger value="trends" className="text-xs font-semibold py-1.5 px-3">
+              <TrendingUp className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+              Trends & CGPA
+            </TabsTrigger>
+            <TabsTrigger value="performance" className="text-xs font-semibold py-1.5 px-3">
+              <PieChart className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+              Distribution
+            </TabsTrigger>
+            <TabsTrigger value="attendance" className="text-xs font-semibold py-1.5 px-3">
+              <CalendarDays className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+              Attendance
+            </TabsTrigger>
+          </TabsList>
+        </div>
+
+        {/* Tab 1: Trends & CGPA */}
+        <TabsContent value="trends" className="space-y-4 pt-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <SGPATrendChart data={sgpaTrendData} prediction={activeMetrics.predictedSgpa} />
+            <CGPAProgressionChart data={cgpaProgressionData} />
+          </div>
+        </TabsContent>
+
+        {/* Tab 2: Performance Distribution */}
+        <TabsContent value="performance" className="space-y-4 pt-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <SubjectComparisonChart data={activeMetrics.subjectComparisonData} />
+            <GradeDistributionPie data={activeMetrics.gradeDistData} />
+          </div>
+          <div className="grid grid-cols-1">
+            <CreditWeightedChart data={activeMetrics.creditWeightedData} />
+          </div>
+        </TabsContent>
+
+        {/* Tab 3: Attendance Analytics */}
+        <TabsContent value="attendance" className="space-y-4 pt-1">
+          <SubjectAttendanceChart data={activeMetrics.subjectAttendanceData} />
+        </TabsContent>
+      </Tabs>
+
+      {/* 4. Action Hub & Risk Alerts */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-8">
+          <DashboardActionHub />
+        </div>
+        <div className="lg:col-span-4">
+          <RiskAlerts health={activeMetrics.healthAnalysis} />
+        </div>
+      </div>
+    </div>
+  )
+}
