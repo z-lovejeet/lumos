@@ -2,13 +2,16 @@ import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { analyzeSemesterHealth } from '@/lib/analysis/semester-health'
-import { RiskAlerts } from '@/components/dashboard/RiskAlerts'
 import defaultGradeScale from '@/data/default-grade-scale.json'
+import { GradeRange } from '@/lib/calculations/sgpa'
+import { HealthClient } from './HealthClient'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { Activity } from 'lucide-react'
 
 export const metadata = {
   title: 'Semester Health Analysis - Lumos',
-  description: 'AI-driven analysis of your semester performance',
+  description: 'Multi-pillar diagnostic and predictive health analysis of your academic semester',
 }
 
 export default async function HealthPage() {
@@ -19,9 +22,9 @@ export default async function HealthPage() {
     redirect('/login')
   }
 
-  const [activeSemester, gradeScaleRecord] = await Promise.all([
-    prisma.semester.findFirst({
-      where: { userId: user.id, status: 'active' },
+  const [allSemesters, gradeScaleRecord, dbUser] = await Promise.all([
+    prisma.semester.findMany({
+      where: { userId: user.id },
       include: {
         subjects: {
           include: {
@@ -30,93 +33,85 @@ export default async function HealthPage() {
             markingScheme: true
           }
         }
-      }
+      },
+      orderBy: { number: 'asc' }
     }),
     prisma.gradeScale.findFirst({
       where: { userId: user.id, isActive: true }
+    }),
+    prisma.user.findUnique({
+      where: { id: user.id },
+      select: { settings: true }
     })
-  ]);
+  ])
 
   const rawGradeScale = (gradeScaleRecord && gradeScaleRecord.grades) 
     ? (gradeScaleRecord.grades as any[]) 
-    : defaultGradeScale;
+    : defaultGradeScale
 
-  const gradeScale: any[] = rawGradeScale.map((g) => ({
+  const gradeScale: GradeRange[] = rawGradeScale.map((g) => ({
     grade: g.grade,
     minPercentage: g.minPercent,
     maxPercentage: 100,
     gpaValue: g.point
-  }));
-  gradeScale.sort((a, b) => b.minPercentage - a.minPercentage);
+  }))
+  gradeScale.sort((a, b) => b.minPercentage - a.minPercentage)
   for (let i = 1; i < gradeScale.length; i++) {
-    gradeScale[i].maxPercentage = gradeScale[i - 1].minPercentage - 0.01;
+    gradeScale[i].maxPercentage = gradeScale[i - 1].minPercentage - 0.01
   }
   if (gradeScale.length > 0) {
-    gradeScale[0].maxPercentage = 100;
+    gradeScale[0].maxPercentage = 100
   }
 
-  if (!activeSemester) {
+  const userSettings = (dbUser?.settings as any) || {}
+  const targetSgpa = Number(userSettings.targetSGPA || userSettings.targetCGPA || 8.0)
+
+  if (allSemesters.length === 0) {
     return (
       <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-        <h2 className="text-3xl font-bold tracking-tight">Semester Health Analysis</h2>
-        <Card className="bg-muted/20">
-          <CardHeader>
-            <CardTitle>No Active Semester</CardTitle>
-            <CardDescription>Please set up an active semester to view health insights.</CardDescription>
+        <div className="flex items-center justify-between space-y-2">
+          <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+            <Activity className="h-8 w-8 text-primary" />
+            Semester Health Analysis
+          </h2>
+        </div>
+        <Card className="border-dashed border-2 bg-muted/20 mt-4">
+          <CardHeader className="text-center py-12">
+            <Activity className="h-12 w-12 text-muted-foreground mx-auto mb-2 opacity-60" />
+            <CardTitle className="text-xl">No Semesters Found</CardTitle>
+            <CardDescription className="max-w-md mx-auto mt-2">
+              Create a semester and add your subjects to unlock complete multi-pillar diagnostic health scores, attendance buffers, and actionable recommendations.
+            </CardDescription>
+            <div className="pt-4">
+              <Link href="/semesters">
+                <Button>Go to Semesters</Button>
+              </Link>
+            </div>
           </CardHeader>
         </Card>
       </div>
     )
   }
 
-  // Format data for analysis
-  const subjectsData = activeSemester.subjects.map(sub => {
-    let attended = 0;
-    sub.attendance.forEach(a => { if(a.attended) attended++; })
-    return {
-      id: sub.id,
-      name: sub.name,
-      credits: sub.credits,
-      marks: sub.marks.map(m => ({ componentName: m.componentName, obtainedMarks: m.obtainedMarks || 0, maxMarks: m.maxMarks })),
-      components: sub.markingScheme ? (sub.markingScheme.components as any) : [],
-      attendance: { attended, total: sub.attendance.length }
-    }
-  })
-
-  const healthData = {
-    subjects: subjectsData,
-    gradeScale: gradeScale,
-    targetSgpa: 8.0 // Mock target SGPA for now
-  }
-
-  const healthAnalysis = analyzeSemesterHealth(healthData)
-
   return (
     <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Semester Health Analysis</h2>
-      </div>
-      
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <div className="lg:col-span-1">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle>Overall Health Score</CardTitle>
-              <CardDescription>Calculated from 0 to 100</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-end gap-2">
-                <span className="text-6xl font-bold tracking-tighter">{healthAnalysis.score}</span>
-                <span className="text-xl text-muted-foreground mb-2">/ 100</span>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-        
-        <div className="lg:col-span-2">
-          <RiskAlerts health={healthAnalysis} />
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+            <Activity className="h-8 w-8 text-primary" />
+            Semester Health Analysis
+          </h2>
+          <p className="text-muted-foreground mt-1">
+            Real-time multi-pillar diagnostics evaluating academic trajectory, attendance buffers, and course risks.
+          </p>
         </div>
       </div>
+
+      <HealthClient 
+        semesters={allSemesters as any} 
+        gradeScale={gradeScale} 
+        initialTargetSgpa={targetSgpa} 
+      />
     </div>
   )
 }
