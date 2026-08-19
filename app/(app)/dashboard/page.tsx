@@ -2,12 +2,15 @@ import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { CalendarDays, LayoutDashboard, Sparkles } from 'lucide-react'
+import { CalendarDays, LayoutDashboard } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { DashboardClient } from '@/components/dashboard/DashboardClient'
 import defaultGradeScale from '@/data/default-grade-scale.json'
 import { GradeRange } from '@/lib/calculations/sgpa'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 
 export const metadata = {
   title: 'Academic Dashboard - Lumos',
@@ -66,6 +69,8 @@ export default async function DashboardPage() {
 
   const userSettings = (dbUser?.settings as any) || {}
   const baselineSettings = {
+    savedCGPA: userSettings.savedCGPA !== undefined && userSettings.savedCGPA !== null ? Number(userSettings.savedCGPA) : null,
+    savedSGPA: userSettings.savedSGPA !== undefined && userSettings.savedSGPA !== null ? Number(userSettings.savedSGPA) : null,
     baselineCGPA: userSettings.baselineCGPA ? Number(userSettings.baselineCGPA) : null,
     baselineCredits: userSettings.baselineCredits ? Number(userSettings.baselineCredits) : null,
     targetSGPA: userSettings.targetSGPA ? Number(userSettings.targetSGPA) : 8.0,

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import { GradeRange, calculateSGPA, getGradeFromPercentage, SubjectForSGPA } from '@/lib/calculations/sgpa'
 import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
 import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
@@ -14,20 +15,17 @@ import { Label } from '@/components/ui/label'
 import { 
   Calculator, 
   Award, 
-  TrendingUp, 
   Save, 
   RotateCcw, 
   ArrowUp, 
   ArrowDown, 
   SlidersHorizontal, 
-  CheckCircle2, 
   Loader2, 
   Sparkles,
   BookOpen,
-  Settings2,
-  ChevronRight
+  Settings2
 } from 'lucide-react'
-import { updateSubjectSavedGrade, batchUpdateSubjectGrades, updateAcademicBaseline } from '../profile/actions'
+import { updateSubjectSavedGrade, batchUpdateSubjectGrades, updateAcademicBaseline, saveCGPA, saveSGPA } from '../profile/actions'
 import { toast } from 'sonner'
 import Link from 'next/link'
 
@@ -35,6 +33,8 @@ interface CalculatorClientProps {
   semesters: any[]
   gradeScale: any[]
   baselineSettings?: {
+    savedCGPA?: number | null
+    savedSGPA?: number | null
     baselineCGPA?: number | null
     baselineCredits?: number | null
     targetSGPA?: number | null
@@ -43,7 +43,7 @@ interface CalculatorClientProps {
 }
 
 export function CalculatorClient({ semesters, gradeScale: rawGradeScale, baselineSettings }: CalculatorClientProps) {
-  const [isPending, startTransition] = useTransition()
+  const router = useRouter()
   const [isSaving, setIsSaving] = useState(false)
   const [isSavingBaseline, setIsSavingBaseline] = useState(false)
   const [showBaselineSettings, setShowBaselineSettings] = useState(false)
@@ -191,18 +191,27 @@ export function CalculatorClient({ semesters, gradeScale: rawGradeScale, baselin
   const handleSaveToDatabase = async () => {
     setIsSaving(true)
     try {
-      // Build overrides payload for all subjects in selected semester
+      // Build overrides payload across ALL semesters
       const overrides: Record<string, string | null> = {}
-      currentSemCalc.subjects.forEach(sub => {
-        const val = subjectOverrides[sub.id] !== undefined ? subjectOverrides[sub.id] : (sub.savedGrade || null)
-        overrides[sub.id] = val
+      semesters.forEach(sem => {
+        sem.subjects?.forEach((sub: any) => {
+          if (subjectOverrides[sub.id] !== undefined) {
+            overrides[sub.id] = subjectOverrides[sub.id]
+          }
+        })
       })
 
-      const res = await batchUpdateSubjectGrades(overrides)
+      const [res, cgpaRes, sgpaRes] = await Promise.all([
+        batchUpdateSubjectGrades(overrides),
+        saveCGPA(cumulativeCGPA),
+        saveSGPA(currentSemCalc.sgpa)
+      ])
+
       if (res?.error) {
         toast.error(res.error)
       } else {
-        toast.success('All course grades & calculated SGPA successfully synced with Supabase!')
+        toast.success(`Saved! CGPA (${cumulativeCGPA.toFixed(2)}) & SGPA (${currentSemCalc.sgpa.toFixed(2)}) synced with Supabase!`)
+        router.refresh()
       }
     } catch {
       toast.error('Failed to sync grades to database.')
@@ -222,6 +231,7 @@ export function CalculatorClient({ semesters, gradeScale: rawGradeScale, baselin
     try {
       await batchUpdateSubjectGrades(overrides)
       toast.success('Reset all subjects in this semester to auto-calculated marks.')
+      router.refresh()
     } catch {
       toast.error('Failed to reset grades.')
     }
@@ -246,6 +256,7 @@ export function CalculatorClient({ semesters, gradeScale: rawGradeScale, baselin
       } else {
         toast.success('Academic baseline and target settings saved successfully!')
         setShowBaselineSettings(false)
+        router.refresh()
       }
     } catch {
       toast.error('Failed to save settings.')

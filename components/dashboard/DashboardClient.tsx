@@ -1,10 +1,10 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import { HeroMetricsBarometer } from './HeroMetricsBarometer'
 import { QuickGradeTuner, TunableSubject } from './QuickGradeTuner'
 import { DashboardActionHub } from './DashboardActionHub'
-import { RiskAlerts } from './RiskAlerts'
 import { SGPATrendChart } from '@/components/charts/SGPATrendChart'
 import { CGPAProgressionChart } from '@/components/charts/CGPAProgressionChart'
 import { SubjectAttendanceChart } from '@/components/charts/SubjectAttendanceChart'
@@ -17,7 +17,7 @@ import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculati
 import { predictGrade } from '@/lib/predictions/grade-predictor'
 import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
 import { analyzeSemesterHealth } from '@/lib/analysis/semester-health'
-import { TrendingUp, PieChart, CalendarDays, LineChart } from 'lucide-react'
+import { TrendingUp, PieChart, CalendarDays } from 'lucide-react'
 
 export interface InitialSemester {
   id: string
@@ -32,6 +32,8 @@ interface DashboardClientProps {
   activeSemester: InitialSemester
   gradeScale: GradeRange[]
   baselineSettings?: {
+    savedCGPA?: number | null
+    savedSGPA?: number | null
     baselineCGPA?: number | null
     baselineCredits?: number | null
     targetSGPA?: number | null
@@ -45,6 +47,7 @@ export function DashboardClient({
   gradeScale,
   baselineSettings
 }: DashboardClientProps) {
+  const router = useRouter()
   const targetSgpa = baselineSettings?.targetSGPA || 8.0
   const baseline: BaselineMetrics | null = (baselineSettings?.baselineCredits && baselineSettings?.baselineCGPA)
     ? { cgpa: baselineSettings.baselineCGPA, credits: baselineSettings.baselineCredits }
@@ -53,8 +56,10 @@ export function DashboardClient({
   // Local state for subject grade overrides to allow real-time optimistic updates
   const [subjectOverrides, setSubjectOverrides] = useState<Record<string, string | null>>(() => {
     const initial: Record<string, string | null> = {}
-    activeSemester.subjects.forEach(s => {
-      initial[s.id] = s.savedGrade || null
+    allSemesters.forEach(sem => {
+      sem.subjects?.forEach((s: any) => {
+        if (s.savedGrade) initial[s.id] = s.savedGrade
+      })
     })
     return initial
   })
@@ -64,6 +69,7 @@ export function DashboardClient({
       ...prev,
       [subjectId]: newGrade
     }))
+    router.refresh()
   }
 
   // Calculate active semester metrics and tunable subjects in real-time
@@ -219,15 +225,16 @@ export function DashboardClient({
       } else {
         const semSubs: SubjectForSGPA[] = []
         sem.subjects.forEach((sub: any) => {
-          if (sub.savedGrade) {
-            const scaleItem = gradeScale.find(g => g.grade === sub.savedGrade)
+          const override = subjectOverrides[sub.id] !== undefined ? subjectOverrides[sub.id] : (sub.savedGrade || null)
+          if (override) {
+            const scaleItem = gradeScale.find(g => g.grade === override)
             if (scaleItem) {
               semSubs.push({ credits: sub.credits, gpaValue: scaleItem.gpaValue })
             }
           } else {
             const comps = (sub.markingScheme?.components || []) as CalculationComponent[]
-            const p = predictGrade(sub.marks || [], comps, gradeScale)
-            semSubs.push({ credits: sub.credits, percentage: p.predictedPercentage })
+            const currentPct = calculateSubjectPercentage(sub.marks || [], comps)
+            semSubs.push({ credits: sub.credits, percentage: currentPct })
           }
         })
         semSgpa = calculateSGPA(semSubs, gradeScale)
@@ -238,15 +245,15 @@ export function DashboardClient({
       cgpaProgression.push({ semester: sem.name, cgpa: calculateCGPA(cgpaSemesters, baseline) })
     })
 
-    const computedCgpa = calculateCGPA(cgpaSemesters, baseline)
+    const calculatedDegreeCgpa = calculateCGPA(cgpaSemesters, baseline)
 
     return {
-      currentCgpa: computedCgpa,
+      currentCgpa: calculatedDegreeCgpa,
       totalDegreeCredits: totalCreditsAccumulated,
       sgpaTrendData: sgpaTrend,
       cgpaProgressionData: cgpaProgression
     }
-  }, [allSemesters, activeSemester, activeMetrics.currentSgpa, gradeScale, baseline])
+  }, [allSemesters, activeSemester, activeMetrics.currentSgpa, subjectOverrides, gradeScale, baseline])
 
   return (
     <div className="space-y-6">

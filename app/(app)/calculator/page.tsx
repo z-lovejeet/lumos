@@ -5,6 +5,9 @@ import defaultGradeScale from '@/data/default-grade-scale.json';
 import { CalculatorClient } from './CalculatorClient';
 import { Calculator } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export const metadata = {
   title: 'SGPA / CGPA Calculator - Lumos',
   description: 'Interactive GPA / CGPA calculation engine with real-time grade curving and Supabase sync',
@@ -47,6 +50,8 @@ export default async function CalculatorPage() {
 
   const userSettings = (dbUser?.settings as any) || {};
   const baselineSettings = {
+    savedCGPA: userSettings.savedCGPA !== undefined && userSettings.savedCGPA !== null ? Number(userSettings.savedCGPA) : null,
+    savedSGPA: userSettings.savedSGPA !== undefined && userSettings.savedSGPA !== null ? Number(userSettings.savedSGPA) : null,
     baselineCGPA: userSettings.baselineCGPA ? Number(userSettings.baselineCGPA) : null,
     baselineCredits: userSettings.baselineCredits ? Number(userSettings.baselineCredits) : null,
     targetSGPA: userSettings.targetSGPA ? Number(userSettings.targetSGPA) : 8.0,
