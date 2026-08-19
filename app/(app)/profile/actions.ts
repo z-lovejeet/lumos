@@ -51,6 +51,7 @@ export async function updateProfile(formData: FormData) {
 
     revalidatePath('/profile');
     revalidatePath('/dashboard');
+    revalidatePath('/', 'layout');
     return { success: true };
   } catch (error) {
     console.error('Failed to update profile:', error);
@@ -72,14 +73,19 @@ export async function updateSubjectSavedGrade(subjectId: string, grade: string |
 
     const normalizedGrade = grade === 'auto' || !grade ? null : grade;
 
+    // Verify subject ownership
+    const existing = await prisma.subject.findFirst({
+      where: { id: subjectId, userId: user.id },
+      select: { id: true }
+    });
+
+    if (!existing) {
+      return { error: 'Subject not found or unauthorized' };
+    }
+
     await prisma.subject.update({
-      where: {
-        id: subjectId,
-        userId: user.id
-      },
-      data: {
-        savedGrade: normalizedGrade
-      }
+      where: { id: subjectId },
+      data: { savedGrade: normalizedGrade }
     });
 
     revalidatePath('/dashboard');
@@ -87,6 +93,7 @@ export async function updateSubjectSavedGrade(subjectId: string, grade: string |
     revalidatePath('/health');
     revalidatePath('/compare');
     revalidatePath('/marks');
+    revalidatePath('/', 'layout');
     return { success: true, savedGrade: normalizedGrade };
   } catch (error) {
     console.error('Failed to update subject grade override:', error);
@@ -106,13 +113,31 @@ export async function batchUpdateSubjectGrades(overrides: Record<string, string 
       return { error: 'Unauthorized. Please log in.' };
     }
 
-    const promises = Object.entries(overrides).map(([subjectId, grade]) => {
-      const normalizedGrade = grade === 'auto' || !grade ? null : grade;
-      return prisma.subject.update({
-        where: { id: subjectId, userId: user.id },
-        data: { savedGrade: normalizedGrade }
-      });
+    const subjectIds = Object.keys(overrides);
+    if (subjectIds.length === 0) {
+      return { success: true };
+    }
+
+    // Verify subjects belong to this user
+    const userSubjects = await prisma.subject.findMany({
+      where: {
+        userId: user.id,
+        id: { in: subjectIds }
+      },
+      select: { id: true }
     });
+
+    const validIds = new Set(userSubjects.map(s => s.id));
+
+    const promises = Object.entries(overrides)
+      .filter(([subjectId]) => validIds.has(subjectId))
+      .map(([subjectId, grade]) => {
+        const normalizedGrade = grade === 'auto' || !grade ? null : grade;
+        return prisma.subject.update({
+          where: { id: subjectId },
+          data: { savedGrade: normalizedGrade }
+        });
+      });
 
     await Promise.all(promises);
 
@@ -121,6 +146,7 @@ export async function batchUpdateSubjectGrades(overrides: Record<string, string 
     revalidatePath('/health');
     revalidatePath('/compare');
     revalidatePath('/marks');
+    revalidatePath('/', 'layout');
     return { success: true };
   } catch (error) {
     console.error('Failed to batch update subject grades:', error);
@@ -171,6 +197,7 @@ export async function updateAcademicBaseline(data: {
     revalidatePath('/calculator');
     revalidatePath('/health');
     revalidatePath('/profile');
+    revalidatePath('/', 'layout');
     return { success: true };
   } catch (error) {
     console.error('Failed to update academic baseline:', error);
@@ -211,6 +238,7 @@ export async function saveCGPA(cgpa: number) {
     revalidatePath('/calculator');
     revalidatePath('/profile');
     revalidatePath('/dashboard');
+    revalidatePath('/', 'layout');
     return { success: true };
   } catch (error) {
     console.error('Failed to save CGPA:', error);
@@ -228,19 +256,32 @@ export async function saveSGPA(sgpa: number, manualOverrides?: Record<string, st
     }
 
     if (manualOverrides && Object.keys(manualOverrides).length > 0) {
-      const updatePromises = Object.entries(manualOverrides).map(([subjectId, grade]) => {
-        const normalizedGrade = grade === 'auto' || !grade ? null : grade;
-        return prisma.subject.update({
-          where: { id: subjectId, userId: user.id },
-          data: { savedGrade: normalizedGrade }
-        });
+      const subjectIds = Object.keys(manualOverrides);
+      const userSubjects = await prisma.subject.findMany({
+        where: {
+          userId: user.id,
+          id: { in: subjectIds }
+        },
+        select: { id: true }
       });
+      const validIds = new Set(userSubjects.map(s => s.id));
+
+      const updatePromises = Object.entries(manualOverrides)
+        .filter(([subjectId]) => validIds.has(subjectId))
+        .map(([subjectId, grade]) => {
+          const normalizedGrade = grade === 'auto' || !grade ? null : grade;
+          return prisma.subject.update({
+            where: { id: subjectId },
+            data: { savedGrade: normalizedGrade }
+          });
+        });
       await Promise.all(updatePromises);
     }
 
     revalidatePath('/calculator');
     revalidatePath('/profile');
     revalidatePath('/dashboard');
+    revalidatePath('/', 'layout');
     return { success: true };
   } catch (error) {
     console.error('Failed to save SGPA:', error);

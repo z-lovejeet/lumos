@@ -416,7 +416,7 @@ export function CalculatorClient({ semesters, gradeScale: rawGradeScale, baselin
             ) : (
               <Save className="h-3.5 w-3.5 mr-1.5" />
             )}
-            Sync to Supabase
+            Save & Calculate CGPA
           </Button>
         </div>
       </div>
