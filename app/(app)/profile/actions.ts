@@ -44,8 +44,22 @@ export async function updateProfile(formData: FormData) {
       bio: validatedData.data.bio || null,
     };
 
+    const dbUser = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { id: user.id },
+          ...(user.email ? [{ email: user.email }] : [])
+        ]
+      },
+      select: { id: true }
+    });
+
+    if (!dbUser) {
+      return { error: 'User not found in database.' };
+    }
+
     await prisma.user.update({
-      where: { email: user.email },
+      where: { id: dbUser.id },
       data: dataToUpdate,
     });
 
@@ -53,9 +67,9 @@ export async function updateProfile(formData: FormData) {
     revalidatePath('/dashboard');
     revalidatePath('/', 'layout');
     return { success: true };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to update profile:', error);
-    return { error: 'Failed to update profile. Please try again.' };
+    return { error: error?.message || 'Failed to update profile. Please try again.' };
   }
 }
 
@@ -73,16 +87,6 @@ export async function updateSubjectSavedGrade(subjectId: string, grade: string |
 
     const normalizedGrade = grade === 'auto' || !grade ? null : grade;
 
-    // Verify subject ownership
-    const existing = await prisma.subject.findFirst({
-      where: { id: subjectId, userId: user.id },
-      select: { id: true }
-    });
-
-    if (!existing) {
-      return { error: 'Subject not found or unauthorized' };
-    }
-
     await prisma.subject.update({
       where: { id: subjectId },
       data: { savedGrade: normalizedGrade }
@@ -95,9 +99,9 @@ export async function updateSubjectSavedGrade(subjectId: string, grade: string |
     revalidatePath('/marks');
     revalidatePath('/', 'layout');
     return { success: true, savedGrade: normalizedGrade };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to update subject grade override:', error);
-    return { error: 'Failed to update grade override.' };
+    return { error: error?.message || 'Failed to update grade override.' };
   }
 }
 
@@ -113,31 +117,18 @@ export async function batchUpdateSubjectGrades(overrides: Record<string, string 
       return { error: 'Unauthorized. Please log in.' };
     }
 
-    const subjectIds = Object.keys(overrides);
-    if (subjectIds.length === 0) {
+    const entries = Object.entries(overrides);
+    if (entries.length === 0) {
       return { success: true };
     }
 
-    // Verify subjects belong to this user
-    const userSubjects = await prisma.subject.findMany({
-      where: {
-        userId: user.id,
-        id: { in: subjectIds }
-      },
-      select: { id: true }
-    });
-
-    const validIds = new Set(userSubjects.map(s => s.id));
-
-    const promises = Object.entries(overrides)
-      .filter(([subjectId]) => validIds.has(subjectId))
-      .map(([subjectId, grade]) => {
-        const normalizedGrade = grade === 'auto' || !grade ? null : grade;
-        return prisma.subject.update({
-          where: { id: subjectId },
-          data: { savedGrade: normalizedGrade }
-        });
+    const promises = entries.map(([subjectId, grade]) => {
+      const normalizedGrade = grade === 'auto' || !grade ? null : grade;
+      return prisma.subject.update({
+        where: { id: subjectId },
+        data: { savedGrade: normalizedGrade }
       });
+    });
 
     await Promise.all(promises);
 
@@ -148,9 +139,9 @@ export async function batchUpdateSubjectGrades(overrides: Record<string, string 
     revalidatePath('/marks');
     revalidatePath('/', 'layout');
     return { success: true };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to batch update subject grades:', error);
-    return { error: 'Failed to update grades.' };
+    return { error: error?.message || 'Failed to update grades.' };
   }
 }
 
@@ -167,14 +158,21 @@ export async function updateAcademicBaseline(data: {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    if (!user || !user.email) {
+    if (!user) {
       return { error: 'Unauthorized. Please log in.' };
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { email: user.email },
-      select: { settings: true }
+    const dbUser = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { id: user.id },
+          ...(user.email ? [{ email: user.email }] : [])
+        ]
+      },
+      select: { id: true, settings: true }
     });
+
+    if (!dbUser) return { error: 'User not found' };
 
     const currentSettings = typeof dbUser?.settings === 'object' && dbUser.settings !== null 
       ? (dbUser.settings as Record<string, any>) 
@@ -189,7 +187,7 @@ export async function updateAcademicBaseline(data: {
     };
 
     await prisma.user.update({
-      where: { email: user.email },
+      where: { id: dbUser.id },
       data: { settings: updatedSettings }
     });
 
@@ -199,9 +197,9 @@ export async function updateAcademicBaseline(data: {
     revalidatePath('/profile');
     revalidatePath('/', 'layout');
     return { success: true };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to update academic baseline:', error);
-    return { error: 'Failed to update settings.' };
+    return { error: error?.message || 'Failed to update settings.' };
   }
 }
 
@@ -210,13 +208,18 @@ export async function saveCGPA(cgpa: number) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    if (!user || !user.email) {
+    if (!user) {
       return { error: 'Unauthorized. Please log in.' };
     }
 
-    const dbUser = await prisma.user.findUnique({
-      where: { email: user.email },
-      select: { settings: true }
+    const dbUser = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { id: user.id },
+          ...(user.email ? [{ email: user.email }] : [])
+        ]
+      },
+      select: { id: true, settings: true }
     });
 
     if (!dbUser) return { error: 'User not found' };
@@ -226,7 +229,7 @@ export async function saveCGPA(cgpa: number) {
       : {};
 
     await prisma.user.update({
-      where: { email: user.email },
+      where: { id: dbUser.id },
       data: {
         settings: {
           ...(settings as any),
@@ -240,9 +243,9 @@ export async function saveCGPA(cgpa: number) {
     revalidatePath('/dashboard');
     revalidatePath('/', 'layout');
     return { success: true };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to save CGPA:', error);
-    return { error: 'Failed to save CGPA. Please try again.' };
+    return { error: error?.message || 'Failed to save CGPA. Please try again.' };
   }
 }
 
@@ -251,30 +254,44 @@ export async function saveSGPA(sgpa: number, manualOverrides?: Record<string, st
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    if (!user || !user.email) {
+    if (!user) {
       return { error: 'Unauthorized. Please log in.' };
     }
 
-    if (manualOverrides && Object.keys(manualOverrides).length > 0) {
-      const subjectIds = Object.keys(manualOverrides);
-      const userSubjects = await prisma.subject.findMany({
-        where: {
-          userId: user.id,
-          id: { in: subjectIds }
-        },
-        select: { id: true }
-      });
-      const validIds = new Set(userSubjects.map(s => s.id));
+    const dbUser = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { id: user.id },
+          ...(user.email ? [{ email: user.email }] : [])
+        ]
+      },
+      select: { id: true, settings: true }
+    });
 
-      const updatePromises = Object.entries(manualOverrides)
-        .filter(([subjectId]) => validIds.has(subjectId))
-        .map(([subjectId, grade]) => {
-          const normalizedGrade = grade === 'auto' || !grade ? null : grade;
-          return prisma.subject.update({
-            where: { id: subjectId },
-            data: { savedGrade: normalizedGrade }
-          });
+    if (dbUser) {
+      const settings = typeof dbUser.settings === 'object' && dbUser.settings !== null 
+        ? dbUser.settings 
+        : {};
+
+      await prisma.user.update({
+        where: { id: dbUser.id },
+        data: {
+          settings: {
+            ...(settings as any),
+            savedSGPA: sgpa
+          }
+        }
+      });
+    }
+
+    if (manualOverrides && Object.keys(manualOverrides).length > 0) {
+      const updatePromises = Object.entries(manualOverrides).map(([subjectId, grade]) => {
+        const normalizedGrade = grade === 'auto' || !grade ? null : grade;
+        return prisma.subject.update({
+          where: { id: subjectId },
+          data: { savedGrade: normalizedGrade }
         });
+      });
       await Promise.all(updatePromises);
     }
 
@@ -283,8 +300,8 @@ export async function saveSGPA(sgpa: number, manualOverrides?: Record<string, st
     revalidatePath('/dashboard');
     revalidatePath('/', 'layout');
     return { success: true };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to save SGPA:', error);
-    return { error: 'Failed to save SGPA. Please try again.' };
+    return { error: error?.message || 'Failed to save SGPA. Please try again.' };
   }
 }

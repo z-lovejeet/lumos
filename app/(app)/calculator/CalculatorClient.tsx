@@ -207,14 +207,15 @@ export function CalculatorClient({ semesters, gradeScale: rawGradeScale, baselin
         saveSGPA(currentSemCalc.sgpa)
       ])
 
-      if (res?.error) {
-        toast.error(res.error)
+      const err = res?.error || cgpaRes?.error || sgpaRes?.error
+      if (err) {
+        toast.error(err)
       } else {
-        toast.success(`Saved! CGPA (${cumulativeCGPA.toFixed(2)}) & SGPA (${currentSemCalc.sgpa.toFixed(2)}) synced with Supabase!`)
+        toast.success(`Saved! CGPA (${cumulativeCGPA.toFixed(2)}) & Term SGPA (${currentSemCalc.sgpa.toFixed(2)}) saved successfully!`)
         router.refresh()
       }
-    } catch {
-      toast.error('Failed to sync grades to database.')
+    } catch (e: any) {
+      toast.error(e?.message || 'Failed to sync grades to database.')
     } finally {
       setIsSaving(false)
     }
