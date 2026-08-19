@@ -85,10 +85,25 @@ export async function updateSubjectSavedGrade(subjectId: string, grade: string |
       return { error: 'Unauthorized. Please log in.' };
     }
 
+    const dbUser = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { id: user.id },
+          ...(user.email ? [{ email: user.email }] : [])
+        ]
+      },
+      select: { id: true }
+    });
+
+    if (!dbUser) {
+      return { error: 'User not found' };
+    }
+
     const normalizedGrade = grade === 'auto' || !grade ? null : grade;
 
-    await prisma.subject.update({
-      where: { id: subjectId },
+    // Secure update checking subject ownership
+    await prisma.subject.updateMany({
+      where: { id: subjectId, userId: dbUser.id },
       data: { savedGrade: normalizedGrade }
     });
 
@@ -117,6 +132,20 @@ export async function batchUpdateSubjectGrades(overrides: Record<string, string 
       return { error: 'Unauthorized. Please log in.' };
     }
 
+    const dbUser = await prisma.user.findFirst({
+      where: {
+        OR: [
+          { id: user.id },
+          ...(user.email ? [{ email: user.email }] : [])
+        ]
+      },
+      select: { id: true }
+    });
+
+    if (!dbUser) {
+      return { error: 'User not found' };
+    }
+
     const entries = Object.entries(overrides);
     if (entries.length === 0) {
       return { success: true };
@@ -124,8 +153,8 @@ export async function batchUpdateSubjectGrades(overrides: Record<string, string 
 
     const promises = entries.map(([subjectId, grade]) => {
       const normalizedGrade = grade === 'auto' || !grade ? null : grade;
-      return prisma.subject.update({
-        where: { id: subjectId },
+      return prisma.subject.updateMany({
+        where: { id: subjectId, userId: dbUser.id },
         data: { savedGrade: normalizedGrade }
       });
     });
@@ -282,17 +311,17 @@ export async function saveSGPA(sgpa: number, manualOverrides?: Record<string, st
           }
         }
       });
-    }
 
-    if (manualOverrides && Object.keys(manualOverrides).length > 0) {
-      const updatePromises = Object.entries(manualOverrides).map(([subjectId, grade]) => {
-        const normalizedGrade = grade === 'auto' || !grade ? null : grade;
-        return prisma.subject.update({
-          where: { id: subjectId },
-          data: { savedGrade: normalizedGrade }
+      if (manualOverrides && Object.keys(manualOverrides).length > 0) {
+        const updatePromises = Object.entries(manualOverrides).map(([subjectId, grade]) => {
+          const normalizedGrade = grade === 'auto' || !grade ? null : grade;
+          return prisma.subject.updateMany({
+            where: { id: subjectId, userId: dbUser.id },
+            data: { savedGrade: normalizedGrade }
+          });
         });
-      });
-      await Promise.all(updatePromises);
+        await Promise.all(updatePromises);
+      }
     }
 
     revalidatePath('/calculator');
