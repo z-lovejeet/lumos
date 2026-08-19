@@ -110,9 +110,9 @@ export function MarkingSchemeDialog({ scheme, trigger, onSuccess, open: external
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger ? (
-        <DialogTrigger render={trigger} nativeButton={false} />
+        <DialogTrigger render={trigger} />
       ) : !isControlled ? (
-        <DialogTrigger render={<Button>Add Scheme</Button>} nativeButton={true} />
+        <DialogTrigger render={<Button>Add Scheme</Button>} />
       ) : null}
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>

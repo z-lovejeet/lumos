@@ -105,14 +105,14 @@ export function SemesterDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       {trigger ? (
-        <DialogTrigger render={trigger} nativeButton={false} />
+        <DialogTrigger render={trigger} />
       ) : !isControlled ? (
         <DialogTrigger render={
           <Button className="font-semibold shadow-xs">
             <Plus className="h-4 w-4 mr-1.5" />
             Add Semester
           </Button>
-        } nativeButton={true} />
+        } />
       ) : null}
       <DialogContent className="sm:max-w-[450px]">
         <DialogHeader>
