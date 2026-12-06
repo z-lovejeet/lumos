@@ -1,4 +1,4 @@
-import { calculateSubjectPercentage, calculateEvaluatedPercentage } from '../percentage';
+import { calculateSubjectPercentage, calculateEvaluatedPercentage, parseMarkingComponents } from '../percentage';
 
 describe('Percentage Calculations', () => {
   const components = [
@@ -59,6 +59,19 @@ describe('Percentage Calculations', () => {
       ];
       // Total weight evaluated = 50. Total earned = 40. Current standing = 40/50 * 100 = 80
       expect(calculateEvaluatedPercentage(marks, components)).toBe(80);
+    });
+  });
+
+  describe('parseMarkingComponents', () => {
+    it('returns the array when valid array is passed', () => {
+      expect(parseMarkingComponents(components)).toEqual(components);
+    });
+
+    it('returns an empty array for null, undefined, or non-array values', () => {
+      expect(parseMarkingComponents(null)).toEqual([]);
+      expect(parseMarkingComponents(undefined)).toEqual([]);
+      expect(parseMarkingComponents({})).toEqual([]);
+      expect(parseMarkingComponents('invalid')).toEqual([]);
     });
   });
 });

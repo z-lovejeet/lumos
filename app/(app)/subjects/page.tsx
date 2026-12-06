@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
 import { SubjectClient } from '@/components/subjects/SubjectClient'
 import { GradeRange, getGradeFromPercentage } from '@/lib/calculations/sgpa'
-import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
+import { calculateSubjectPercentage, parseMarkingComponents } from '@/lib/calculations/percentage'
 import defaultGradeScale from '@/data/default-grade-scale.json'
 import { BookOpen } from 'lucide-react'
 
@@ -71,7 +71,7 @@ export default async function SubjectsPage() {
 
   // Enrich subjects with calculated metrics
   const enrichedSubjects = subjects.map(sub => {
-    const comps = (sub.markingScheme?.components || []) as CalculationComponent[]
+    const comps = parseMarkingComponents(sub.markingScheme?.components)
     const evaluatedPercentage = calculateSubjectPercentage(sub.marks || [], comps)
     const predictedGrade = getGradeFromPercentage(evaluatedPercentage, gradeScale)
 

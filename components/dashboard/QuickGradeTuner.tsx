@@ -204,7 +204,7 @@ export function QuickGradeTuner({ subjects, gradeScale, onGradeChange }: QuickGr
                     <div className="flex-1 max-w-[130px]">
                       <Select 
                         value={sub.savedGrade || 'auto'} 
-                        onValueChange={(val) => handleGradeSelect(sub.id, val)}
+                        onValueChange={(val) => { if (val) handleGradeSelect(sub.id, val) }}
                         disabled={isSaving}
                       >
                         <SelectTrigger className="h-7 text-xs font-semibold px-2">

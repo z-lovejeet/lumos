@@ -11,6 +11,13 @@ export interface CalculationMark {
 }
 
 /**
+ * Safely converts an unknown/Prisma JSON components field into CalculationComponent[].
+ */
+export function parseMarkingComponents(components: unknown): CalculationComponent[] {
+  return Array.isArray(components) ? (components as CalculationComponent[]) : [];
+}
+
+/**
  * Calculates the total weighted percentage for a subject based on entered marks.
  * If marks are null, they contribute 0 to the final percentage.
  */

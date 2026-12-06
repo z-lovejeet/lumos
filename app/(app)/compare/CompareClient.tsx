@@ -200,7 +200,7 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
               <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Primary Semester (Current / Target)
               </label>
-              <Select value={sem1Id} onValueChange={setSem1Id}>
+              <Select value={sem1Id} onValueChange={(val) => { if (val) setSem1Id(val) }}>
                 <SelectTrigger className="w-full h-10">
                   <SelectValue placeholder="Select Semester 1">
                     {sem1 ? `${sem1.name} (Term ${sem1.number})` : null}
@@ -226,7 +226,7 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
               <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Comparison Semester (Previous / Baseline)
               </label>
-              <Select value={sem2Id} onValueChange={setSem2Id}>
+              <Select value={sem2Id} onValueChange={(val) => { if (val) setSem2Id(val) }}>
                 <SelectTrigger className="w-full h-10">
                   <SelectValue placeholder="Select Semester 2">
                     {sem2 ? `${sem2.name} (Term ${sem2.number})` : null}

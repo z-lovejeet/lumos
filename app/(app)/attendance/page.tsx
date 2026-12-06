@@ -77,7 +77,7 @@ export default async function AttendancePage() {
         </div>
       </div>
 
-      <AttendanceClient allSemesters={allSemesters as any} />
+      <AttendanceClient allSemesters={allSemesters} />
     </div>
   )
 }

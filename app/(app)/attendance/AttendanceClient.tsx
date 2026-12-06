@@ -24,8 +24,31 @@ import {
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 
+interface AttendanceRecord {
+  id: string
+  attended: boolean
+}
+
+interface AttendanceSubject {
+  id: string
+  code: string
+  name: string
+  credits: number
+  totalClassesConducted: number
+  totalClassesAttended: number
+  totalClassesInSemester: number
+  attendance?: AttendanceRecord[]
+}
+
+interface AttendanceSemester {
+  id: string
+  name: string
+  status: string
+  subjects: AttendanceSubject[]
+}
+
 interface AttendanceClientProps {
-  allSemesters: any[]
+  allSemesters: AttendanceSemester[]
 }
 
 export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
@@ -37,12 +60,12 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
   const [subjectsData, setSubjectsData] = useState<Record<string, { attended: number; conducted: number; totalInSemester: number }>>(() => {
     const initial: Record<string, { attended: number; conducted: number; totalInSemester: number }> = {}
     allSemesters.forEach(sem => {
-      (sem.subjects || []).forEach((sub: any) => {
+      (sem.subjects || []).forEach((sub) => {
         let conducted = sub.totalClassesConducted || 0
         let attended = sub.totalClassesAttended || 0
         if (sub.attendance && sub.attendance.length > 0) {
           conducted += sub.attendance.length
-          attended += sub.attendance.filter((a: any) => a.attended).length
+          attended += sub.attendance.filter((a) => a.attended).length
         }
         initial[sub.id] = {
           attended,
@@ -67,7 +90,7 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
   const processedSubjects = useMemo(() => {
     if (!selectedSemester) return []
 
-    return (selectedSemester.subjects || []).map((sub: any) => {
+    return (selectedSemester.subjects || []).map((sub) => {
       const local = subjectsData[sub.id] || {
         attended: sub.totalClassesAttended || 0,
         conducted: sub.totalClassesConducted || 0,

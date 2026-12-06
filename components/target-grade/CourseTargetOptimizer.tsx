@@ -180,6 +180,7 @@ export function CourseTargetOptimizer({
               <Select 
                 value={activeSubject?.id || ''} 
                 onValueChange={(id) => {
+                  if (!id) return
                   setSelectedSubjectId(id)
                   setSimulatedMarks({})
                 }}

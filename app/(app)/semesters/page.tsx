@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma'
 import { SemesterClient } from '@/components/semesters/SemesterClient'
 import { GradeRange, calculateSGPA } from '@/lib/calculations/sgpa'
 import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
-import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
+import { calculateSubjectPercentage, parseMarkingComponents } from '@/lib/calculations/percentage'
 import defaultGradeScale from '@/data/default-grade-scale.json'
 import { Library } from 'lucide-react'
 
@@ -89,7 +89,7 @@ export default async function SemestersPage() {
           semSubs.push({ credits: sub.credits, percentage: 0 })
         }
       } else {
-        const comps = (sub.markingScheme?.components || []) as CalculationComponent[]
+        const comps = parseMarkingComponents(sub.markingScheme?.components)
         const currentPct = calculateSubjectPercentage(sub.marks || [], comps)
         semSubs.push({ credits: sub.credits, percentage: currentPct })
       }

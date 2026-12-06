@@ -5,7 +5,7 @@ import defaultGradeScale from '@/data/default-grade-scale.json'
 import { SimulatorClient } from './SimulatorClient'
 import { GradeRange, calculateSGPA } from '@/lib/calculations/sgpa'
 import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
-import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
+import { calculateSubjectPercentage, parseMarkingComponents } from '@/lib/calculations/percentage'
 import { Sliders, CalendarDays } from 'lucide-react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import Link from 'next/link'
@@ -124,7 +124,7 @@ export default async function WhatIfPage() {
           semSubs.push({ credits: sub.credits, percentage: 0 })
         }
       } else {
-        const comps = (sub.markingScheme?.components || []) as CalculationComponent[]
+        const comps = parseMarkingComponents(sub.markingScheme?.components)
         const currentPct = calculateSubjectPercentage(sub.marks || [], comps)
         semSubs.push({ credits: sub.credits, percentage: currentPct })
       }

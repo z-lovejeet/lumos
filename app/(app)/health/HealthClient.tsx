@@ -154,7 +154,7 @@ export function HealthClient({ semesters, gradeScale, initialTargetSgpa = 8.0 }:
           <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
             Audit Semester:
           </label>
-          <Select value={selectedSemId} onValueChange={setSelectedSemId}>
+          <Select value={selectedSemId} onValueChange={(val) => { if (val) setSelectedSemId(val) }}>
             <SelectTrigger className="w-full sm:w-[240px] h-9 font-medium">
               <SelectValue placeholder="Select Semester">
                 {selectedSemester ? `${selectedSemester.name} (Term ${selectedSemester.number})` : null}

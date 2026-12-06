@@ -8,7 +8,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import defaultGradeScale from '@/data/default-grade-scale.json'
 import { GradeRange, calculateSGPA } from '@/lib/calculations/sgpa'
 import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
-import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
+import { calculateSubjectPercentage, parseMarkingComponents } from '@/lib/calculations/percentage'
 import { Target, CalendarDays } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
@@ -129,7 +129,7 @@ export default async function TargetGradePage() {
           semSubs.push({ credits: sub.credits, percentage: 0 })
         }
       } else {
-        const comps = (sub.markingScheme?.components || []) as CalculationComponent[]
+        const comps = parseMarkingComponents(sub.markingScheme?.components)
         const currentPct = calculateSubjectPercentage(sub.marks || [], comps)
         semSubs.push({ credits: sub.credits, percentage: currentPct })
       }
