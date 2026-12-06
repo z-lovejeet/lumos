@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { format } from 'date-fns'
 import { 
   CalendarDays, 
@@ -9,19 +9,13 @@ import {
   Trash, 
   CheckCircle, 
   BookOpen, 
-  ArrowRight,
-  Sparkles,
-  Library,
-  GraduationCap,
-  Sliders,
-  Plus
+  Library
 } from 'lucide-react'
 import { SemesterDialog } from './SemesterDialog'
 import { SemesterHeroBarometer } from './SemesterHeroBarometer'
 import { deleteSemester, setActiveSemester } from '@/app/(app)/semesters/actions'
 
 import { Button } from '@/components/ui/button'
-import { EmptyState } from '@/components/shared/EmptyState'
 import {
   Card,
   CardContent,
@@ -65,14 +59,15 @@ export function SemesterClient({
   totalDegreeCredits = 0
 }: SemesterClientProps) {
   const [semesters, setSemesters] = useState<SemesterWithData[]>(initialSemesters)
+  const [prevInitialSemesters, setPrevInitialSemesters] = useState<SemesterWithData[]>(initialSemesters)
+  if (prevInitialSemesters !== initialSemesters) {
+    setPrevInitialSemesters(initialSemesters)
+    setSemesters(initialSemesters)
+  }
   const [isDeleting, setIsDeleting] = useState<string | null>(null)
   const [isSettingActive, setIsSettingActive] = useState<string | null>(null)
   const [editingSemester, setEditingSemester] = useState<SemesterWithData | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
-
-  useEffect(() => {
-    setSemesters(initialSemesters)
-  }, [initialSemesters])
 
   const activeSemester = useMemo(() => {
     return semesters.find(s => s.status === 'active') || semesters[0]

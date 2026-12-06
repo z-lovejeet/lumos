@@ -8,21 +8,16 @@ import { ManualAttendanceManager } from '@/components/attendance/ManualAttendanc
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { calculateSubjectAttendanceMetrics, SubjectAttendanceMetrics } from '@/lib/calculations/attendance'
+import { Card, CardTitle, CardDescription } from '@/components/ui/card'
+import { calculateSubjectAttendanceMetrics } from '@/lib/calculations/attendance'
 import { 
-  CalendarCheck, 
   Search, 
   Sliders, 
   Layers, 
-  ShieldCheck, 
-  AlertOctagon, 
-  AlertTriangle, 
   BookOpen,
   Edit3
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { useRouter } from 'next/navigation'
 
 interface AttendanceRecord {
   id: string
@@ -52,7 +47,6 @@ interface AttendanceClientProps {
 }
 
 export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
-  const router = useRouter()
   const activeSemester = allSemesters.find(s => s.status === 'active') || allSemesters[allSemesters.length - 1]
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>(activeSemester?.id || allSemesters[0]?.id || '')
 
@@ -358,7 +352,7 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
             <Card className="border-dashed border-2 bg-muted/10 p-8 text-center space-y-2">
               <Search className="h-8 w-8 text-muted-foreground mx-auto" />
               <CardTitle className="text-sm">No Courses Matched Filter</CardTitle>
-              <CardDescription className="text-xs">Try selecting 'All Courses' or clearing your search query.</CardDescription>
+              <CardDescription className="text-xs">Try selecting &apos;All Courses&apos; or clearing your search query.</CardDescription>
             </Card>
           )}
         </TabsContent>

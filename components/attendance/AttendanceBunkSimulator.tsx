@@ -4,8 +4,6 @@ import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Input } from '@/components/ui/input'
-import { Progress } from '@/components/ui/progress'
 import { 
   simulateAttendanceForecast, 
   calculateSubjectAttendanceMetrics 
@@ -13,12 +11,8 @@ import {
 import { 
   Sliders, 
   RotateCcw, 
-  ShieldCheck, 
-  AlertTriangle, 
-  AlertOctagon, 
   Check, 
-  X,
-  Sparkles
+  X
 } from 'lucide-react'
 
 interface SubjectForSimulator {
@@ -75,7 +69,6 @@ export function AttendanceBunkSimulator({
     75
   )
 
-  const isSimSafe = simMetrics.currentPercentage >= 75
   const isSimWarning = simMetrics.currentPercentage >= 75 && simMetrics.currentPercentage < 80
   const isSimCritical = simMetrics.currentPercentage < 75
 
@@ -91,7 +84,7 @@ export function AttendanceBunkSimulator({
               Interactive Bunk & Recovery Simulator
             </CardTitle>
             <CardDescription className="text-xs">
-              Test "What if I miss $X$ or attend $Y$ upcoming classes?" to plan leaves safely.
+              Test &quot;What if I miss $X$ or attend $Y$ upcoming classes?&quot; to plan leaves safely.
             </CardDescription>
           </div>
 

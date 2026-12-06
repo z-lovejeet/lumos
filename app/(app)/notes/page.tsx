@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { buttonVariants } from '@/components/ui/button';
-import { Plus, BookOpen, Clock, Tag } from 'lucide-react';
+import { BookOpen, Clock, Tag } from 'lucide-react';
 import Link from 'next/link';
 
 export default async function NotesPage() {
@@ -74,7 +74,7 @@ export default async function NotesPage() {
               <BookOpen className="h-12 w-12 text-muted-foreground mb-4" />
               <p className="text-lg font-medium">No notes yet</p>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-4">
-                You haven't written any notes. Select a subject above to get started.
+                You haven&apos;t written any notes. Select a subject above to get started.
               </p>
             </CardContent>
           </Card>

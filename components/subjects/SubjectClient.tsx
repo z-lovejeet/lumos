@@ -1,12 +1,11 @@
 'use client'
 
-import { useEffect, useState, useMemo } from 'react'
-import { BookOpen, Search, Plus, Filter, Layers, Library } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { BookOpen, Search, Plus, Filter } from 'lucide-react'
 import { SubjectCard } from './SubjectCard'
 import { SubjectsHeroBarometer } from './SubjectsHeroBarometer'
 import { SubjectDialog } from './SubjectDialog'
 import { deleteSubject } from '@/app/(app)/subjects/actions'
-import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardTitle, CardDescription } from '@/components/ui/card'
@@ -25,16 +24,17 @@ export function SubjectClient({
   markingSchemes = [] 
 }: SubjectClientProps) {
   const [subjects, setSubjects] = useState<any[]>(initialSubjects)
+  const [prevInitialSubjects, setPrevInitialSubjects] = useState<any[]>(initialSubjects)
+  if (prevInitialSubjects !== initialSubjects) {
+    setPrevInitialSubjects(initialSubjects)
+    setSubjects(initialSubjects)
+  }
   const [isDeleting, setIsDeleting] = useState<string | null>(null)
   
   // Filter states
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>('all')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState<string>('')
-
-  useEffect(() => {
-    setSubjects(initialSubjects)
-  }, [initialSubjects])
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this subject? All related assessment marks and records will be lost.")) {

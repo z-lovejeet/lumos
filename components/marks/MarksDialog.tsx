@@ -5,7 +5,7 @@ import { useState, useMemo } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, PenTool, CheckCircle2, Sparkles } from 'lucide-react'
+import { Loader2, PenTool, Sparkles } from 'lucide-react'
 import { upsertMarks } from '@/app/(app)/marks/actions'
 
 import { Button } from '@/components/ui/button'
@@ -23,7 +23,6 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
@@ -52,7 +51,10 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
   const [open, setOpen] = useState(false)
   const [isPending, setIsPending] = useState(false)
 
-  const schemeComponents = subject.markingScheme?.components || []
+  const schemeComponents = useMemo(
+    () => subject.markingScheme?.components || [],
+    [subject.markingScheme?.components]
+  )
   
   const defaultMarks = useMemo(() => {
     return schemeComponents.map((comp: any) => {
@@ -121,7 +123,7 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
         toast.success(`Marks saved for ${subject.code}`)
         if (onSuccess) onSuccess()
       }
-    } catch (error) {
+    } catch {
       form.setError('root', { message: 'An unexpected error occurred' })
       toast.error('Failed to save marks')
     } finally {

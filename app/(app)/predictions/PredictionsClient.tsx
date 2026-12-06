@@ -9,9 +9,8 @@ import { CGPAProgressionChart } from '@/components/charts/CGPAProgressionChart'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { GradeRange, calculateSGPA, getGradeFromPercentage } from '@/lib/calculations/sgpa'
+import { Card, CardTitle, CardDescription } from '@/components/ui/card'
+import { GradeRange, calculateSGPA } from '@/lib/calculations/sgpa'
 import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
 import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
 import { 
@@ -20,14 +19,11 @@ import {
   SubjectInputForPrediction
 } from '@/lib/predictions/holistic-engine'
 import { 
-  Sparkles, 
   Search, 
-  SlidersHorizontal, 
   TrendingUp, 
   Zap, 
   Layers, 
-  BookOpen,
-  Compass
+  BookOpen
 } from 'lucide-react'
 
 interface PredictionsClientProps {
@@ -58,9 +54,13 @@ export function PredictionsClient({
   }, [allSemesters, selectedSemesterId])
 
   // Baseline
-  const baseline: BaselineMetrics | null = (baselineSettings?.baselineCredits && baselineSettings?.baselineCGPA)
-    ? { cgpa: baselineSettings.baselineCGPA, credits: baselineSettings.baselineCredits }
-    : null
+  const baseline: BaselineMetrics | null = useMemo(
+    () =>
+      baselineSettings?.baselineCredits && baselineSettings?.baselineCGPA
+        ? { cgpa: baselineSettings.baselineCGPA, credits: baselineSettings.baselineCredits }
+        : null,
+    [baselineSettings]
+  )
 
   // Run Holistic Prediction Analysis on Selected Semester
   const analysis: SemesterHolisticAnalysis = useMemo(() => {
@@ -307,7 +307,7 @@ export function PredictionsClient({
             <Card className="border-dashed border-2 bg-muted/10 p-8 text-center space-y-2">
               <Search className="h-8 w-8 text-muted-foreground mx-auto" />
               <CardTitle className="text-sm">No Courses Matched Filter</CardTitle>
-              <CardDescription className="text-xs">Try selecting 'All Courses' or clearing your search.</CardDescription>
+              <CardDescription className="text-xs">Try selecting &apos;All Courses&apos; or clearing your search.</CardDescription>
             </Card>
           )}
         </TabsContent>

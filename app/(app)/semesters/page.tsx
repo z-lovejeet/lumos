@@ -73,7 +73,6 @@ export default async function SemestersPage() {
 
   // Calculate SGPA for each semester
   const cgpaSemesters: SemesterForCGPA[] = []
-  let totalDegreeCredits = 0
 
   const enrichedSemesters = allSemesters.map(sem => {
     let semCredits = 0
@@ -96,7 +95,6 @@ export default async function SemestersPage() {
     })
 
     const sgpa = calculateSGPA(semSubs, gradeScale)
-    totalDegreeCredits += semCredits
     cgpaSemesters.push({ sgpa, totalCredits: semCredits })
 
     return {
@@ -111,6 +109,8 @@ export default async function SemestersPage() {
       sgpa
     }
   })
+
+  const totalDegreeCredits = enrichedSemesters.reduce((sum, sem) => sum + sem.totalCredits, 0)
 
   const cumulativeCgpa = calculateCGPA(cgpaSemesters, baseline)
 

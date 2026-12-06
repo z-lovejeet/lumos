@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { BookOpen, Search, PenTool, CheckCircle2, Clock, Sparkles, Filter, Layers } from 'lucide-react'
+import { BookOpen, Search } from 'lucide-react'
 import { MarksDialog } from './MarksDialog'
 import { MarksHeroBarometer } from './MarksHeroBarometer'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'
@@ -20,7 +20,6 @@ interface MarksClientProps {
 export function MarksClient({ 
   initialSemesters, 
   activeSemesterId,
-  gradeScale = [] 
 }: MarksClientProps) {
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>(activeSemesterId || initialSemesters[0]?.id || 'all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -83,7 +82,7 @@ export function MarksClient({
 
   // Summary Metrics
   const summaryMetrics = useMemo(() => {
-    let totalSubjects = subjectsToDisplay.length
+    const totalSubjects = subjectsToDisplay.length
     let totalWeightSum = 0
     let totalPendingTests = 0
     let distinctionCount = 0

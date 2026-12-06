@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { GradeRange } from '@/lib/calculations/sgpa'
@@ -18,12 +17,10 @@ import {
   Sliders, 
   Sparkles, 
   CheckCircle2, 
-  AlertTriangle, 
   XCircle, 
   TrendingUp, 
   BookOpen,
-  ArrowRight,
-  Flame
+  ArrowRight
 } from 'lucide-react'
 
 export interface SubjectWithMarksAndScheme {
@@ -83,8 +80,14 @@ export function CourseTargetOptimizer({
     return gradeScale[0]?.grade || 'A+'
   })
 
-  const components = activeSubject?.markingScheme?.components || []
-  const marks = activeSubject?.marks || []
+  const components = useMemo(
+    () => activeSubject?.markingScheme?.components || [],
+    [activeSubject?.markingScheme?.components]
+  )
+  const marks = useMemo(
+    () => activeSubject?.marks || [],
+    [activeSubject?.marks]
+  )
 
   // Reset simulated marks
   const handleReset = () => {

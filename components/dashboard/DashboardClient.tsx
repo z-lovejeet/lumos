@@ -49,9 +49,13 @@ export function DashboardClient({
 }: DashboardClientProps) {
   const router = useRouter()
   const targetSgpa = baselineSettings?.targetSGPA || 8.0
-  const baseline: BaselineMetrics | null = (baselineSettings?.baselineCredits && baselineSettings?.baselineCGPA)
-    ? { cgpa: baselineSettings.baselineCGPA, credits: baselineSettings.baselineCredits }
-    : null
+  const baseline: BaselineMetrics | null = useMemo(
+    () =>
+      baselineSettings?.baselineCredits && baselineSettings?.baselineCGPA
+        ? { cgpa: baselineSettings.baselineCGPA, credits: baselineSettings.baselineCredits }
+        : null,
+    [baselineSettings]
+  )
 
   // Local state for subject grade overrides to allow real-time optimistic updates
   const [subjectOverrides, setSubjectOverrides] = useState<Record<string, string | null>>(() => {
@@ -74,8 +78,8 @@ export function DashboardClient({
 
   // Calculate active semester metrics and tunable subjects in real-time
   const activeMetrics = useMemo(() => {
-    let currentSgpaSubs: SubjectForSGPA[] = []
-    let predictedSgpaSubs: SubjectForSGPA[] = []
+    const currentSgpaSubs: SubjectForSGPA[] = []
+    const predictedSgpaSubs: SubjectForSGPA[] = []
     let attendanceTotal = 0
     let attendanceAttended = 0
 
@@ -91,7 +95,7 @@ export function DashboardClient({
       const marks = sub.marks || []
       const hasAnyMarks = marks.some((m: any) => m.obtainedMarks !== null && m.obtainedMarks !== undefined)
 
-      let currentPct = calculateSubjectPercentage(marks, components)
+      const currentPct = calculateSubjectPercentage(marks, components)
       const prediction = predictGrade(
         marks.map((m: any) => ({ componentName: m.componentName, obtainedMarks: m.obtainedMarks, maxMarks: m.maxMarks })),
         components,

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Plus, ArrowLeft, Save, Trash2 } from 'lucide-react';
@@ -24,24 +24,26 @@ export default function SubjectNotesPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchNotes();
-  }, [subjectId]);
-
-  const fetchNotes = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/notes?subjectId=${subjectId}`);
-      if (res.ok) {
-        const data = await res.json();
-        setNotes(data);
-        if (data.length > 0) setActiveNote(data[0]);
+    let cancelled = false;
+    async function loadNotes() {
+      try {
+        const res = await fetch(`/api/notes?subjectId=${subjectId}`);
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          setNotes(data);
+          if (data.length > 0) setActiveNote(data[0]);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
     }
-  };
+    loadNotes();
+    return () => {
+      cancelled = true;
+    };
+  }, [subjectId]);
 
   const createNote = async () => {
     try {

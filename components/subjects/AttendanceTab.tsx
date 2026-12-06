@@ -4,9 +4,8 @@ import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 import { calculateSubjectAttendanceMetrics, simulateAttendanceForecast } from '@/lib/calculations/attendance'
-import { ShieldCheck, AlertTriangle, AlertOctagon, Check, X, CalendarCheck, Sliders } from 'lucide-react'
+import { Check, X, CalendarCheck, Sliders } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface AttendanceTabProps {
@@ -32,7 +31,6 @@ export function AttendanceTab({
   const simulation = simulateAttendanceForecast(attended, conducted, futureAttended, futureMissed)
   const simMetrics = calculateSubjectAttendanceMetrics(simulation.projectedAttended, simulation.projectedDelivered, totalInSemester, 75)
 
-  const isSafe = metrics.status === 'safe'
   const isWarning = metrics.status === 'warning'
   const isDanger = metrics.status === 'danger' || metrics.status === 'critical'
 
@@ -124,7 +122,7 @@ export function AttendanceTab({
             Quick Attendance Logger
           </CardTitle>
           <CardDescription className="text-xs">
-            Log today's lecture status with instant database synchronization.
+            Log today&apos;s lecture status with instant database synchronization.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-4 pt-0 flex gap-3">

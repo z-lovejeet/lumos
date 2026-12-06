@@ -58,8 +58,7 @@ export function generatePDFReport(
       margin: { left: 14 }
     });
 
-    // @ts-ignore - jspdf-autotable adds lastAutoTable
-    currentY = doc.lastAutoTable.finalY + 15;
+    currentY = (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 15;
   });
 
   // Grade Distribution

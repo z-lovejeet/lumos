@@ -14,7 +14,7 @@ export function CustomTooltip({ active, payload, label }: any) {
         <div className="flex flex-col gap-1 mt-0.5">
           {payload.map((entry: any, index: number) => {
             const color = entry.color || entry.payload?.fill || 'var(--primary)';
-            let name = entry.name;
+            const name = entry.name;
             let value = entry.value;
 
             if (typeof value === 'number' && !Number.isInteger(value)) {

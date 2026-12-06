@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { Subject, Mark, MarkingScheme } from '@prisma/client'
 import { calculateSubjectPercentage } from '@/lib/calculations/percentage'
 import { getGradeFromPercentage, GradeRange } from '@/lib/calculations/sgpa'
@@ -44,28 +44,30 @@ interface ComponentMark {
   examDate: string | null
 }
 
+function buildInitialMarks(subject: MarksTableProps['subject']): ComponentMark[] {
+  if (!subject.markingScheme) return []
+  const components = subject.markingScheme.components as Array<{ name: string, maxMarks: number, weight: number }>
+  return components.map(c => {
+    const existingMark = subject.marks.find(m => m.componentName === c.name)
+    return {
+      componentName: c.name,
+      maxMarks: c.maxMarks,
+      weight: c.weight,
+      obtainedMarks: existingMark ? existingMark.obtainedMarks : null,
+      examDate: existingMark?.examDate ? new Date(existingMark.examDate).toISOString().split('T')[0] : null
+    }
+  })
+}
+
 export function MarksTable({ subject, gradeScaleRanges = [] }: MarksTableProps) {
-  const [marksState, setMarksState] = useState<ComponentMark[]>([])
+  const [marksState, setMarksState] = useState<ComponentMark[]>(() => buildInitialMarks(subject))
+  const [prevSubject, setPrevSubject] = useState(subject)
+  if (prevSubject !== subject) {
+    setPrevSubject(subject)
+    setMarksState(buildInitialMarks(subject))
+  }
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
-
-  // Initialize state based on marking scheme and existing marks
-  useEffect(() => {
-    if (subject.markingScheme) {
-      const components = subject.markingScheme.components as Array<{ name: string, maxMarks: number, weight: number }>
-      const initialMarks = components.map(c => {
-        const existingMark = subject.marks.find(m => m.componentName === c.name)
-        return {
-          componentName: c.name,
-          maxMarks: c.maxMarks,
-          weight: c.weight,
-          obtainedMarks: existingMark ? existingMark.obtainedMarks : null,
-          examDate: existingMark?.examDate ? new Date(existingMark.examDate).toISOString().split('T')[0] : null
-        }
-      })
-      setMarksState(initialMarks)
-    }
-  }, [subject])
 
   const saveMarks = async (marksToSave: ComponentMark[]) => {
     setStatus('saving')

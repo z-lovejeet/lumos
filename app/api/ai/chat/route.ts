@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import prisma from '@/lib/prisma';
 import { handleChatMessage } from '@/lib/ai/academic-chatbot';
-import { generateStrategy, StrategyEngineData } from '@/lib/strategy/strategy-engine';
+import { StrategyEngineData } from '@/lib/strategy/strategy-engine';
 import { calculateSGPA } from '@/lib/calculations/sgpa';
 import { RuleEngineContext } from '@/lib/ai/rule-engine';
 import { Prisma } from '@prisma/client';
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
 
     const activeSemester = semesters.find((s: SemesterWithSubjects) => s.status === 'active') || semesters[semesters.length - 1];
     
-    let strategyData: StrategyEngineData = {
+    const strategyData: StrategyEngineData = {
       gradeScale: parsedGradeScale,
       subjects: []
     };
@@ -186,7 +186,7 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const supabase = await createClient();
     const { data: authData, error: authError } = await supabase.auth.getUser();

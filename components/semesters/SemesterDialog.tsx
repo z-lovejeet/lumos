@@ -67,12 +67,20 @@ export function SemesterDialog({
   const [isPending, setIsPending] = useState(false)
   const isEdit = !!semester
 
+  const [{ defaultStartDate, defaultEndDate }] = useState(() => {
+    const now = Date.now()
+    return {
+      defaultStartDate: new Date(now),
+      defaultEndDate: new Date(now + 120 * 24 * 60 * 60 * 1000),
+    }
+  })
+
   const form = useForm<SemesterFormValues>({
     resolver: zodResolver(semesterSchema) as any,
     defaultValues: {
       name: semester?.name || '',
-      startDate: semester ? new Date(semester.startDate) : new Date(),
-      endDate: semester ? new Date(semester.endDate) : new Date(Date.now() + 120 * 24 * 60 * 60 * 1000),
+      startDate: semester ? new Date(semester.startDate) : defaultStartDate,
+      endDate: semester ? new Date(semester.endDate) : defaultEndDate,
     },
   })
 
@@ -95,7 +103,7 @@ export function SemesterDialog({
         form.reset()
         if (onSuccess) onSuccess()
       }
-    } catch (error) {
+    } catch {
       form.setError('root', { message: 'An unexpected error occurred' })
     } finally {
       setIsPending(false)

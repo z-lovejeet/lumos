@@ -17,7 +17,13 @@ export async function POST(req: Request) {
 
     // Handle PDF Parsing (FormData Payload)
     if (contentType.includes('multipart/form-data')) {
-      const pdfParse = require('pdf-parse');
+      const pdfModule = (await import('pdf-parse')) as unknown as {
+        PDFParse?: new (options: { data: Uint8Array }) => {
+          getText: () => Promise<{ text: string }>;
+          destroy: () => Promise<void>;
+        };
+        default?: (buffer: Buffer) => Promise<{ text: string }>;
+      };
       const formData = await req.formData();
       const file = formData.get('file') as File | null;
 
@@ -34,18 +40,31 @@ export async function POST(req: Request) {
       const arrayBuffer = await file.arrayBuffer();
       const buffer = Buffer.from(arrayBuffer);
       
-      let pdfData;
+      let pdfText = '';
       try {
-        pdfData = await pdfParse(buffer);
-      } catch (e: any) {
+        if (pdfModule.PDFParse) {
+          const parser = new pdfModule.PDFParse({ data: buffer });
+          try {
+            const pdfData = await parser.getText();
+            pdfText = pdfData.text;
+          } finally {
+            await parser.destroy();
+          }
+        } else if (typeof pdfModule.default === 'function') {
+          const pdfData = await pdfModule.default(buffer);
+          pdfText = pdfData.text;
+        } else {
+          throw new Error('Unsupported pdf-parse module export');
+        }
+      } catch {
         return NextResponse.json({ error: 'Failed to extract text from PDF. Scanned images inside PDFs may not be supported.' }, { status: 400 });
       }
       
-      if (!pdfData.text || pdfData.text.trim() === '') {
+      if (!pdfText || pdfText.trim() === '') {
         return NextResponse.json({ error: 'No text found in PDF.' }, { status: 400 });
       }
 
-      const parsedData = await parseTranscriptText(pdfData.text);
+      const parsedData = await parseTranscriptText(pdfText);
       return NextResponse.json({ success: true, data: parsedData });
     }
 

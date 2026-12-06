@@ -3,13 +3,12 @@
 import { useState, useMemo } from 'react'
 import { WhatIfHeroBarometer } from '@/components/strategy/WhatIfHeroBarometer'
 import { WhatIfSimulatorWorkspace } from '@/components/strategy/WhatIfSimulatorWorkspace'
-import { CGPAProgressionChart } from '@/components/charts/CGPAProgressionChart'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { GradeRange, calculateSGPA } from '@/lib/calculations/sgpa'
-import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
+import { SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
 import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
 import { 
   simulateSemesterWhatIf, 
@@ -18,11 +17,8 @@ import {
 } from '@/lib/strategy/what-if-engine'
 import { 
   Sliders, 
-  TrendingUp, 
   Zap, 
-  Layers, 
   Calculator, 
-  ArrowUpRight, 
   BookOpen 
 } from 'lucide-react'
 import Link from 'next/link'
@@ -51,9 +47,13 @@ export function SimulatorClient({
   }, [allSemesters, selectedSemesterId])
 
   // Baseline metric
-  const baseline: BaselineMetrics | null = (baselineSettings?.baselineCredits && baselineSettings?.baselineCGPA)
-    ? { cgpa: baselineSettings.baselineCGPA, credits: baselineSettings.baselineCredits }
-    : null
+  const baseline: BaselineMetrics | null = useMemo(
+    () =>
+      baselineSettings?.baselineCredits && baselineSettings?.baselineCGPA
+        ? { cgpa: baselineSettings.baselineCGPA, credits: baselineSettings.baselineCredits }
+        : null,
+    [baselineSettings]
+  )
 
   // Compute baseline percentage per subject in the selected semester
   const baselineSubjects = useMemo(() => {

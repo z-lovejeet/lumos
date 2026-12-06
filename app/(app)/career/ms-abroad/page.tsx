@@ -8,43 +8,59 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MSAbroadProfile, MSReadinessScore } from "@/types/career";
 
+const INITIAL_PROFILE: MSAbroadProfile = {
+  targetCountry: "USA",
+  targetTerm: "Fall 2026",
+  greScore: 310,
+  toeflIeltsScore: 7.5,
+  researchPapers: 0,
+  workExperienceMonths: 0
+};
+const INITIAL_CGPA = 8.5;
+const INITIAL_APP_PROGRESS = 20;
+
 export default function MSAbroadPage() {
-  const [profile, setProfile] = useState<MSAbroadProfile>({
-    targetCountry: "USA",
-    targetTerm: "Fall 2026",
-    greScore: 310,
-    toeflIeltsScore: 7.5,
-    researchPapers: 0,
-    workExperienceMonths: 0
-  });
+  const [profile, setProfile] = useState<MSAbroadProfile>(INITIAL_PROFILE);
 
   const [score, setScore] = useState<MSReadinessScore | null>(null);
-  const [cgpa, setCgpa] = useState<number>(8.5); // Ideally fetched from DB
-  const [appProgress, setAppProgress] = useState<number>(20);
+  const [cgpa, setCgpa] = useState<number>(INITIAL_CGPA); // Ideally fetched from DB
+  const [appProgress, setAppProgress] = useState<number>(INITIAL_APP_PROGRESS);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    // In a real app, we'd calculate this via an API route that accesses DB CGPA and career plan.
-    // Simulating it here directly for the UI prototype
-    fetchScore();
-  }, []);
-
-  const fetchScore = async () => {
-    // Calling the API we built earlier
-    // But since it relies on DB, let's just do a mock local calculation for the UI if API fails
+  const computeReadiness = async (
+    targetCgpa: number,
+    targetProfile: MSAbroadProfile,
+    targetProgress: number
+  ) => {
     setLoading(true);
     try {
-      // dynamic import for client-side
       const { analyzeMSReadiness } = await import('@/lib/career/ms-readiness');
-      setScore(analyzeMSReadiness(cgpa, profile, appProgress));
+      setScore(analyzeMSReadiness(targetCgpa, targetProfile, targetProgress));
     } catch (e) {
       console.error(e);
     }
     setLoading(false);
   };
 
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { analyzeMSReadiness } = await import('@/lib/career/ms-readiness');
+        if (!cancelled) {
+          setScore(analyzeMSReadiness(INITIAL_CGPA, INITIAL_PROFILE, INITIAL_APP_PROGRESS));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handleSave = async () => {
-    await fetchScore();
+    await computeReadiness(cgpa, profile, appProgress);
     // Here we would POST to /api/career/ms-abroad
   };
 
