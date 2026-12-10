@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useState } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, Plus, Trash2 } from 'lucide-react'
+import { CircleNotch, Plus, Trash } from '@phosphor-icons/react'
 import { gradeScaleSchema, type GradeScaleFormValues } from '@/lib/validators'
 import { createGradeScale, updateGradeScale } from '@/app/(app)/grade-scales/actions'
 
@@ -117,7 +117,7 @@ export function GradeScaleDialog({ scale, trigger, onSuccess }: GradeScaleDialog
               <FormLabel>Grade Ranges</FormLabel>
 
               {fields.map((field, index) => (
-                <div key={field.id} className="flex gap-2 items-end bg-muted/40 p-2 rounded-md">
+                <div key={field.id} className="clay-well flex gap-2 items-end p-2.5 rounded-2xl">
                   <FormField
                     control={form.control}
                     name={`ranges.${index}.grade`}
@@ -182,27 +182,27 @@ export function GradeScaleDialog({ scale, trigger, onSuccess }: GradeScaleDialog
                       </FormItem>
                     )}
                   />
-                  <Button 
-                    type="button" 
-                    variant="ghost" 
-                    size="icon" 
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
                     className="shrink-0 text-destructive mb-0.5"
                     onClick={() => remove(index)}
                     disabled={fields.length <= 2}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
-              
+
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="mt-2"
+                className="mt-2 gap-1.5"
                 onClick={() => append({ grade: '', minPercentage: 0, maxPercentage: 100, gpaValue: 0 })}
               >
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="h-4 w-4" weight="bold" />
                 Add Grade Range
               </Button>
             </div>
@@ -221,7 +221,7 @@ export function GradeScaleDialog({ scale, trigger, onSuccess }: GradeScaleDialog
 
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isPending && <CircleNotch className="mr-2 h-4 w-4 animate-spin" />}
                 {isEdit ? 'Save changes' : 'Create scale'}
               </Button>
             </DialogFooter>
