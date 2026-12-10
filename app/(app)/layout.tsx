@@ -8,17 +8,15 @@ export default function AppLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex min-h-screen w-full bg-background relative">
-      {/* Subtle Noise Overlay */}
-      <div className="absolute inset-0 z-0 bg-noise pointer-events-none" />
-      
+    <div className="flex min-h-[100dvh] w-full bg-background relative">
+      {/* Subtle fixed ceramic grain overlay */}
+      <div className="fixed inset-0 z-0 bg-noise pointer-events-none" />
+
       <Sidebar />
-      <div className="flex flex-col sm:gap-4 sm:py-4 w-full z-10">
+      <div className="flex flex-col flex-1 min-w-0 md:pl-64 lg:pl-72 pt-16 relative z-10">
         <Header />
-        <main className="flex-1 max-w-7xl mx-auto w-full p-4 sm:px-6 lg:px-8 py-8 md:gap-8">
-          <PageTransition>
-            {children}
-          </PageTransition>
+        <main className="flex-1 max-w-[1400px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
     </div>
