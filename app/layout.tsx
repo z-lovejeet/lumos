@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
+import "@fontsource-variable/plus-jakarta-sans";
+import { GeistMono } from "geist/font/mono";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-heading" });
-
 export const metadata: Metadata = {
-  title: "Lumos - AI Academic Operating System",
-  description: "Track academics, predict grades, optimize SGPA, and generate study strategies.",
+  title: "Lumos - Studio Academic OS",
+  description: "Track academics, predict grades, optimize SGPA, and plan your career with clarity.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -31,23 +29,23 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${outfit.variable} h-full antialiased`}
+      className={`${GeistMono.variable} min-h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">
+      <body className="min-h-[100dvh] flex flex-col font-sans bg-background text-foreground selection:bg-primary/20">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >
           {children}
-          <Toaster position="top-right" richColors toastOptions={{
-            style: {
-              background: 'var(--card)',
-              color: 'var(--card-foreground)',
-              borderColor: 'var(--border)',
-            }
-          }} />
+          <Toaster
+            position="top-right"
+            richColors
+            toastOptions={{
+              className: "clay-surface rounded-2xl text-card-foreground border-border",
+            }}
+          />
           <Analytics />
         </ThemeProvider>
       </body>
