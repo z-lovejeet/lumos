@@ -2,111 +2,109 @@
 
 import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { 
-  Target, 
-  Activity, 
-  Scale, 
-  ScanLine, 
-  BrainCircuit, 
-  ArrowRight,
-  TrendingUp,
-  Sparkles
-} from 'lucide-react'
+import {
+  ArrowUpRight,
+  Compass,
+  Heartbeat,
+  Robot,
+  Scales,
+  Scan,
+  Sliders,
+  Target,
+} from '@phosphor-icons/react'
 
 const actions = [
   {
-    title: 'Target Grade Predictor',
-    description: 'Reverse-calculate exact marks needed in upcoming assessments to secure your target grade.',
+    title: 'Target grade predictor',
+    description: 'Reverse-calculate exact marks needed in upcoming exams to reach your goal.',
     href: '/target-grade',
     icon: Target,
-    badge: 'Calculator',
-    color: 'text-blue-500 bg-blue-500/10 border-blue-500/20'
+    badge: 'Planner',
+    tone: 'text-primary',
   },
   {
-    title: 'Semester Health Analysis',
-    description: '3-pillar diagnostic breakdown of attendance safety, grade velocity, and course risk factors.',
+    title: 'Semester health check',
+    description: 'Three-pillar diagnostic of attendance safety, grade velocity, and course risk.',
     href: '/health',
-    icon: Activity,
+    icon: Heartbeat,
     badge: 'Diagnostic',
-    color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20'
+    tone: 'text-warning',
   },
   {
-    title: 'Semester Comparison',
-    description: 'Side-by-side progression analysis comparing SGPA, credit workload, and course performance.',
+    title: 'Compare semesters',
+    description: 'Side-by-side progression comparing SGPA, credit loads, and course averages.',
     href: '/compare',
-    icon: Scale,
+    icon: Scales,
     badge: 'Analytics',
-    color: 'text-violet-500 bg-violet-500/10 border-violet-500/20'
+    tone: 'text-info',
   },
   {
-    title: 'What-If Strategy Simulator',
-    description: 'Interactive score sliders to simulate hypothetical exam outcomes and grade sensitivities.',
+    title: 'What-if simulator',
+    description: 'Interactive score sliders to test hypothetical exam outcomes in real time.',
     href: '/what-if',
-    icon: TrendingUp,
+    icon: Sliders,
     badge: 'Simulator',
-    color: 'text-amber-500 bg-amber-500/10 border-amber-500/20'
+    tone: 'text-primary',
   },
   {
-    title: 'Smart Scanner & OCR',
-    description: 'Upload test papers, syllabus sheets, or transcripts to automatically extract marks with AI.',
+    title: 'Smart OCR scanner',
+    description: 'Upload marksheets or syllabus images to extract component scores.',
     href: '/scanner',
-    icon: ScanLine,
-    badge: 'AI Vision',
-    color: 'text-pink-500 bg-pink-500/10 border-pink-500/20'
+    icon: Scan,
+    badge: 'OCR',
+    tone: 'text-warning',
   },
   {
-    title: 'AI Academic Copilot',
-    description: 'Context-aware AI advising on study time allocation, exam prep, and degree pathway planning.',
+    title: 'AI academic copilot',
+    description: 'Ask study strategy and workload questions grounded in your actual records.',
     href: '/chat',
-    icon: BrainCircuit,
-    badge: 'AI Advisor',
-    color: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/20'
-  }
+    icon: Robot,
+    badge: 'Copilot',
+    tone: 'text-primary',
+  },
 ]
 
 export function DashboardActionHub() {
   return (
-    <Card className="border border-border/60 shadow-sm overflow-hidden">
+    <Card>
       <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <CardTitle className="text-lg font-bold flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-primary" />
-              Academic Action Hub
+              <Compass weight="duotone" className="size-5 text-primary" />
+              Academic action hub
             </CardTitle>
-            <CardDescription className="text-xs">
-              Quick access to intelligent predictors, diagnostic health tools, and AI simulators.
+            <CardDescription className="text-xs mt-0.5">
+              Direct shortcuts to diagnostic tools, planners, and AI utilities.
             </CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {actions.map((act) => {
             const Icon = act.icon
             return (
               <Link key={act.href} href={act.href} className="group min-w-0">
-                <div className="p-4 rounded-xl border border-border/60 bg-gradient-to-br from-card/80 via-card to-muted/20 hover:from-primary/5 hover:to-primary/10 hover:border-primary/40 transition-all flex flex-col justify-between h-full space-y-3 shadow-xs hover:shadow-sm">
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <div className={`p-2.5 rounded-lg border ${act.color}`}>
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-primary transition-colors">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider bg-muted/60 px-2 py-0.5 rounded-full border border-border/40">
-                          {act.badge}
-                        </span>
-                        <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
-                      </div>
+                <div className="clay-well rounded-2xl p-4 h-full flex flex-col justify-between gap-3 transition-all duration-200 group-hover:bg-card group-hover:border-primary/35 group-hover:-translate-y-0.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="clay-surface flex size-10 items-center justify-center rounded-xl">
+                      <Icon weight="duotone" className={`size-5 ${act.tone}`} />
+                    </span>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-primary transition-colors">
+                      <span className="rounded-full bg-card border border-border px-2.5 py-0.5 text-[11px] font-medium">
+                        {act.badge}
+                      </span>
+                      <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">
-                        {act.title}
-                      </h4>
-                      <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
-                        {act.description}
-                      </p>
-                    </div>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-sm text-foreground group-hover:text-primary transition-colors">
+                      {act.title}
+                    </h4>
+                    <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
+                      {act.description}
+                    </p>
                   </div>
                 </div>
               </Link>
