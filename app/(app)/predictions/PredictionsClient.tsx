@@ -18,13 +18,13 @@ import {
   SemesterHolisticAnalysis,
   SubjectInputForPrediction
 } from '@/lib/predictions/holistic-engine'
-import { 
-  Search, 
-  TrendingUp, 
-  Zap, 
-  Layers, 
-  BookOpen
-} from 'lucide-react'
+import {
+  MagnifyingGlass,
+  TrendUp,
+  Lightning,
+  Stack,
+  BookOpen,
+} from '@phosphor-icons/react'
 
 interface PredictionsClientProps {
   allSemesters: any[]
@@ -179,10 +179,14 @@ export function PredictionsClient({
 
   if (allSemesters.length === 0) {
     return (
-      <Card className="border-dashed border-2 bg-muted/10 p-12 text-center space-y-3">
-        <BookOpen className="h-10 w-10 text-muted-foreground mx-auto" />
-        <CardTitle>No Semesters Found</CardTitle>
-        <CardDescription>Add academic terms and course assessments to activate the Prediction Engine.</CardDescription>
+      <Card className="clay-surface p-12 text-center space-y-4">
+        <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+          <BookOpen className="h-7 w-7" weight="duotone" />
+        </div>
+        <div className="space-y-1.5">
+          <CardTitle className="text-xl">No Semesters Found</CardTitle>
+          <CardDescription>Add academic terms and course assessments to activate the Prediction Engine.</CardDescription>
+        </div>
       </Card>
     )
   }
@@ -198,9 +202,9 @@ export function PredictionsClient({
       />
 
       {/* 2. Term Switcher & Quick Navigation Bar */}
-      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 p-3.5 rounded-xl border bg-card/60 shadow-xs">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider shrink-0">
+      <div className="clay-surface rounded-3xl p-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider shrink-0">
             Select Term:
           </span>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -212,11 +216,11 @@ export function PredictionsClient({
                   size="sm"
                   variant={isSelected ? 'default' : 'outline'}
                   onClick={() => setSelectedSemesterId(sem.id)}
-                  className={`text-xs h-8 px-3 rounded-lg ${isSelected ? 'font-bold shadow-xs' : 'text-muted-foreground'}`}
+                  className={`text-xs h-8 px-3 ${isSelected ? 'font-semibold' : 'text-muted-foreground'}`}
                 >
                   {sem.name}
                   {sem.status === 'active' && (
-                    <span className="ml-1.5 text-[9px] px-1 py-0 rounded bg-primary-foreground/20 text-current">
+                    <span className="ml-1.5 text-[10px] px-1.5 py-0 rounded-full bg-primary-foreground/20 text-current">
                       Active
                     </span>
                   )}
@@ -228,32 +232,32 @@ export function PredictionsClient({
       </div>
 
       {/* 3. Prediction Views Tabs */}
-      <Tabs defaultValue="forecasts" className="space-y-4">
+      <Tabs defaultValue="forecasts" className="space-y-5">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <TabsList className="bg-muted/60 p-1 rounded-xl grid grid-cols-3 w-full sm:w-auto h-auto">
-            <TabsTrigger value="forecasts" className="text-xs font-semibold py-1.5 px-3">
-              <Layers className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsList className="clay-well p-1.5 rounded-2xl grid grid-cols-3 w-full sm:w-auto h-auto gap-1">
+            <TabsTrigger value="forecasts" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+              <Stack className="h-3.5 w-3.5 hidden sm:inline" />
               Course Forecasts ({analysis.subjectPredictions.length})
             </TabsTrigger>
-            <TabsTrigger value="strategy" className="text-xs font-semibold py-1.5 px-3">
-              <Zap className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+            <TabsTrigger value="strategy" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+              <Lightning className="h-3.5 w-3.5 hidden sm:inline" />
               Strategic Advisory ({analysis.recommendations.length})
             </TabsTrigger>
-            <TabsTrigger value="trends" className="text-xs font-semibold py-1.5 px-3">
-              <TrendingUp className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+            <TabsTrigger value="trends" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+              <TrendUp className="h-3.5 w-3.5 hidden sm:inline" />
               Trajectory & CGPA
             </TabsTrigger>
           </TabsList>
 
           {/* Search & Filter Controls for Forecasts Tab */}
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="relative w-full sm:w-48">
-              <Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" />
+            <div className="relative w-full sm:w-52">
+              <MagnifyingGlass className="h-4 w-4 absolute left-3 top-2.5 text-muted-foreground pointer-events-none" />
               <Input
                 placeholder="Search course..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-8 text-xs pl-8"
+                className="h-9 text-xs pl-9"
               />
             </div>
           </div>
@@ -267,7 +271,7 @@ export function PredictionsClient({
               size="sm"
               variant={filterType === 'all' ? 'default' : 'outline'}
               onClick={() => setFilterType('all')}
-              className="text-xs h-7 px-2.5 rounded-md"
+              className="text-xs h-8 px-3"
             >
               All Courses ({analysis.subjectPredictions.length})
             </Button>
@@ -275,7 +279,7 @@ export function PredictionsClient({
               size="sm"
               variant={filterType === 'opportunity' ? 'default' : 'outline'}
               onClick={() => setFilterType('opportunity')}
-              className="text-xs h-7 px-2.5 rounded-md"
+              className="text-xs h-8 px-3"
             >
               Upgrade Opportunities ({analysis.subjectPredictions.filter(p => p.nextGradeOpportunity?.isClose).length})
             </Button>
@@ -283,7 +287,7 @@ export function PredictionsClient({
               size="sm"
               variant={filterType === 'risk' ? 'default' : 'outline'}
               onClick={() => setFilterType('risk')}
-              className="text-xs h-7 px-2.5 rounded-md"
+              className="text-xs h-8 px-3"
             >
               At Risk Boundary ({analysis.subjectPredictions.filter(p => p.lowerGradeRisk?.isAtRisk).length})
             </Button>
@@ -291,7 +295,7 @@ export function PredictionsClient({
               size="sm"
               variant={filterType === 'high-confidence' ? 'default' : 'outline'}
               onClick={() => setFilterType('high-confidence')}
-              className="text-xs h-7 px-2.5 rounded-md"
+              className="text-xs h-8 px-3"
             >
               High Confidence (≥70%)
             </Button>
@@ -304,8 +308,10 @@ export function PredictionsClient({
               ))}
             </div>
           ) : (
-            <Card className="border-dashed border-2 bg-muted/10 p-8 text-center space-y-2">
-              <Search className="h-8 w-8 text-muted-foreground mx-auto" />
+            <Card className="clay-surface p-10 text-center space-y-2.5">
+              <div className="clay-well h-11 w-11 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+                <MagnifyingGlass className="h-5 w-5" />
+              </div>
               <CardTitle className="text-sm">No Courses Matched Filter</CardTitle>
               <CardDescription className="text-xs">Try selecting &apos;All Courses&apos; or clearing your search.</CardDescription>
             </Card>

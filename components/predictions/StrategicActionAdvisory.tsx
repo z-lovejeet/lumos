@@ -2,18 +2,18 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import { StrategicRecommendation } from '@/lib/predictions/holistic-engine'
-import { 
-  Sparkles, 
-  AlertTriangle, 
-  Zap, 
-  ArrowUpRight, 
-  CalendarDays, 
-  Target, 
-  CheckCircle2,
-  TrendingUp
-} from 'lucide-react'
+import {
+  Sparkle,
+  Warning,
+  Lightning,
+  ArrowUpRight,
+  Target,
+  CheckCircle,
+  Info,
+} from '@phosphor-icons/react'
+import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
 interface StrategicActionAdvisoryProps {
@@ -27,11 +27,13 @@ export function StrategicActionAdvisory({
 }: StrategicActionAdvisoryProps) {
   if (recommendations.length === 0) {
     return (
-      <Card className="border-dashed border-2 bg-muted/10 p-8 text-center space-y-2">
-        <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto" />
+      <Card className="clay-surface p-10 text-center space-y-3">
+        <div className="clay-well h-12 w-12 rounded-2xl mx-auto flex items-center justify-center text-primary">
+          <CheckCircle className="h-6 w-6" weight="fill" />
+        </div>
         <CardTitle className="text-base font-bold">All Academic Metrics On Track</CardTitle>
         <CardDescription className="text-xs max-w-md mx-auto">
-          No urgent boundary risks or high-drag attendance penalties detected in {activeSemesterName}. Keep up the steady performance!
+          No urgent boundary risks or high-drag attendance penalties detected in {activeSemesterName}. Keep up the steady performance.
         </CardDescription>
       </Card>
     )
@@ -44,12 +46,12 @@ export function StrategicActionAdvisory({
     <div className="space-y-6">
       {/* 1. High-Leverage Grade Upgrade Opportunities */}
       {opportunities.length > 0 && (
-        <Card className="border shadow-sm">
+        <Card className="clay-surface">
           <CardHeader className="pb-3">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
               <div>
                 <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-emerald-500" />
+                  <Lightning className="h-4 w-4 text-primary" weight="fill" />
                   High-Leverage Grade Upgrade Opportunities
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -57,28 +59,29 @@ export function StrategicActionAdvisory({
                 </CardDescription>
               </div>
 
-              <Link href="/target-grade">
-                <Button size="sm" variant="outline" className="text-xs h-8">
-                  <Target className="h-3.5 w-3.5 mr-1.5" />
-                  Optimize in Target Planner
-                </Button>
+              <Link
+                href="/target-grade"
+                className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'text-xs gap-1.5 shrink-0')}
+              >
+                <Target className="h-3.5 w-3.5" />
+                Optimize in Target Planner
               </Link>
             </div>
           </CardHeader>
 
           <CardContent className="space-y-3 pt-0">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {opportunities.map((opp, idx) => (
-                <div 
-                  key={idx} 
-                  className="p-3.5 rounded-xl border bg-gradient-to-br from-emerald-500/5 via-card to-background border-emerald-500/20 space-y-2.5"
+                <div
+                  key={idx}
+                  className="clay-well p-4 rounded-2xl border border-primary/20 space-y-2.5"
                 >
-                  <div className="flex justify-between items-start">
+                  <div className="flex justify-between items-start gap-2">
                     <span className="font-bold text-xs text-foreground flex items-center gap-1.5">
-                      <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
+                      <Sparkle className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
                       {opp.title}
                     </span>
-                    <Badge variant="outline" className="text-[10px] px-2 py-0.5 font-bold bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+                    <Badge variant="outline" className="text-[10px] px-2 py-0.5 font-semibold bg-primary/10 text-primary border-primary/25 shrink-0 tabular-nums">
                       {opp.metricBadge}
                     </Badge>
                   </div>
@@ -87,8 +90,8 @@ export function StrategicActionAdvisory({
                     {opp.description}
                   </p>
 
-                  <div className="p-2 rounded-md bg-background/80 border border-emerald-500/15 text-[11px] text-foreground font-medium flex items-center gap-2">
-                    <ArrowUpRight className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+                  <div className="p-2.5 rounded-xl bg-card/70 border border-primary/15 text-[11px] text-foreground font-medium flex items-center gap-2">
+                    <ArrowUpRight className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span>{opp.actionableTip}</span>
                   </div>
                 </div>
@@ -100,10 +103,10 @@ export function StrategicActionAdvisory({
 
       {/* 2. Critical Boundary & Attendance Risk Watch */}
       {risks.length > 0 && (
-        <Card className="border shadow-sm">
+        <Card className="clay-surface">
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-bold flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-500" />
+              <Warning className="h-4 w-4 text-secondary-accent" weight="fill" />
               Risk Watch & Boundary Protection
             </CardTitle>
             <CardDescription className="text-xs">
@@ -112,18 +115,18 @@ export function StrategicActionAdvisory({
           </CardHeader>
 
           <CardContent className="space-y-3 pt-0">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {risks.map((risk, idx) => (
-                <div 
-                  key={idx} 
-                  className="p-3.5 rounded-xl border bg-gradient-to-br from-amber-500/5 via-card to-background border-amber-500/20 space-y-2.5"
+                <div
+                  key={idx}
+                  className="clay-well p-4 rounded-2xl border border-secondary-accent/25 space-y-2.5"
                 >
-                  <div className="flex justify-between items-start">
+                  <div className="flex justify-between items-start gap-2">
                     <span className="font-bold text-xs text-foreground flex items-center gap-1.5">
-                      <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+                      <Warning className="h-3.5 w-3.5 text-secondary-accent shrink-0" weight="fill" />
                       {risk.title}
                     </span>
-                    <Badge variant="outline" className="text-[10px] px-2 py-0.5 font-bold bg-amber-500/10 text-amber-600 border-amber-500/30">
+                    <Badge variant="outline" className="text-[10px] px-2 py-0.5 font-semibold bg-secondary-accent/12 text-secondary-accent border-secondary-accent/25 shrink-0 tabular-nums">
                       {risk.metricBadge}
                     </Badge>
                   </div>
@@ -132,8 +135,9 @@ export function StrategicActionAdvisory({
                     {risk.description}
                   </p>
 
-                  <div className="p-2 rounded-md bg-background/80 border border-amber-500/15 text-[11px] text-foreground font-medium flex items-center gap-2">
-                    <span>💡 {risk.actionableTip}</span>
+                  <div className="p-2.5 rounded-xl bg-card/70 border border-secondary-accent/15 text-[11px] text-foreground font-medium flex items-center gap-2">
+                    <Info className="h-3.5 w-3.5 text-secondary-accent shrink-0" />
+                    <span>{risk.actionableTip}</span>
                   </div>
                 </div>
               ))}
