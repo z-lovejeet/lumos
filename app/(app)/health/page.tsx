@@ -6,8 +6,9 @@ import defaultGradeScale from '@/data/default-grade-scale.json'
 import { GradeRange } from '@/lib/calculations/sgpa'
 import { HealthClient } from './HealthClient'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Activity } from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Heartbeat } from '@phosphor-icons/react/ssr'
 
 export const metadata = {
   title: 'Semester Health Analysis - Lumos',
@@ -68,23 +69,23 @@ export default async function HealthPage() {
 
   if (allSemesters.length === 0) {
     return (
-      <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-        <div className="flex items-center justify-between space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <Activity className="h-8 w-8 text-primary" />
-            Semester Health Analysis
-          </h2>
-        </div>
-        <Card className="border-dashed border-2 bg-muted/20 mt-4">
-          <CardHeader className="text-center py-12">
-            <Activity className="h-12 w-12 text-muted-foreground mx-auto mb-2 opacity-60" />
+      <div className="flex-1 space-y-6">
+        <PageHeader
+          title="Semester Health Analysis"
+          description="Real-time multi-pillar diagnostics evaluating academic trajectory, attendance buffers, and course risks."
+        />
+        <Card className="clay-surface">
+          <CardHeader className="text-center py-14 space-y-3">
+            <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+              <Heartbeat className="h-7 w-7" weight="duotone" />
+            </div>
             <CardTitle className="text-xl">No Semesters Found</CardTitle>
-            <CardDescription className="max-w-md mx-auto mt-2">
+            <CardDescription className="max-w-md mx-auto">
               Create a semester and add your subjects to unlock complete multi-pillar diagnostic health scores, attendance buffers, and actionable recommendations.
             </CardDescription>
-            <div className="pt-4">
-              <Link href="/semesters">
-                <Button>Go to Semesters</Button>
+            <div className="pt-2">
+              <Link href="/semesters" className={buttonVariants({ size: 'default' })}>
+                Go to Semesters
               </Link>
             </div>
           </CardHeader>
@@ -94,18 +95,11 @@ export default async function HealthPage() {
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <Activity className="h-8 w-8 text-primary" />
-            Semester Health Analysis
-          </h2>
-          <p className="text-muted-foreground mt-1">
-            Real-time multi-pillar diagnostics evaluating academic trajectory, attendance buffers, and course risks.
-          </p>
-        </div>
-      </div>
+    <div className="flex-1 space-y-6">
+      <PageHeader
+        title="Semester Health Analysis"
+        description="Real-time multi-pillar diagnostics evaluating academic trajectory, attendance buffers, and course risks."
+      />
 
       <HealthClient 
         semesters={allSemesters as any} 
