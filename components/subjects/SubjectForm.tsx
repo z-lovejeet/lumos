@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
+import { CircleNotch } from '@phosphor-icons/react'
 import { subjectSchema, type SubjectFormValues } from '@/lib/validators'
 import { createSubject, updateSubject } from '@/app/(app)/subjects/actions'
 import { useAcademicStore } from '@/stores/academic-store'
@@ -254,7 +254,7 @@ export function SubjectForm({ subject, semesters, markingSchemes = [], onSuccess
             </Button>
           )}
           <Button type="submit" disabled={isPending}>
-            {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isPending && <CircleNotch className="mr-2 h-4 w-4 animate-spin" />}
             {isEdit ? 'Save Changes' : 'Create Subject'}
           </Button>
         </div>

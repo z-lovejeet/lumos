@@ -8,17 +8,17 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
-import { 
-  ArrowLeft, 
-  BookOpen, 
-  PenTool, 
-  CalendarCheck, 
-  FileText, 
-  Database, 
-  Target, 
-  Settings2,
-  User
-} from 'lucide-react'
+import {
+  ArrowLeft,
+  BookOpen,
+  PenNib,
+  CalendarCheck,
+  FileText,
+  Database,
+  Target,
+  GearSix,
+} from '@phosphor-icons/react/ssr'
+import { cn } from '@/lib/utils'
 import { SubjectOverview } from '@/components/subjects/SubjectOverview'
 import { AttendanceTab } from '@/components/subjects/AttendanceTab'
 import { NotesTab } from '@/components/subjects/NotesTab'
@@ -64,13 +64,19 @@ export default async function SubjectDetailPage({ params }: { params: Promise<{ 
 
   if (!subject) {
     return (
-      <div className="flex-1 space-y-4 p-8 text-center">
-        <Card className="border-dashed border-2 p-12 max-w-md mx-auto space-y-3">
-          <BookOpen className="h-10 w-10 text-muted-foreground mx-auto" />
-          <h2 className="text-xl font-bold">Subject Not Found</h2>
-          <p className="text-xs text-muted-foreground">The requested subject was deleted or belongs to another user.</p>
-          <div className="pt-2">
-            <Link href="/subjects" className={buttonVariants({ size: "sm" })}>
+      <div className="flex-1 py-10">
+        <Card className="clay-surface p-10 max-w-md mx-auto text-center space-y-4">
+          <div className="clay-well h-12 w-12 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+            <BookOpen className="h-6 w-6" weight="duotone" />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-bold text-foreground">Subject Not Found</h2>
+            <p className="text-sm text-muted-foreground">
+              The requested subject was deleted or belongs to another account.
+            </p>
+          </div>
+          <div>
+            <Link href="/subjects" className={buttonVariants({ size: 'sm' })}>
               Return to Subjects
             </Link>
           </div>
@@ -114,85 +120,88 @@ export default async function SubjectDetailPage({ params }: { params: Promise<{ 
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
+    <div className="flex-1 space-y-6">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-xl border bg-card/60 shadow-xs">
-        <div className="flex items-center gap-3">
-          <Link href="/subjects">
-            <Button size="sm" variant="ghost" className="h-8 px-2 text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              Subjects
-            </Button>
+      <div className="clay-surface rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <Link
+            href="/subjects"
+            className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'gap-1.5 shrink-0')}
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Subjects
           </Link>
-          <div className="h-5 w-[1px] bg-border/60" />
-          <div>
+          <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl font-black tracking-tight text-foreground">
-                {subject.code} — {subject.name}
+              <span className="clay-well px-2.5 py-0.5 rounded-full font-mono text-xs font-semibold text-primary">
+                {subject.code}
+              </span>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground truncate">
+                {subject.name}
               </h1>
-              <Badge variant="outline" className="text-xs font-bold px-2 py-0.5">
+              <Badge variant="outline" className="text-xs font-semibold tabular-nums">
                 {subject.credits} Credits
               </Badge>
-              <Badge variant="secondary" className="text-xs font-semibold px-2 py-0.5 capitalize">
+              <Badge variant="secondary" className="text-xs font-medium capitalize">
                 {subject.category}
               </Badge>
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {subject.semester?.name} {subject.facultyName ? `• Instructor: ${subject.facultyName}` : ''}
+            <p className="text-xs text-muted-foreground">
+              {subject.semester?.name} {subject.facultyName ? `· Instructor: ${subject.facultyName}` : ''}
             </p>
           </div>
         </div>
 
-        <Badge 
-          variant="outline" 
-          className="text-sm font-extrabold px-3 py-1 bg-primary/10 text-primary border-primary/30 shadow-xs self-start md:self-auto"
+        <Badge
+          variant="outline"
+          className="text-sm font-bold px-3.5 py-1.5 bg-primary/10 text-primary border-primary/25 self-start md:self-auto shrink-0"
         >
           Grade {grade}
         </Badge>
       </div>
 
       {/* Hero Barometer */}
-      <SubjectOverview 
-        subject={subject} 
-        percentage={percentage} 
-        grade={grade} 
+      <SubjectOverview
+        subject={subject}
+        percentage={percentage}
+        grade={grade}
       />
 
       {/* 360° Command Center Tabs */}
-      <Tabs defaultValue="marks" className="w-full space-y-4">
-        <TabsList className="bg-muted/60 p-1 rounded-xl flex flex-wrap h-auto gap-1">
-          <TabsTrigger value="marks" className="text-xs font-semibold py-1.5 px-3">
-            <PenTool className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+      <Tabs defaultValue="marks" className="w-full space-y-5">
+        <TabsList className="clay-well p-1.5 rounded-2xl flex flex-wrap h-auto gap-1 w-fit">
+          <TabsTrigger value="marks" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+            <PenNib className="h-3.5 w-3.5 hidden sm:inline" />
             Marks & Tests ({subject.marks.length})
           </TabsTrigger>
-          <TabsTrigger value="attendance" className="text-xs font-semibold py-1.5 px-3">
-            <CalendarCheck className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsTrigger value="attendance" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+            <CalendarCheck className="h-3.5 w-3.5 hidden sm:inline" />
             Attendance & Bunk
           </TabsTrigger>
-          <TabsTrigger value="notes" className="text-xs font-semibold py-1.5 px-3">
-            <FileText className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsTrigger value="notes" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+            <FileText className="h-3.5 w-3.5 hidden sm:inline" />
             Notes & Formulas
           </TabsTrigger>
-          <TabsTrigger value="prediction" className="text-xs font-semibold py-1.5 px-3">
-            <Target className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsTrigger value="prediction" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+            <Target className="h-3.5 w-3.5 hidden sm:inline" />
             Target Ladder
           </TabsTrigger>
-          <TabsTrigger value="pyqs" className="text-xs font-semibold py-1.5 px-3">
-            <Database className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsTrigger value="pyqs" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+            <Database className="h-3.5 w-3.5 hidden sm:inline" />
             PYQs
           </TabsTrigger>
-          <TabsTrigger value="config" className="text-xs font-semibold py-1.5 px-3">
-            <Settings2 className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsTrigger value="config" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+            <GearSix className="h-3.5 w-3.5 hidden sm:inline" />
             Settings
           </TabsTrigger>
         </TabsList>
 
         {/* Tab 1: Marks Entry */}
         <TabsContent value="marks" className="space-y-4 pt-1">
-          <Card className="border shadow-sm">
+          <Card className="clay-surface">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-bold flex items-center gap-2">
-                <PenTool className="h-4 w-4 text-primary" />
+                <PenNib className="h-4 w-4 text-primary" weight="duotone" />
                 Continuous Assessment & Test Marks
               </CardTitle>
               <CardDescription className="text-xs">
@@ -200,9 +209,9 @@ export default async function SubjectDetailPage({ params }: { params: Promise<{ 
               </CardDescription>
             </CardHeader>
             <CardContent className="pt-0">
-              <MarksTable 
-                subject={subject} 
-                gradeScaleRanges={rawGradeScale} 
+              <MarksTable
+                subject={subject}
+                gradeScaleRanges={rawGradeScale}
               />
             </CardContent>
           </Card>
@@ -238,7 +247,7 @@ export default async function SubjectDetailPage({ params }: { params: Promise<{ 
 
         {/* Tab 6: Configuration / Edit */}
         <TabsContent value="config" className="space-y-4 pt-1">
-          <Card className="border shadow-sm">
+          <Card className="clay-surface">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-bold">Edit Course Metadata</CardTitle>
               <CardDescription className="text-xs">

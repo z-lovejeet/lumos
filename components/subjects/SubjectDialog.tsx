@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
+import { CircleNotch } from '@phosphor-icons/react'
 import { subjectSchema, type SubjectFormValues } from '@/lib/validators'
 import { createSubject, updateSubject } from '@/app/(app)/subjects/actions'
 import { useAcademicStore } from '@/stores/academic-store'
@@ -64,7 +64,7 @@ export function SubjectDialog({ subject, semesters, markingSchemes = [], trigger
       credits: subject?.credits || 3,
       category: subject?.category || 'Core',
       facultyName: subject?.facultyName || '',
-      colorCode: subject?.colorCode || '#3b82f6', // default blue
+      colorCode: subject?.colorCode || '#3F6E5D',
     },
   })
 
@@ -270,7 +270,7 @@ export function SubjectDialog({ subject, semesters, markingSchemes = [], trigger
 
             <DialogFooter>
               <Button type="submit" disabled={isPending || semesters.length === 0}>
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isPending && <CircleNotch className="mr-2 h-4 w-4 animate-spin" />}
                 {isEdit ? 'Save changes' : 'Add subject'}
               </Button>
             </DialogFooter>
