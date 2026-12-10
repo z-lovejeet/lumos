@@ -1,7 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
-import { Badge } from "@/components/ui/badge"
-import { BookOpen, User, Calendar, Trophy, ShieldCheck, Layers, Award } from "lucide-react"
+import { Trophy, Medal, ShieldCheck, Stack } from "@phosphor-icons/react/ssr"
 
 interface SubjectOverviewProps {
   subject: any
@@ -12,7 +11,7 @@ interface SubjectOverviewProps {
 export function SubjectOverview({ subject, percentage, grade }: SubjectOverviewProps) {
   let attendanceStr = 'N/A'
   let attendanceNum = 0
-  
+
   let conducted = subject.totalClassesConducted || 0
   let attended = subject.totalClassesAttended || 0
   if (subject.attendance && subject.attendance.length > 0) {
@@ -30,33 +29,37 @@ export function SubjectOverview({ subject, percentage, grade }: SubjectOverviewP
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. Evaluated Score % */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500/10 via-card to-background border-blue-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Evaluated Score
             </CardDescription>
-            <Trophy className="h-4 w-4 text-blue-500" />
+            <div className="clay-well h-7 w-7 rounded-xl flex items-center justify-center text-primary">
+              <Trophy className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-4xl font-extrabold tracking-tight">
+          <CardTitle className="text-3xl font-bold tracking-tight tabular-nums pt-1">
             {percentage.toFixed(1)}%
           </CardTitle>
         </CardHeader>
         <CardContent className="text-xs text-muted-foreground space-y-1.5 pt-0">
-          <Progress value={Math.min(100, percentage)} className="h-1.5 rounded-full" />
+          <Progress value={Math.min(100, percentage)} className="h-2 rounded-full" />
         </CardContent>
       </Card>
-      
+
       {/* 2. Projected / Saved Grade */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-violet-500/10 via-card to-background border-violet-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Current Grade
             </CardDescription>
-            <Award className="h-4 w-4 text-violet-500" />
+            <div className="clay-well h-7 w-7 rounded-xl flex items-center justify-center text-primary">
+              <Medal className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-4xl font-extrabold tracking-tight text-primary">
+          <CardTitle className="text-3xl font-bold tracking-tight text-primary pt-1">
             Grade {grade}
           </CardTitle>
         </CardHeader>
@@ -66,35 +69,41 @@ export function SubjectOverview({ subject, percentage, grade }: SubjectOverviewP
       </Card>
 
       {/* 3. Attendance Compliance */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-emerald-500/10 via-card to-background border-emerald-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Attendance
             </CardDescription>
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+            <div className={`clay-well h-7 w-7 rounded-xl flex items-center justify-center ${
+              isAttendanceSafe ? 'text-primary' : 'text-destructive'
+            }`}>
+              <ShieldCheck className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className={`text-4xl font-extrabold tracking-tight ${
-            isAttendanceSafe ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'
+          <CardTitle className={`text-3xl font-bold tracking-tight tabular-nums pt-1 ${
+            isAttendanceSafe ? 'text-primary' : 'text-destructive'
           }`}>
             {attendanceStr}
           </CardTitle>
         </CardHeader>
-        <CardContent className="text-xs text-muted-foreground pt-0">
+        <CardContent className="text-xs text-muted-foreground pt-0 tabular-nums">
           {conducted > 0 ? `${attended} of ${conducted} lectures attended` : 'No logs recorded'}
         </CardContent>
       </Card>
 
       {/* 4. Course Credits & Workload */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-amber-500/10 via-card to-background border-amber-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Curriculum Weight
             </CardDescription>
-            <Layers className="h-4 w-4 text-amber-500" />
+            <div className="clay-well h-7 w-7 rounded-xl flex items-center justify-center text-secondary-accent">
+              <Stack className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-3xl font-extrabold tracking-tight text-foreground">
+          <CardTitle className="text-3xl font-bold tracking-tight tabular-nums text-foreground pt-1">
             {subject.credits} Credits
           </CardTitle>
         </CardHeader>

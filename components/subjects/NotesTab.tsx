@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
-import { BookOpen, Plus, Trash, FileText, Loader2, Sparkles } from 'lucide-react'
+import { Plus, Trash, FileText, CircleNotch, Sparkle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface NotesTabProps {
@@ -85,14 +85,14 @@ export function NotesTab({ subjectId }: NotesTabProps) {
   return (
     <div className="space-y-6">
       {/* Note Creation Form */}
-      <Card className="border shadow-xs bg-muted/20">
-        <CardHeader className="p-4 pb-2">
+      <Card className="clay-surface">
+        <CardHeader className="p-5 pb-3">
           <CardTitle className="text-sm font-bold flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Sparkle className="h-4 w-4 text-primary" weight="duotone" />
             Add Course Note or Formula
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-4 pt-1">
+        <CardContent className="p-5 pt-1">
           <form onSubmit={handleCreateNote} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
@@ -100,7 +100,7 @@ export function NotesTab({ subjectId }: NotesTabProps) {
                   placeholder="Note / Formula Title (e.g. Master Theorem formula)"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="text-xs h-8"
+                  className="text-xs h-9"
                   required
                 />
               </div>
@@ -108,7 +108,7 @@ export function NotesTab({ subjectId }: NotesTabProps) {
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value)}
-                  className="w-full text-xs h-8 rounded-md border border-input bg-background px-3 py-1 text-foreground"
+                  className="clay-well w-full text-xs h-9 rounded-full border border-input bg-background px-3.5 py-1 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="formula">Formula Sheet</option>
                   <option value="important-topic">Core Concept</option>
@@ -119,15 +119,15 @@ export function NotesTab({ subjectId }: NotesTabProps) {
             </div>
 
             <Textarea
-              placeholder="Content, LaTeX equation, or revision points..."
+              placeholder="Content, equations, or revision points..."
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              className="text-xs min-h-[70px]"
+              className="text-xs min-h-[84px]"
             />
 
             <div className="flex justify-end">
-              <Button type="submit" size="sm" disabled={isCreating || !title.trim()} className="text-xs h-8 font-semibold">
-                {isCreating ? <Loader2 className="h-3.5 w-3.5 animate-spin mr-1" /> : <Plus className="h-3.5 w-3.5 mr-1" />}
+              <Button type="submit" size="sm" disabled={isCreating || !title.trim()} className="text-xs h-9 px-4 font-semibold gap-1.5">
+                {isCreating ? <CircleNotch className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" weight="bold" />}
                 Save Note
               </Button>
             </div>
@@ -137,23 +137,25 @@ export function NotesTab({ subjectId }: NotesTabProps) {
 
       {/* Notes List */}
       {isLoading ? (
-        <div className="p-8 text-center text-xs text-muted-foreground">Loading course notes...</div>
+        <div className="clay-well rounded-2xl p-8 text-center text-xs text-muted-foreground">Loading course notes...</div>
       ) : notes.length === 0 ? (
-        <Card className="border-dashed border-2 bg-muted/10 p-8 text-center space-y-2">
-          <FileText className="h-8 w-8 text-muted-foreground mx-auto" />
+        <Card className="clay-surface p-8 text-center space-y-2.5">
+          <div className="clay-well h-11 w-11 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+            <FileText className="h-5 w-5" weight="duotone" />
+          </div>
           <CardTitle className="text-sm">No Notes Added Yet</CardTitle>
           <CardDescription className="text-xs">Add equations, quick formulas, or revision summaries for this subject.</CardDescription>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {notes.map((note) => (
-            <Card key={note.id} className="border shadow-xs flex flex-col justify-between">
-              <CardHeader className="p-3.5 pb-2">
+            <Card key={note.id} className="clay-surface flex flex-col justify-between">
+              <CardHeader className="p-4 pb-2">
                 <div className="flex justify-between items-start gap-2">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-xs text-foreground">{note.title}</span>
-                      <Badge variant="outline" className="text-[9px] px-1.5 py-0 capitalize">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-sm text-foreground">{note.title}</span>
+                      <Badge variant="outline" className="text-[10px] px-2 py-0 capitalize">
                         {note.type}
                       </Badge>
                     </div>
@@ -162,13 +164,14 @@ export function NotesTab({ subjectId }: NotesTabProps) {
                     size="sm"
                     variant="ghost"
                     onClick={() => handleDeleteNote(note.id)}
-                    className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                    aria-label="Delete note"
+                    className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive shrink-0"
                   >
-                    <Trash className="h-3 w-3" />
+                    <Trash className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent className="p-3.5 pt-0 text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">
+              <CardContent className="p-4 pt-0 text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">
                 {note.content || 'No content.'}
               </CardContent>
             </Card>

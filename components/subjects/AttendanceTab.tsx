@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { calculateSubjectAttendanceMetrics, simulateAttendanceForecast } from '@/lib/calculations/attendance'
-import { Check, X, CalendarCheck, Sliders } from 'lucide-react'
+import { Check, X, CalendarCheck, Sliders } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface AttendanceTabProps {
@@ -69,100 +69,102 @@ export function AttendanceTab({
     <div className="space-y-6">
       {/* 1. Top Metrics Barometer */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className={`border ${
-          isDanger ? 'border-destructive/30 bg-destructive/5' : isWarning ? 'border-amber-500/30 bg-amber-500/5' : 'border-emerald-500/30 bg-emerald-500/5'
+        <Card className={`clay-surface ${
+          isDanger ? 'border-destructive/30' : isWarning ? 'border-secondary-accent/35' : 'border-primary/25'
         }`}>
-          <CardHeader className="p-4 pb-1">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <CardHeader className="p-5 pb-1">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Current Rate
             </CardDescription>
-            <CardTitle className="text-3xl font-black">
+            <CardTitle className={`text-3xl font-bold tabular-nums ${
+              isDanger ? 'text-destructive' : isWarning ? 'text-secondary-accent' : 'text-primary'
+            }`}>
               {metrics.currentPercentage.toFixed(1)}%
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-4 pt-1 text-xs text-muted-foreground">
+          <CardContent className="p-5 pt-1 text-xs text-muted-foreground tabular-nums">
             {attended} of {conducted} classes attended
           </CardContent>
         </Card>
 
-        <Card className="border bg-card/80">
-          <CardHeader className="p-4 pb-1">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <Card className="clay-surface">
+          <CardHeader className="p-5 pb-1">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Safe Bunk Allowance
             </CardDescription>
-            <CardTitle className="text-3xl font-black text-primary">
+            <CardTitle className="text-3xl font-bold tabular-nums text-primary">
               {metrics.safeMissable} <span className="text-xs font-normal text-muted-foreground">classes</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-4 pt-1 text-xs text-muted-foreground">
-            Can miss while staying $\ge 75\%$
+          <CardContent className="p-5 pt-1 text-xs text-muted-foreground">
+            Can miss while staying ≥ 75%
           </CardContent>
         </Card>
 
-        <Card className="border bg-card/80">
-          <CardHeader className="p-4 pb-1">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <Card className="clay-surface">
+          <CardHeader className="p-5 pb-1">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Recovery Needed
             </CardDescription>
-            <CardTitle className="text-3xl font-black text-foreground">
+            <CardTitle className="text-3xl font-bold tabular-nums text-foreground">
               {metrics.needToAttend} <span className="text-xs font-normal text-muted-foreground">classes</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-4 pt-1 text-xs text-muted-foreground">
+          <CardContent className="p-5 pt-1 text-xs text-muted-foreground">
             {metrics.currentPercentage < 75 ? 'Consecutive classes required' : 'No recovery needed'}
           </CardContent>
         </Card>
       </div>
 
       {/* 2. Quick Log Buttons */}
-      <Card className="border shadow-xs">
-        <CardHeader className="p-4 pb-3">
+      <Card className="clay-surface">
+        <CardHeader className="p-5 pb-3">
           <CardTitle className="text-sm font-bold flex items-center gap-2">
-            <CalendarCheck className="h-4 w-4 text-primary" />
+            <CalendarCheck className="h-4 w-4 text-primary" weight="duotone" />
             Quick Attendance Logger
           </CardTitle>
           <CardDescription className="text-xs">
             Log today&apos;s lecture status with instant database synchronization.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-4 pt-0 flex gap-3">
+        <CardContent className="p-5 pt-0 flex flex-col sm:flex-row gap-3">
           <Button
             onClick={() => handleQuickLog('attended')}
             disabled={isUpdating}
-            className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs h-9 shadow-xs"
+            className="flex-1 font-semibold text-xs h-10 gap-1.5"
           >
-            <Check className="h-4 w-4 mr-1.5" />
+            <Check className="h-4 w-4" weight="bold" />
             +1 Present (Attended)
           </Button>
           <Button
             onClick={() => handleQuickLog('missed')}
             disabled={isUpdating}
             variant="outline"
-            className="flex-1 text-destructive hover:bg-destructive/10 hover:border-destructive/30 font-semibold text-xs h-9 shadow-xs"
+            className="flex-1 text-destructive hover:bg-destructive/10 hover:border-destructive/30 font-semibold text-xs h-10 gap-1.5"
           >
-            <X className="h-4 w-4 mr-1.5" />
+            <X className="h-4 w-4" weight="bold" />
             +1 Absent (Bunked/Missed)
           </Button>
         </CardContent>
       </Card>
 
       {/* 3. Interactive Bunk Simulator */}
-      <Card className="border shadow-xs bg-muted/20">
-        <CardHeader className="p-4 pb-2">
+      <Card className="clay-surface">
+        <CardHeader className="p-5 pb-2">
           <CardTitle className="text-sm font-bold flex items-center gap-2">
-            <Sliders className="h-4 w-4 text-primary" />
+            <Sliders className="h-4 w-4 text-primary" weight="duotone" />
             Course Bunk & Leave Simulator
           </CardTitle>
           <CardDescription className="text-xs">
             Plan leaves safely: test what happens if you miss or attend upcoming classes.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-4 pt-1 space-y-4">
+        <CardContent className="p-5 pt-2 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-3 rounded-lg border bg-destructive/5 border-destructive/20 space-y-1.5">
+            <div className="clay-well p-4 rounded-2xl border border-destructive/20 space-y-2">
               <div className="flex justify-between text-xs">
-                <span className="font-bold text-destructive">Classes to Miss:</span>
-                <span className="font-extrabold text-destructive">{futureMissed}</span>
+                <span className="font-semibold text-destructive">Classes to Miss:</span>
+                <span className="font-bold tabular-nums text-destructive">{futureMissed}</span>
               </div>
               <input
                 type="range"
@@ -175,10 +177,10 @@ export function AttendanceTab({
               />
             </div>
 
-            <div className="p-3 rounded-lg border bg-emerald-500/5 border-emerald-500/20 space-y-1.5">
+            <div className="clay-well p-4 rounded-2xl border border-primary/20 space-y-2">
               <div className="flex justify-between text-xs">
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">Classes to Attend:</span>
-                <span className="font-extrabold text-emerald-600 dark:text-emerald-400">{futureAttended}</span>
+                <span className="font-semibold text-primary">Classes to Attend:</span>
+                <span className="font-bold tabular-nums text-primary">{futureAttended}</span>
               </div>
               <input
                 type="range"
@@ -187,19 +189,19 @@ export function AttendanceTab({
                 step="1"
                 value={futureAttended}
                 onChange={(e) => setFutureAttended(parseInt(e.target.value))}
-                className="w-full accent-emerald-500 h-2 bg-muted-foreground/20 rounded-lg cursor-pointer"
+                className="w-full accent-primary h-2 bg-muted-foreground/20 rounded-lg cursor-pointer"
               />
             </div>
           </div>
 
-          <div className="p-3 rounded-lg bg-background border flex justify-between items-center text-xs">
-            <span>Projected Result:</span>
-            <Badge 
-              variant="outline" 
-              className={`text-xs font-bold px-2 py-0.5 ${
-                simMetrics.status === 'safe' 
-                  ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30' 
-                  : 'bg-destructive/10 text-destructive border-destructive/30'
+          <div className="clay-well p-3.5 rounded-2xl flex justify-between items-center text-xs">
+            <span className="font-medium text-muted-foreground">Projected Result:</span>
+            <Badge
+              variant="outline"
+              className={`text-xs font-bold px-3 py-1 tabular-nums ${
+                simMetrics.status === 'safe'
+                  ? 'bg-primary/10 text-primary border-primary/25'
+                  : 'bg-destructive/10 text-destructive border-destructive/25'
               }`}
             >
               {simMetrics.currentPercentage.toFixed(1)}% ({simulation.projectedAttended}/{simulation.projectedDelivered})

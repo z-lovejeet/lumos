@@ -15,7 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
-import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { CircleNotch, CheckCircle, WarningCircle } from '@phosphor-icons/react'
 
 function debounce<T extends (...args: any[]) => any>(
   func: T,
@@ -126,13 +126,13 @@ export function MarksTable({ subject, gradeScaleRanges = [] }: MarksTableProps) 
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-medium">Evaluation Components</h3>
         <div className="flex items-center gap-2 text-sm">
-          {status === 'saving' && <span className="flex items-center text-muted-foreground"><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</span>}
-          {status === 'saved' && <span className="flex items-center text-green-600 dark:text-green-400"><CheckCircle2 className="mr-2 h-4 w-4" /> Saved</span>}
-          {status === 'error' && <span className="flex items-center text-destructive"><AlertCircle className="mr-2 h-4 w-4" /> {errorMsg}</span>}
+          {status === 'saving' && <span className="flex items-center text-muted-foreground"><CircleNotch className="mr-2 h-4 w-4 animate-spin" /> Saving...</span>}
+          {status === 'saved' && <span className="flex items-center text-primary"><CheckCircle className="mr-2 h-4 w-4" weight="fill" /> Saved</span>}
+          {status === 'error' && <span className="flex items-center text-destructive"><WarningCircle className="mr-2 h-4 w-4" weight="fill" /> {errorMsg}</span>}
         </div>
       </div>
 
-      <div className="border rounded-md">
+      <div className="clay-well overflow-hidden rounded-2xl">
         <Table>
           <TableHeader>
             <TableRow>
@@ -145,15 +145,15 @@ export function MarksTable({ subject, gradeScaleRanges = [] }: MarksTableProps) 
           </TableHeader>
           <TableBody>
             {marksState.map((mark, idx) => {
-              const score = mark.obtainedMarks !== null 
-                ? ((mark.obtainedMarks / mark.maxMarks) * mark.weight).toFixed(1) 
+              const score = mark.obtainedMarks !== null
+                ? ((mark.obtainedMarks / mark.maxMarks) * mark.weight).toFixed(1)
                 : '-'
-              
+
               return (
                 <TableRow key={mark.componentName}>
                   <TableCell className="font-medium">{mark.componentName}</TableCell>
-                  <TableCell>{mark.weight}%</TableCell>
-                  <TableCell>{mark.maxMarks}</TableCell>
+                  <TableCell className="tabular-nums">{mark.weight}%</TableCell>
+                  <TableCell className="tabular-nums">{mark.maxMarks}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Input
@@ -161,14 +161,14 @@ export function MarksTable({ subject, gradeScaleRanges = [] }: MarksTableProps) 
                         min={0}
                         max={mark.maxMarks}
                         step="0.5"
-                        className="w-24"
+                        className="w-24 tabular-nums"
                         value={mark.obtainedMarks ?? ''}
                         onChange={(e) => handleMarkChange(idx, e.target.value)}
                       />
-                      <span className="text-sm text-muted-foreground">/ {mark.maxMarks}</span>
+                      <span className="text-sm text-muted-foreground tabular-nums">/ {mark.maxMarks}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right font-medium">
+                  <TableCell className="text-right font-semibold tabular-nums">
                     {score} {score !== '-' && '%'}
                   </TableCell>
                 </TableRow>
@@ -178,13 +178,13 @@ export function MarksTable({ subject, gradeScaleRanges = [] }: MarksTableProps) 
         </Table>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-muted/50 rounded-lg gap-4">
+      <div className="clay-well flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-2xl gap-4">
         <div>
-          <p className="text-sm font-medium text-muted-foreground">Current Total</p>
-          <p className="text-3xl font-bold">{totalWeightedObtained.toFixed(1)}%</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Current Total</p>
+          <p className="text-3xl font-bold tabular-nums">{totalWeightedObtained.toFixed(1)}%</p>
         </div>
         <div className="sm:text-right">
-          <p className="text-sm font-medium text-muted-foreground">Predicted Grade</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Predicted Grade</p>
           <div className="flex items-center sm:justify-end gap-2 mt-1">
             <span className="text-2xl font-bold text-primary">{predictedGrade}</span>
             <Badge variant={totalWeightedObtained >= 40 ? "default" : "destructive"}>
