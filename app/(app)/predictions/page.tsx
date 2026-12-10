@@ -6,10 +6,11 @@ import { PredictionsClient } from './PredictionsClient'
 import { GradeRange, calculateSGPA } from '@/lib/calculations/sgpa'
 import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
 import { calculateSubjectPercentage, parseMarkingComponents } from '@/lib/calculations/percentage'
-import { Sparkles, CalendarDays } from 'lucide-react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { CalendarBlank } from '@phosphor-icons/react/ssr'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -53,23 +54,23 @@ export default async function PredictionsPage() {
 
   if (allSemesters.length === 0) {
     return (
-      <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-        <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-          <Sparkles className="h-7 w-7 text-primary" />
-          Grade Predictions & Strategic Analytics
-        </h2>
-        <Card className="border-dashed border-2 bg-muted/20 mt-4">
-          <CardHeader className="text-center py-16 space-y-2">
-            <CalendarDays className="h-12 w-12 text-primary mx-auto mb-2 opacity-80" />
-            <CardTitle className="text-2xl font-bold">No Semesters Found</CardTitle>
+      <div className="flex-1 space-y-6">
+        <PageHeader
+          title="Holistic Grade Predictions"
+          description="Multi-factor predictive modeling analyzing assessment weights, attendance safety margins, and strategic grade opportunities."
+        />
+        <Card className="clay-surface">
+          <CardHeader className="text-center py-14 space-y-3">
+            <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-primary">
+              <CalendarBlank className="h-7 w-7" weight="duotone" />
+            </div>
+            <CardTitle className="text-xl font-bold">No Semesters Found</CardTitle>
             <CardDescription className="text-sm max-w-md mx-auto">
               Set up your academic semester and log your assessments to unlock multi-factor grade forecasting and confidence metrics.
             </CardDescription>
-            <div className="pt-4">
-              <Link href="/semesters">
-                <Button size="lg" className="font-semibold shadow-md">
-                  Set Up Semester
-                </Button>
+            <div className="pt-2">
+              <Link href="/semesters" className={buttonVariants({ size: 'default' })}>
+                Set Up Semester
               </Link>
             </div>
           </CardHeader>
@@ -140,18 +141,11 @@ export default async function PredictionsPage() {
   const currentCgpa = calculateCGPA(cgpaSemesters, baseline)
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
-            <Sparkles className="h-7 w-7 text-primary" />
-            Holistic Grade Predictions
-          </h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Multi-factor predictive modeling analyzing assessment weights, attendance safety margins, and strategic grade opportunities.
-          </p>
-        </div>
-      </div>
+    <div className="flex-1 space-y-6">
+      <PageHeader
+        title="Holistic Grade Predictions"
+        description="Multi-factor predictive modeling analyzing assessment weights, attendance safety margins, and strategic grade opportunities."
+      />
 
       <PredictionsClient 
         allSemesters={allSemesters as any} 

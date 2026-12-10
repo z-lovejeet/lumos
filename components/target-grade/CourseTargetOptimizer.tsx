@@ -10,18 +10,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { GradeRange } from '@/lib/calculations/sgpa'
 import { CalculationComponent } from '@/lib/calculations/percentage'
 import { calculateCourseTargetLadder, TargetLadderStep } from '@/lib/predictions/target-planner'
-import { 
-  Target, 
-  RotateCcw, 
-  DownloadCloud, 
-  Sliders, 
-  Sparkles, 
-  CheckCircle2, 
-  XCircle, 
-  TrendingUp, 
+import {
+  Target,
+  ArrowCounterClockwise,
+  CloudArrowDown,
+  Sliders,
+  Sparkle,
+  CheckCircle,
+  XCircle,
+  TrendUp,
   BookOpen,
-  ArrowRight
-} from 'lucide-react'
+  ArrowRight,
+} from '@phosphor-icons/react'
 
 export interface SubjectWithMarksAndScheme {
   id: string
@@ -131,12 +131,16 @@ export function CourseTargetOptimizer({
 
   if (eligibleSubjects.length === 0) {
     return (
-      <Card className="border-dashed border-2 bg-muted/10 p-8 text-center space-y-3">
-        <BookOpen className="h-10 w-10 text-muted-foreground mx-auto" />
-        <CardTitle className="text-base font-bold">No Courses with Marking Schemes Found</CardTitle>
-        <CardDescription className="text-xs max-w-md mx-auto">
-          Add marking schemes (e.g. Midterm 30%, Endterm 50%, Quizzes 20%) to the courses in this semester to enable the Target Grade Optimizer.
-        </CardDescription>
+      <Card className="clay-surface p-12 text-center space-y-4">
+        <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+          <BookOpen className="h-7 w-7" weight="duotone" />
+        </div>
+        <div className="space-y-1.5">
+          <CardTitle className="text-base font-bold">No Courses with Marking Schemes Found</CardTitle>
+          <CardDescription className="text-xs max-w-md mx-auto">
+            Add marking schemes (e.g. Midterm 30%, Endterm 50%, Quizzes 20%) to the courses in this semester to enable the Target Grade Optimizer.
+          </CardDescription>
+        </div>
       </Card>
     )
   }
@@ -144,11 +148,11 @@ export function CourseTargetOptimizer({
   return (
     <div className="space-y-6">
       {/* 1. Term & Course Selectors Header */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 p-4 rounded-xl border bg-card/60 shadow-xs">
+      <div className="clay-surface flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 p-4 rounded-3xl">
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           {/* Semester Selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider shrink-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider shrink-0">
               Term:
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
@@ -163,7 +167,7 @@ export function CourseTargetOptimizer({
                       onSemesterChange(sem.id)
                       setSimulatedMarks({})
                     }}
-                    className={`text-xs h-7 px-2.5 rounded-lg ${isSelected ? 'font-bold shadow-xs' : 'text-muted-foreground'}`}
+                    className={`text-xs h-8 px-3 ${isSelected ? 'font-semibold' : 'text-muted-foreground'}`}
                   >
                     {sem.name}
                   </Button>
@@ -176,19 +180,19 @@ export function CourseTargetOptimizer({
 
           {/* Subject Dropdown */}
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider shrink-0">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider shrink-0">
               Course:
             </span>
             <div className="min-w-[220px]">
-              <Select 
-                value={activeSubject?.id || ''} 
+              <Select
+                value={activeSubject?.id || ''}
                 onValueChange={(id) => {
                   if (!id) return
                   setSelectedSubjectId(id)
                   setSimulatedMarks({})
                 }}
               >
-                <SelectTrigger className="h-8 text-xs font-semibold">
+                <SelectTrigger className="h-9 text-xs font-semibold">
                   <SelectValue placeholder="Select Course">
                     {activeSubject ? `${activeSubject.code} - ${activeSubject.name}` : 'Select Course'}
                   </SelectValue>
@@ -196,7 +200,7 @@ export function CourseTargetOptimizer({
                 <SelectContent>
                   {eligibleSubjects.map((sub: any) => (
                     <SelectItem key={sub.id} value={sub.id} className="text-xs">
-                      {sub.code} — {sub.name} ({sub.credits} cr)
+                      {sub.code} · {sub.name} ({sub.credits} cr)
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -211,10 +215,10 @@ export function CourseTargetOptimizer({
             size="sm"
             variant="outline"
             onClick={handleReset}
-            className="text-xs h-8 text-muted-foreground hover:text-foreground"
+            className="text-xs h-8 text-muted-foreground hover:text-foreground gap-1.5"
             title="Reset simulated inputs"
           >
-            <RotateCcw className="h-3.5 w-3.5 mr-1" />
+            <ArrowCounterClockwise className="h-3.5 w-3.5" />
             Reset
           </Button>
 
@@ -222,10 +226,10 @@ export function CourseTargetOptimizer({
             size="sm"
             variant="secondary"
             onClick={handleImport}
-            className="text-xs h-8 font-semibold shadow-xs"
+            className="text-xs h-8 font-semibold gap-1.5"
             title="Import existing marks from database"
           >
-            <DownloadCloud className="h-3.5 w-3.5 mr-1.5" />
+            <CloudArrowDown className="h-3.5 w-3.5" />
             Import Logged Marks
           </Button>
         </div>
@@ -233,60 +237,60 @@ export function CourseTargetOptimizer({
 
       {/* 2. Top Summary Barometer Cards */}
       {analysis && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <Card className="bg-gradient-to-br from-blue-500/10 via-card to-background border-blue-500/20 shadow-xs">
-            <CardHeader className="p-3.5 pb-1">
-              <CardDescription className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="clay-surface">
+            <CardHeader className="p-4 pb-1">
+              <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Current Performance
               </CardDescription>
-              <CardTitle className="text-2xl font-black">
+              <CardTitle className="text-3xl font-bold pt-1 tabular-nums">
                 {analysis.currentPercentageOnEvaluated.toFixed(1)}%
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-3.5 pt-1 text-[11px] text-muted-foreground">
+            <CardContent className="p-4 pt-1 text-xs text-muted-foreground">
               On evaluated assessments
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-emerald-500/10 via-card to-background border-emerald-500/20 shadow-xs">
-            <CardHeader className="p-3.5 pb-1">
-              <CardDescription className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <Card className="clay-surface">
+            <CardHeader className="p-4 pb-1">
+              <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Secured Weight
               </CardDescription>
-              <CardTitle className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+              <CardTitle className="text-3xl font-bold text-primary pt-1 tabular-nums">
                 {analysis.achievedWeight.toFixed(1)}%
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-3.5 pt-1 text-[11px] text-muted-foreground">
+            <CardContent className="p-4 pt-1 text-xs text-muted-foreground tabular-nums">
               Out of {analysis.evaluatedWeight.toFixed(0)}% evaluated so far
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-amber-500/10 via-card to-background border-amber-500/20 shadow-xs">
-            <CardHeader className="p-3.5 pb-1">
-              <CardDescription className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+          <Card className="clay-surface">
+            <CardHeader className="p-4 pb-1">
+              <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Remaining Weight
               </CardDescription>
-              <CardTitle className="text-2xl font-black text-amber-600 dark:text-amber-400">
+              <CardTitle className="text-3xl font-bold text-secondary-accent pt-1 tabular-nums">
                 {analysis.remainingWeight.toFixed(1)}%
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-3.5 pt-1 text-[11px] text-muted-foreground">
+            <CardContent className="p-4 pt-1 text-xs text-muted-foreground">
               Available in upcoming exams
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-violet-500/10 via-card to-background border-violet-500/20 shadow-xs">
-            <CardHeader className="p-3.5 pb-1">
-              <CardDescription className="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+          <Card className="clay-surface">
+            <CardHeader className="p-4 pb-1">
+              <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Highest Reachable
               </CardDescription>
-              <CardTitle className="text-2xl font-black text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
+              <CardTitle className="text-3xl font-bold text-primary flex items-center gap-2 pt-1">
                 {analysis.ladder.find(l => l.status !== 'impossible')?.grade || 'N/A'}
-                <Sparkles className="h-4 w-4 text-violet-500" />
+                <Sparkle className="h-4 w-4 text-primary" weight="fill" />
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-3.5 pt-1 text-[11px] text-muted-foreground">
+            <CardContent className="p-4 pt-1 text-xs text-muted-foreground tabular-nums">
               Max potential: {(analysis.achievedWeight + analysis.remainingWeight).toFixed(1)}%
             </CardContent>
           </Card>
@@ -296,12 +300,12 @@ export function CourseTargetOptimizer({
       {/* 3. Interactive Split Workspace: Assessment Simulators vs Goal Strategy */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Interactive Assessment Simulators (5 cols) */}
-        <Card className="lg:col-span-5 border shadow-sm">
+        <Card className="clay-surface lg:col-span-5">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <Sliders className="h-4 w-4 text-primary" />
+                  <Sliders className="h-4 w-4 text-primary" weight="duotone" />
                   Assessment Marks & Sliders
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -311,7 +315,7 @@ export function CourseTargetOptimizer({
             </div>
           </CardHeader>
 
-          <CardContent className="space-y-4 pt-1">
+          <CardContent className="space-y-3.5 pt-1">
             {components.map((comp) => {
               const currentVal = simulatedMarks[comp.name]
               const hasVal = currentVal !== null && currentVal !== undefined
@@ -319,12 +323,12 @@ export function CourseTargetOptimizer({
               const percentage = hasVal ? (numericVal / comp.maxMarks) * 100 : 0
 
               return (
-                <div key={comp.name} className="p-3 rounded-lg border bg-muted/20 space-y-2">
-                  <div className="flex justify-between items-start">
+                <div key={comp.name} className="clay-well p-3.5 rounded-2xl space-y-2">
+                  <div className="flex justify-between items-start gap-2">
                     <div>
                       <span className="font-semibold text-xs text-foreground">{comp.name}</span>
-                      <span className="text-[10px] text-muted-foreground block">
-                        Weight: <strong className="text-foreground">{comp.weight}%</strong> | Max: <strong>{comp.maxMarks}</strong>
+                      <span className="text-[11px] text-muted-foreground block tabular-nums">
+                        Weight: <strong className="text-foreground">{comp.weight}%</strong> · Max: <strong>{comp.maxMarks}</strong>
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -336,9 +340,9 @@ export function CourseTargetOptimizer({
                         placeholder="Auto"
                         value={hasVal ? currentVal : ''}
                         onChange={(e) => handleMarkChange(comp.name, e.target.value, comp.maxMarks)}
-                        className="h-7 w-20 text-xs font-bold text-center"
+                        className="h-8 w-20 text-xs font-bold text-center tabular-nums"
                       />
-                      <span className="text-xs text-muted-foreground">/ {comp.maxMarks}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">/ {comp.maxMarks}</span>
                     </div>
                   </div>
 
@@ -353,8 +357,8 @@ export function CourseTargetOptimizer({
                       onChange={(e) => handleMarkChange(comp.name, e.target.value, comp.maxMarks)}
                       className="w-full accent-primary h-1.5 bg-muted-foreground/20 rounded-lg cursor-pointer"
                     />
-                    <span className="text-[10px] font-semibold w-10 text-right text-muted-foreground">
-                      {hasVal ? `${percentage.toFixed(0)}%` : '—'}
+                    <span className="text-[11px] font-semibold w-10 text-right text-muted-foreground tabular-nums">
+                      {hasVal ? `${percentage.toFixed(0)}%` : 'Auto'}
                     </span>
                   </div>
                 </div>
@@ -366,12 +370,12 @@ export function CourseTargetOptimizer({
         {/* Right Column: Dynamic Goal Roadmap & Strategy (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
           {/* Target Grade Selector & Strategy Card */}
-          <Card className="border shadow-sm">
+          <Card className="clay-surface">
             <CardHeader className="pb-3">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                 <div>
                   <CardTitle className="text-base font-bold flex items-center gap-2">
-                    <Target className="h-4 w-4 text-primary" />
+                    <Target className="h-4 w-4 text-primary" weight="duotone" />
                     Target Grade Strategy: Grade {selectedTargetGrade}
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -380,7 +384,7 @@ export function CourseTargetOptimizer({
                 </div>
 
                 {/* Grade Selector Pills */}
-                <div className="flex items-center gap-1 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   {analysis?.ladder.map((step) => {
                     const isSelected = step.grade === selectedTargetGrade
                     return (
@@ -389,7 +393,7 @@ export function CourseTargetOptimizer({
                         size="sm"
                         variant={isSelected ? 'default' : 'outline'}
                         onClick={() => setSelectedTargetGrade(step.grade)}
-                        className={`text-xs h-7 px-2.5 rounded-lg ${isSelected ? 'font-bold shadow-xs' : 'text-muted-foreground'}`}
+                        className={`text-xs h-8 px-2.5 ${isSelected ? 'font-semibold' : 'text-muted-foreground'}`}
                       >
                         {step.grade}
                       </Button>
@@ -404,11 +408,11 @@ export function CourseTargetOptimizer({
                 <>
                   {/* Status Banner */}
                   {activeLadderStep.status === 'secured' && (
-                    <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center gap-3">
-                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                    <div className="clay-well p-4 rounded-2xl border border-primary/25 text-primary flex items-center gap-3">
+                      <CheckCircle className="h-5 w-5 shrink-0" weight="fill" />
                       <div className="text-xs">
-                        <p className="font-bold">Target Grade {activeLadderStep.grade} Secured! 🎉</p>
-                        <p className="text-muted-foreground text-[11px] mt-0.5">
+                        <p className="font-bold">Target Grade {activeLadderStep.grade} Secured</p>
+                        <p className="text-muted-foreground text-[11px] mt-0.5 tabular-nums">
                           You have already accumulated {activeLadderStep.achievedWeight.toFixed(1)}% marks, surpassing the minimum threshold of {activeLadderStep.minPercentage}%.
                         </p>
                       </div>
@@ -416,11 +420,11 @@ export function CourseTargetOptimizer({
                   )}
 
                   {activeLadderStep.status === 'impossible' && (
-                    <div className="p-3.5 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive flex items-center gap-3">
-                      <XCircle className="h-5 w-5 shrink-0" />
+                    <div className="clay-well p-4 rounded-2xl border border-destructive/25 text-destructive flex items-center gap-3">
+                      <XCircle className="h-5 w-5 shrink-0" weight="fill" />
                       <div className="text-xs">
                         <p className="font-bold">Grade {activeLadderStep.grade} is Mathematically Impossible</p>
-                        <p className="opacity-90 text-[11px] mt-0.5">
+                        <p className="opacity-90 text-[11px] mt-0.5 tabular-nums">
                           You need {activeLadderStep.neededWeight.toFixed(1)}% more weight, but only {activeLadderStep.remainingWeight.toFixed(1)}% remains in upcoming assessments.
                         </p>
                       </div>
@@ -428,24 +432,24 @@ export function CourseTargetOptimizer({
                   )}
 
                   {(activeLadderStep.status === 'easy' || activeLadderStep.status === 'moderate' || activeLadderStep.status === 'challenging') && (
-                    <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/20 space-y-3">
-                      <div className="flex justify-between items-center text-xs">
+                    <div className="clay-well p-4 rounded-2xl border border-primary/20 space-y-3">
+                      <div className="flex flex-wrap justify-between items-center gap-2 text-xs">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-foreground">Effort Required:</span>
-                          <Badge 
-                            variant="outline" 
-                            className={`text-[10px] px-2 py-0 font-bold ${
-                              activeLadderStep.status === 'easy' 
-                                ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30' 
+                          <Badge
+                            variant="outline"
+                            className={`text-[11px] px-2.5 py-0 font-semibold tabular-nums ${
+                              activeLadderStep.status === 'easy'
+                                ? 'bg-primary/10 text-primary border-primary/25'
                                 : activeLadderStep.status === 'moderate'
-                                ? 'bg-blue-500/10 text-blue-600 border-blue-500/30'
-                                : 'bg-amber-500/10 text-amber-600 border-amber-500/30'
+                                ? 'bg-primary/10 text-primary border-primary/20'
+                                : 'bg-secondary-accent/12 text-secondary-accent border-secondary-accent/25'
                             }`}
                           >
                             {activeLadderStep.status.toUpperCase()} ({activeLadderStep.requiredRemainingPercentage.toFixed(0)}% avg on remaining)
                           </Badge>
                         </div>
-                        <span className="text-muted-foreground text-[11px]">
+                        <span className="text-muted-foreground text-[11px] tabular-nums">
                           Need <strong className="text-foreground">{activeLadderStep.neededWeight.toFixed(1)}%</strong> more weight
                         </span>
                       </div>
@@ -457,19 +461,19 @@ export function CourseTargetOptimizer({
                         <span className="text-xs font-bold text-foreground block">
                           Recommended Scores in Remaining Exams:
                         </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {Object.entries(activeLadderStep.distribution).map(([compName, targetScore]) => {
                             const comp = components.find(c => c.name === compName)
                             if (!comp) return null
                             const pct = (targetScore / comp.maxMarks) * 100
 
                             return (
-                              <div key={compName} className="p-2.5 rounded-lg border bg-background/80 flex justify-between items-center text-xs">
+                              <div key={compName} className="p-3 rounded-2xl bg-card border border-border/70 flex justify-between items-center text-xs tabular-nums">
                                 <div>
                                   <span className="font-semibold block text-foreground">{compName}</span>
-                                  <span className="text-[10px] text-muted-foreground">{pct.toFixed(0)}% of max</span>
+                                  <span className="text-[11px] text-muted-foreground">{pct.toFixed(0)}% of max</span>
                                 </div>
-                                <div className="text-right font-black text-sm text-primary">
+                                <div className="text-right font-bold text-sm text-primary">
                                   {targetScore.toFixed(1)} <span className="text-xs font-normal text-muted-foreground">/ {comp.maxMarks}</span>
                                 </div>
                               </div>
@@ -485,10 +489,10 @@ export function CourseTargetOptimizer({
           </Card>
 
           {/* Complete Grade Ladder Overview */}
-          <Card className="border shadow-sm">
+          <Card className="clay-surface">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-primary" />
+                <TrendUp className="h-4 w-4 text-primary" weight="duotone" />
                 All Grades Feasibility Ladder
               </CardTitle>
               <CardDescription className="text-xs">
@@ -496,53 +500,53 @@ export function CourseTargetOptimizer({
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y divide-border">
+              <div className="divide-y divide-border/50">
                 {analysis?.ladder.map((step) => {
                   return (
-                    <div 
-                      key={step.grade} 
+                    <div
+                      key={step.grade}
                       onClick={() => setSelectedTargetGrade(step.grade)}
-                      className={`p-3 px-4 flex items-center justify-between hover:bg-muted/30 cursor-pointer transition-colors ${
+                      className={`p-3.5 px-5 flex items-center justify-between hover:bg-muted/35 cursor-pointer transition-colors ${
                         step.grade === selectedTargetGrade ? 'bg-primary/5 font-semibold' : ''
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center font-bold text-primary text-xs">
+                        <div className="clay-well h-8 w-8 rounded-xl flex items-center justify-center font-bold text-primary text-xs">
                           {step.grade}
                         </div>
                         <div>
-                          <span className="text-xs font-bold text-foreground">
+                          <span className="text-xs font-bold text-foreground tabular-nums">
                             Grade {step.grade} ({step.gpaValue} pts)
                           </span>
-                          <span className="text-[10px] text-muted-foreground block">
+                          <span className="text-[11px] text-muted-foreground block tabular-nums">
                             Min threshold: {step.minPercentage}%
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 tabular-nums">
                         {step.status === 'secured' && (
-                          <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
-                            Secured ✓
+                          <Badge variant="outline" className="text-[11px] bg-primary/10 text-primary border-primary/25">
+                            Secured
                           </Badge>
                         )}
                         {step.status === 'easy' && (
-                          <Badge variant="outline" className="text-[10px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30">
+                          <Badge variant="outline" className="text-[11px] bg-primary/10 text-primary border-primary/25">
                             Easy ({step.requiredRemainingPercentage.toFixed(0)}%)
                           </Badge>
                         )}
                         {step.status === 'moderate' && (
-                          <Badge variant="outline" className="text-[10px] bg-blue-500/10 text-blue-600 border-blue-500/30">
+                          <Badge variant="outline" className="text-[11px] bg-primary/10 text-primary border-primary/20">
                             Moderate ({step.requiredRemainingPercentage.toFixed(0)}%)
                           </Badge>
                         )}
                         {step.status === 'challenging' && (
-                          <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-600 border-amber-500/30">
+                          <Badge variant="outline" className="text-[11px] bg-secondary-accent/12 text-secondary-accent border-secondary-accent/25">
                             Challenging ({step.requiredRemainingPercentage.toFixed(0)}%)
                           </Badge>
                         )}
                         {step.status === 'impossible' && (
-                          <Badge variant="outline" className="text-[10px] bg-destructive/10 text-destructive border-destructive/30">
+                          <Badge variant="outline" className="text-[11px] bg-destructive/10 text-destructive border-destructive/25">
                             Impossible
                           </Badge>
                         )}
