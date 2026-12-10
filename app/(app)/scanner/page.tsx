@@ -5,7 +5,9 @@ import { OCRUploader } from '@/components/scanner/OCRUploader';
 import { ExtractedMarksTable } from '@/components/scanner/ExtractedMarksTable';
 import { ConfirmDialog } from '@/components/scanner/ConfirmDialog';
 import { ParsedSubject } from '@/lib/ai/transcript-parser';
-import { ScanLine, AlertCircle } from 'lucide-react';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { WarningCircle, CircleNotch } from '@phosphor-icons/react';
+import { toast } from 'sonner';
 
 export default function ScannerPage() {
   const [scannedData, setScannedData] = useState<ParsedSubject[] | null>(null);
@@ -63,53 +65,50 @@ export default function ScannerPage() {
       
       const result = await res.json();
       if (!res.ok) throw new Error(result.error);
-      
-      alert(`Successfully saved ${result.count} subjects to Semester ${semester}!`);
+
+      toast.success(`Saved ${result.count} subjects to Semester ${semester}.`);
       setIsConfirmOpen(false);
       setScannedData(null);
       setFinalData(null);
     } catch (err: any) {
-      alert('Failed to save to database: ' + err.message);
+      toast.error('Failed to save to database: ' + err.message);
     }
   };
 
   return (
-    <div className="container mx-auto p-4 max-w-2xl space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-          <ScanLine className="w-8 h-8" />
-          Marksheet Scanner
-        </h1>
-        <p className="text-muted-foreground">
-          Instantly digitize your academic marks. Take a photo of your marksheet and AI will extract your grades using secure, in-browser OCR.
-        </p>
-      </div>
+    <div className="max-w-3xl mx-auto space-y-6">
+      <PageHeader
+        title="Marksheet Scanner"
+        description="Instantly digitize your academic marks. Upload or capture a photo of your marksheet to extract grades with in-browser OCR."
+      />
 
       {!scannedData && !isProcessing && (
         <OCRUploader onScanComplete={handleScanComplete} />
       )}
 
       {isProcessing && (
-        <div className="flex flex-col items-center justify-center py-12 space-y-4">
-          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm font-medium">Structuring data with AI Fallback...</p>
+        <div className="clay-surface rounded-3xl flex flex-col items-center justify-center py-12 space-y-4">
+          <CircleNotch className="w-8 h-8 animate-spin text-primary" />
+          <p className="text-sm font-medium text-muted-foreground">Structuring data with AI parser...</p>
         </div>
       )}
 
       {error && !isProcessing && (
-        <div className="flex items-start gap-2 p-4 text-red-600 bg-red-50 rounded-lg border border-red-200">
-          <AlertCircle className="w-5 h-5 mt-0.5 shrink-0" />
+        <div className="clay-well flex items-start gap-2.5 p-4 text-destructive rounded-2xl border border-destructive/25 text-sm">
+          <WarningCircle className="w-5 h-5 mt-0.5 shrink-0" weight="fill" />
           <p>{error}</p>
         </div>
       )}
 
       {scannedData && !isProcessing && (
-        <div className="space-y-4 fade-in-up">
-          <h2 className="text-xl font-semibold">Verify Extracted Data</h2>
-          <p className="text-sm text-muted-foreground">
-            Please review the grades we detected. You can edit any mistakes before saving.
-          </p>
-          <ExtractedMarksTable 
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-xl font-bold">Verify Extracted Data</h2>
+            <p className="text-sm text-muted-foreground">
+              Review the grades we detected and edit any rows before saving.
+            </p>
+          </div>
+          <ExtractedMarksTable
             initialSubjects={scannedData}
             onSave={handleSave}
             onCancel={() => setScannedData(null)}

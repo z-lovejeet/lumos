@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ParsedSubject } from '@/lib/ai/transcript-parser';
+import { Plus, Trash } from '@phosphor-icons/react';
 
 interface Props {
   initialSubjects: ParsedSubject[];
@@ -25,45 +26,51 @@ export function ExtractedMarksTable({ initialSubjects, onSave, onCancel }: Props
   };
 
   return (
-    <div className="space-y-4 border rounded-lg p-4 bg-background">
-      <div className="overflow-x-auto">
+    <div className="clay-surface space-y-4 rounded-3xl p-5">
+      <div className="clay-well overflow-x-auto rounded-2xl">
         <table className="w-full text-sm text-left">
-          <thead className="bg-muted text-muted-foreground">
+          <thead className="border-b border-border/60 text-muted-foreground text-xs uppercase tracking-wider">
             <tr>
-              <th className="px-2 py-2">Subject Name</th>
-              <th className="px-2 py-2 w-24">Credits</th>
-              <th className="px-2 py-2 w-24">Grade</th>
-              <th className="px-2 py-2 w-16">Actions</th>
+              <th className="px-3 py-2.5 font-semibold">Subject Name</th>
+              <th className="px-3 py-2.5 w-24 font-semibold">Credits</th>
+              <th className="px-3 py-2.5 w-24 font-semibold">Grade</th>
+              <th className="px-3 py-2.5 w-16 font-semibold text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="divide-y divide-border/50">
             {subjects.map((sub, i) => (
               <tr key={i}>
-                <td className="p-2">
-                  <Input 
-                    value={sub.name} 
+                <td className="p-2.5">
+                  <Input
+                    value={sub.name}
                     onChange={(e) => handleUpdate(i, 'name', e.target.value)}
-                    className="h-8"
+                    className="h-9"
                   />
                 </td>
-                <td className="p-2">
-                  <Input 
+                <td className="p-2.5">
+                  <Input
                     type="number"
-                    value={sub.credits || ''} 
+                    value={sub.credits || ''}
                     onChange={(e) => handleUpdate(i, 'credits', parseInt(e.target.value))}
-                    className="h-8 w-20"
+                    className="h-9 w-20 tabular-nums"
                   />
                 </td>
-                <td className="p-2">
-                  <Input 
-                    value={sub.grade || ''} 
+                <td className="p-2.5">
+                  <Input
+                    value={sub.grade || ''}
                     onChange={(e) => handleUpdate(i, 'grade', e.target.value.toUpperCase())}
-                    className="h-8 w-20 uppercase"
+                    className="h-9 w-20 uppercase"
                   />
                 </td>
-                <td className="p-2">
-                  <Button variant="ghost" size="sm" onClick={() => handleDelete(i)} className="text-red-500 hover:text-red-600 h-8 px-2">
-                    X
+                <td className="p-2.5 text-right">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleDelete(i)}
+                    aria-label="Remove row"
+                    className="text-destructive hover:bg-destructive/10 h-8 w-8"
+                  >
+                    <Trash className="h-4 w-4" />
                   </Button>
                 </td>
               </tr>
@@ -71,12 +78,13 @@ export function ExtractedMarksTable({ initialSubjects, onSave, onCancel }: Props
           </tbody>
         </table>
       </div>
-      
-      <div className="flex justify-between items-center pt-2">
-        <Button variant="outline" size="sm" onClick={() => setSubjects([...subjects, { name: '', credits: 3, grade: '' }])}>
-          + Add Row
+
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-1">
+        <Button variant="outline" size="sm" onClick={() => setSubjects([...subjects, { name: '', credits: 3, grade: '' }])} className="gap-1.5">
+          <Plus className="h-3.5 w-3.5" weight="bold" />
+          Add Row
         </Button>
-        <div className="flex gap-2">
+        <div className="flex gap-2 justify-end">
           <Button variant="ghost" onClick={onCancel}>Cancel</Button>
           <Button onClick={() => onSave(subjects)}>Confirm & Save</Button>
         </div>

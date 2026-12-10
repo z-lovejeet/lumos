@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { Upload, FileText, CheckCircle2, AlertCircle } from 'lucide-react';
+import { UploadSimple, FileText, CheckCircle, WarningCircle } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { ParsedTranscript, ParsedSubject } from '@/lib/ai/transcript-parser';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { ParsedTranscript } from '@/lib/ai/transcript-parser';
 import { ConfirmDialog } from '@/components/scanner/ConfirmDialog';
+import { toast } from 'sonner';
 
 export default function TranscriptPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -79,36 +81,34 @@ export default function TranscriptPage() {
       
       const result = await res.json();
       if (!res.ok) throw new Error(result.error);
-      
-      alert(`Successfully saved ${result.count} subjects to Semester ${semester}!`);
+
+      toast.success(`Saved ${result.count} subjects to Semester ${semester}.`);
       setIsConfirmOpen(false);
       setData(null);
       setFile(null);
     } catch (err: any) {
-      alert('Failed to save to database: ' + err.message);
+      toast.error('Failed to save to database: ' + err.message);
     }
   };
 
   return (
-    <div className="container mx-auto p-4 max-w-4xl space-y-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">Transcript Intelligence</h1>
-        <p className="text-muted-foreground">
-          Upload your university transcript PDF to automatically extract semesters, subjects, and grades.
-        </p>
-      </div>
+    <div className="max-w-4xl mx-auto space-y-6">
+      <PageHeader
+        title="Transcript Intelligence"
+        description="Upload your university transcript PDF to automatically extract semesters, subjects, and grades."
+      />
 
-      <Card>
+      <Card className="clay-surface">
         <CardHeader>
           <CardTitle>Upload Transcript</CardTitle>
           <CardDescription>Only PDF files are supported (max 10MB)</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-center w-full">
-            <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer bg-muted/50 hover:bg-muted transition-colors">
-              <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                <Upload className="w-8 h-8 mb-4 text-muted-foreground" />
-                <p className="mb-2 text-sm text-muted-foreground">
+            <label htmlFor="dropzone-file" className="clay-well flex flex-col items-center justify-center w-full h-56 border-2 border-dashed border-border/80 rounded-2xl cursor-pointer hover:border-primary/40 transition-colors">
+              <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+                <UploadSimple className="w-8 h-8 mb-3 text-primary" weight="duotone" />
+                <p className="mb-1.5 text-sm text-foreground">
                   <span className="font-semibold">Click to upload</span> or drag and drop
                 </p>
                 <p className="text-xs text-muted-foreground">PDF (MAX. 10MB)</p>
@@ -117,14 +117,14 @@ export default function TranscriptPage() {
             </label>
           </div>
           {file && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <FileText className="w-4 h-4" />
+            <div className="clay-well inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs text-foreground tabular-nums">
+              <FileText className="w-4 h-4 text-primary" />
               <span>{file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)</span>
             </div>
           )}
           {error && (
-            <div className="flex items-center gap-2 text-sm text-red-500">
-              <AlertCircle className="w-4 h-4" />
+            <div className="clay-well flex items-center gap-2 p-3 rounded-xl text-sm text-destructive border border-destructive/25">
+              <WarningCircle className="w-4 h-4 shrink-0" weight="fill" />
               <span>{error}</span>
             </div>
           )}
@@ -137,46 +137,46 @@ export default function TranscriptPage() {
       </Card>
 
       {data && (
-        <Card>
+        <Card className="clay-surface">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-green-500" />
+              <CheckCircle className="w-5 h-5 text-primary" weight="fill" />
               Extracted Academic Data
             </CardTitle>
             <CardDescription>
-              Please verify the extracted information below before saving to your profile.
+              Verify the extracted information below before saving to your profile.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4 bg-muted p-4 rounded-lg">
+            <div className="clay-well grid grid-cols-2 gap-4 p-4 rounded-2xl tabular-nums">
               <div>
-                <p className="text-sm text-muted-foreground">Semester</p>
-                <p className="text-xl font-semibold">{data.semester || 'Unknown'}</p>
+                <p className="text-xs text-muted-foreground">Semester</p>
+                <p className="text-xl font-bold">{data.semester || 'Unknown'}</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">SGPA</p>
-                <p className="text-xl font-semibold">{data.sgpa || 'N/A'}</p>
+                <p className="text-xs text-muted-foreground">SGPA</p>
+                <p className="text-xl font-bold text-primary">{data.sgpa || 'N/A'}</p>
               </div>
             </div>
 
             <div>
-              <h3 className="font-semibold mb-2">Subjects & Grades</h3>
-              <div className="border rounded-lg overflow-hidden">
+              <h3 className="font-semibold text-sm mb-2">Subjects & Grades</h3>
+              <div className="clay-well rounded-2xl overflow-hidden">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-muted text-muted-foreground">
+                  <thead className="border-b border-border/60 text-muted-foreground text-xs uppercase tracking-wider">
                     <tr>
-                      <th className="px-4 py-2 font-medium">Subject</th>
-                      <th className="px-4 py-2 font-medium">Credits</th>
-                      <th className="px-4 py-2 font-medium">Grade</th>
+                      <th className="px-4 py-2.5 font-semibold">Subject</th>
+                      <th className="px-4 py-2.5 font-semibold">Credits</th>
+                      <th className="px-4 py-2.5 font-semibold">Grade</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y">
+                  <tbody className="divide-y divide-border/50">
                     {data.subjects.length > 0 ? (
                       data.subjects.map((sub, i) => (
-                        <tr key={i} className="bg-background">
-                          <td className="px-4 py-3">{sub.name}</td>
-                          <td className="px-4 py-3">{sub.credits}</td>
-                          <td className="px-4 py-3 font-semibold">{sub.grade || '-'}</td>
+                        <tr key={i} className="hover:bg-card/60 transition-colors">
+                          <td className="px-4 py-3 font-medium">{sub.name}</td>
+                          <td className="px-4 py-3 tabular-nums">{sub.credits}</td>
+                          <td className="px-4 py-3 font-bold text-primary">{sub.grade || '-'}</td>
                         </tr>
                       ))
                     ) : (
