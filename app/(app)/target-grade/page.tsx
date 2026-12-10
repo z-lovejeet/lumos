@@ -3,13 +3,14 @@ import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import { TargetGradeClient } from '@/components/target-grade/TargetGradeClient'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import defaultGradeScale from '@/data/default-grade-scale.json'
 import { GradeRange, calculateSGPA } from '@/lib/calculations/sgpa'
 import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
 import { calculateSubjectPercentage, parseMarkingComponents } from '@/lib/calculations/percentage'
-import { Target, CalendarDays } from 'lucide-react'
+import { CalendarBlank } from '@phosphor-icons/react/ssr'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -53,23 +54,23 @@ export default async function TargetGradePage() {
 
   if (allSemesters.length === 0) {
     return (
-      <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-        <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-          <Target className="h-7 w-7 text-primary" />
-          Target Grade Calculator & Strategy Planner
-        </h2>
-        <Card className="border-dashed border-2 bg-muted/20 mt-4">
-          <CardHeader className="text-center py-16 space-y-2">
-            <CalendarDays className="h-12 w-12 text-primary mx-auto mb-2 opacity-80" />
-            <CardTitle className="text-2xl font-bold">No Semesters Found</CardTitle>
+      <div className="flex-1 space-y-6">
+        <PageHeader
+          title="Target Grade Calculator & Strategy Planner"
+          description="Simulate exam scores, optimize course-by-course effort allocation, and chart your degree graduation roadmap."
+        />
+        <Card className="clay-surface">
+          <CardHeader className="text-center py-14 space-y-3">
+            <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-primary">
+              <CalendarBlank className="h-7 w-7" weight="duotone" />
+            </div>
+            <CardTitle className="text-xl font-bold">No Semesters Found</CardTitle>
             <CardDescription className="text-sm max-w-md mx-auto">
               Set up your academic semester and courses to unlock real-time assessment goal simulation and degree forecasting.
             </CardDescription>
-            <div className="pt-4">
-              <Link href="/semesters">
-                <Button size="lg" className="font-semibold shadow-md">
-                  Set Up Semester
-                </Button>
+            <div className="pt-2">
+              <Link href="/semesters" className={buttonVariants({ size: 'default' })}>
+                Set Up Semester
               </Link>
             </div>
           </CardHeader>
@@ -143,18 +144,11 @@ export default async function TargetGradePage() {
   const currentCgpa = calculateCGPA(cgpaSemesters, baseline)
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
-            <Target className="h-7 w-7 text-primary" />
-            Target Grade Calculator & Strategy Planner
-          </h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Simulate exam scores, optimize course-by-course effort allocation, and chart your degree graduation roadmap.
-          </p>
-        </div>
-      </div>
+    <div className="flex-1 space-y-6">
+      <PageHeader
+        title="Target Grade Calculator & Strategy Planner"
+        description="Simulate exam scores, optimize course-by-course effort allocation, and chart your degree graduation roadmap."
+      />
 
       <TargetGradeClient
         semesters={allSemesters as any}

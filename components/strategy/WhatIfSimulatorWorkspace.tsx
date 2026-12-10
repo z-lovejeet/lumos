@@ -1,22 +1,15 @@
 'use client'
 
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { WhatIfSubject, STANDARD_SCENARIOS } from '@/lib/strategy/what-if-engine'
-import { 
-  Sliders, 
-  RotateCcw, 
-  Sparkles, 
-  Calculator, 
-  ArrowUpRight, 
-  ArrowDownRight, 
-  Zap,
-  TrendingUp,
-  CheckCircle2
-} from 'lucide-react'
-import Link from 'next/link'
+import {
+  ArrowCounterClockwise,
+  Sparkle,
+  Lightning,
+} from '@phosphor-icons/react'
 
 interface WhatIfSimulatorWorkspaceProps {
   subjects: WhatIfSubject[]
@@ -36,11 +29,11 @@ export function WhatIfSimulatorWorkspace({
   return (
     <div className="space-y-6">
       {/* 1. Preset Scenarios Toolbar */}
-      <Card className="border shadow-xs bg-card/60 p-4">
+      <Card className="clay-surface p-4 sm:p-5">
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-primary" />
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <Sparkle className="h-3.5 w-3.5 text-primary" weight="fill" />
               1-Click Strategy Presets
             </h4>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -55,9 +48,9 @@ export function WhatIfSimulatorWorkspace({
                 size="sm"
                 variant="outline"
                 onClick={() => onApplyPreset(sc.id)}
-                className="text-xs h-8 px-3 rounded-lg hover:border-primary/40 font-semibold shadow-xs"
+                className="text-xs h-8 px-3 hover:border-primary/40 font-semibold gap-1.5"
               >
-                <Zap className="h-3 w-3 mr-1.5 text-primary" />
+                <Lightning className="h-3.5 w-3.5 text-primary" weight="fill" />
                 {sc.name}
               </Button>
             ))}
@@ -66,9 +59,9 @@ export function WhatIfSimulatorWorkspace({
               size="sm"
               variant="ghost"
               onClick={onReset}
-              className="text-xs h-8 text-muted-foreground hover:text-foreground"
+              className="text-xs h-8 text-muted-foreground hover:text-foreground gap-1.5"
             >
-              <RotateCcw className="h-3.5 w-3.5 mr-1" />
+              <ArrowCounterClockwise className="h-3.5 w-3.5" />
               Reset
             </Button>
           </div>
@@ -78,50 +71,50 @@ export function WhatIfSimulatorWorkspace({
       {/* 2. Interactive Course Sliders Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {subjects.map((sub) => {
-          const currentVal = simulatedPercentages[sub.id] !== undefined 
-            ? simulatedPercentages[sub.id] 
+          const currentVal = simulatedPercentages[sub.id] !== undefined
+            ? simulatedPercentages[sub.id]
             : sub.baselinePercentage
 
           const isShifted = sub.pointsDelta !== 0
 
           return (
-            <Card 
-              key={sub.id} 
-              className={`border transition-all duration-200 shadow-xs ${
-                isShifted ? 'bg-primary/5 border-primary/30' : 'bg-card'
+            <Card
+              key={sub.id}
+              className={`clay-surface transition-all duration-200 ${
+                isShifted ? 'border-primary/35' : ''
               }`}
             >
-              <CardHeader className="p-4 pb-2">
+              <CardHeader className="p-5 pb-2">
                 <div className="flex justify-between items-start gap-2">
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-foreground">{sub.code}</span>
-                      <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-semibold">
+                      <span className="font-mono font-bold text-sm text-foreground">{sub.code}</span>
+                      <Badge variant="outline" className="text-[11px] px-2 py-0 font-semibold tabular-nums">
                         {sub.credits} cr
                       </Badge>
                     </div>
-                    <CardDescription className="text-xs line-clamp-1 mt-0.5 font-normal">
+                    <p className="text-xs text-muted-foreground line-clamp-1 mt-1">
                       {sub.name}
-                    </CardDescription>
+                    </p>
                   </div>
 
                   {/* Simulated Grade Badge */}
                   <div className="text-right shrink-0">
-                    <Badge 
-                      variant="outline" 
-                      className={`text-xs font-bold px-2 py-0.5 shadow-xs ${
-                        sub.pointsDelta > 0 
-                          ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30' 
+                    <Badge
+                      variant="outline"
+                      className={`text-xs font-bold px-2.5 py-0.5 tabular-nums ${
+                        sub.pointsDelta > 0
+                          ? 'bg-primary/10 text-primary border-primary/25'
                           : sub.pointsDelta < 0
-                          ? 'bg-destructive/10 text-destructive border-destructive/30'
-                          : 'bg-primary/10 text-primary border-primary/30'
+                          ? 'bg-destructive/10 text-destructive border-destructive/25'
+                          : 'bg-primary/10 text-primary border-primary/20'
                       }`}
                     >
                       Grade {sub.simulatedGrade} ({sub.simulatedGpa} pts)
                     </Badge>
                     {sub.pointsDelta !== 0 && (
-                      <span className={`text-[10px] block mt-0.5 font-bold ${
-                        sub.pointsDelta > 0 ? 'text-emerald-500' : 'text-destructive'
+                      <span className={`text-[11px] block mt-1 font-bold tabular-nums ${
+                        sub.pointsDelta > 0 ? 'text-primary' : 'text-destructive'
                       }`}>
                         {sub.pointsDelta > 0 ? `+${sub.pointsDelta} pts` : `${sub.pointsDelta} pts`}
                       </span>
@@ -130,12 +123,12 @@ export function WhatIfSimulatorWorkspace({
                 </div>
               </CardHeader>
 
-              <CardContent className="p-4 pt-1 space-y-3">
+              <CardContent className="p-5 pt-2 space-y-3">
                 {/* Score Input & Slider */}
-                <div className="space-y-1.5">
+                <div className="clay-well p-3.5 rounded-2xl space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-muted-foreground text-[11px]">Simulated Mark (%)</span>
-                    <div className="flex items-center gap-1">
+                    <span className="text-muted-foreground font-medium">Simulated Mark (%)</span>
+                    <div className="flex items-center gap-1.5">
                       <Input
                         type="number"
                         min="0"
@@ -148,7 +141,7 @@ export function WhatIfSimulatorWorkspace({
                             onPercentageChange(sub.id, Math.max(0, Math.min(100, val)))
                           }
                         }}
-                        className="h-7 w-16 text-xs font-bold text-center"
+                        className="h-8 w-16 text-xs font-bold text-center tabular-nums"
                       />
                       <span className="text-xs text-muted-foreground font-semibold">%</span>
                     </div>
@@ -166,7 +159,7 @@ export function WhatIfSimulatorWorkspace({
                 </div>
 
                 {/* Baseline vs Simulated Footer */}
-                <div className="flex justify-between items-center pt-2 border-t border-border/50 text-[11px] text-muted-foreground">
+                <div className="flex justify-between items-center pt-1 text-[11px] text-muted-foreground tabular-nums">
                   <span>Baseline: <strong className="text-foreground">{sub.baselinePercentage.toFixed(1)}% (Grade {sub.baselineGrade})</strong></span>
                   <span className="font-semibold text-primary">
                     {sub.roiScore > 0 ? `ROI: ${sub.roiScore.toFixed(2)}` : 'Baseline'}

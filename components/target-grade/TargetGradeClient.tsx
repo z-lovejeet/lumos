@@ -6,7 +6,7 @@ import { SemesterTargetPlanner } from './SemesterTargetPlanner'
 import { DegreeTargetForecaster } from './DegreeTargetForecaster'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { GradeRange } from '@/lib/calculations/sgpa'
-import { Target, Scale, GraduationCap } from 'lucide-react'
+import { Target, Scales, GraduationCap } from '@phosphor-icons/react'
 
 interface TargetGradeClientProps {
   semesters: any[]
@@ -36,17 +36,17 @@ export function TargetGradeClient({
       {/* 3-Tier Target Tabs */}
       <Tabs defaultValue="course" className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <TabsList className="bg-muted/60 p-1 rounded-xl grid grid-cols-3 w-full sm:w-auto h-auto">
-            <TabsTrigger value="course" className="text-xs font-semibold py-1.5 px-3">
-              <Target className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsList className="clay-well p-1.5 rounded-2xl grid grid-cols-3 w-full sm:w-auto h-auto gap-1">
+            <TabsTrigger value="course" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+              <Target className="h-3.5 w-3.5 hidden sm:inline" />
               Course Optimizer
             </TabsTrigger>
-            <TabsTrigger value="semester" className="text-xs font-semibold py-1.5 px-3">
-              <Scale className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+            <TabsTrigger value="semester" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+              <Scales className="h-3.5 w-3.5 hidden sm:inline" />
               Semester Planner
             </TabsTrigger>
-            <TabsTrigger value="degree" className="text-xs font-semibold py-1.5 px-3">
-              <GraduationCap className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+            <TabsTrigger value="degree" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+              <GraduationCap className="h-3.5 w-3.5 hidden sm:inline" />
               Degree Forecaster
             </TabsTrigger>
           </TabsList>
