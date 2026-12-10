@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { format } from 'date-fns'
-import { Calendar as CalendarIcon, Loader2, Sparkles, Plus } from 'lucide-react'
+import { CalendarBlank as CalendarIcon, CircleNotch, Plus, Sparkle } from '@phosphor-icons/react'
 import { semesterSchema, type SemesterFormValues } from '@/lib/validators'
 import { createSemester, updateSemester } from '@/app/(app)/semesters/actions'
 
@@ -148,7 +148,7 @@ export function SemesterDialog({
                   {!isEdit && (
                     <div className="flex items-center gap-1.5 flex-wrap pt-1">
                       <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                        <Sparkles className="h-3 w-3 text-primary" />
+                        <Sparkle className="size-3 text-primary" />
                         Presets:
                       </span>
                       {NAME_PRESETS.slice(0, 6).map((preset) => (
@@ -256,8 +256,8 @@ export function SemesterDialog({
 
             <DialogFooter className="pt-2">
               <Button type="submit" disabled={isPending} className="w-full sm:w-auto font-semibold">
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEdit ? 'Save Changes' : 'Create Semester'}
+                {isPending && <CircleNotch className="size-4 animate-spin" />}
+                {isEdit ? 'Save changes' : 'Create semester'}
               </Button>
             </DialogFooter>
           </form>

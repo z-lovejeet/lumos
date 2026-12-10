@@ -2,18 +2,19 @@ import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { SubjectCard } from '@/components/subjects/SubjectCard'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
+import { EmptyState } from '@/components/shared/EmptyState'
 import Link from 'next/link'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { ArrowLeft, BookOpen, Plus } from '@phosphor-icons/react/ssr'
 
-export default async function SemesterDetailPage({ params }: { params: { id: string } }) {
+export default async function SemesterDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
 
   const semester = await prisma.semester.findUnique({
-    where: { id: params.id, userId: user.id },
+    where: { id, userId: user.id },
     include: {
       subjects: true,
     }
@@ -21,11 +22,14 @@ export default async function SemesterDetailPage({ params }: { params: { id: str
 
   if (!semester) {
     return (
-      <div className="container max-w-4xl py-6 text-center">
-        <h2 className="text-2xl font-bold mb-4">Semester Not Found</h2>
-        <Button>
-          <Link href="/semesters">Back to Semesters</Link>
-        </Button>
+      <div className="max-w-3xl mx-auto py-8">
+        <EmptyState
+          icon={BookOpen}
+          title="Semester not found"
+          description="This semester may have been removed or belongs to another account."
+          actionLabel="Back to semesters"
+          actionHref="/semesters"
+        />
       </div>
     )
   }
@@ -33,47 +37,44 @@ export default async function SemesterDetailPage({ params }: { params: { id: str
   const activeCredits = semester.subjects.reduce((acc, sub) => acc + sub.credits, 0)
 
   return (
-    <div className="container max-w-6xl py-6">
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center">
-          <Button variant="ghost" size="sm" className="-ml-2 mr-4">
-            <Link href="/semesters" className="flex items-center">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back
-            </Link>
-          </Button>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <Link
+            href="/semesters"
+            className={buttonVariants({ variant: 'outline', size: 'icon', className: 'shrink-0 mt-0.5' })}
+            aria-label="Back to semesters"
+          >
+            <ArrowLeft className="size-4" />
+          </Link>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">{semester.name}</h1>
-            <p className="text-muted-foreground">
-              Total Credits: {activeCredits} • Status: <span className="capitalize">{semester.status}</span>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{semester.name}</h1>
+            <p className="text-sm text-muted-foreground mt-0.5 font-mono tabular-nums">
+              {activeCredits} credits · <span className="capitalize font-sans">{semester.status}</span>
             </p>
           </div>
         </div>
-        <Button>
-          <Link href="/subjects/new" className="flex items-center">
-            <Plus className="mr-2 h-4 w-4" />
-            Add Subject
-          </Link>
-        </Button>
+        <Link href="/subjects/new" className={buttonVariants()}>
+          <Plus className="size-4" />
+          Add subject
+        </Link>
       </div>
 
-      <div className="space-y-6">
+      {semester.subjects.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {semester.subjects.length > 0 ? (
-            semester.subjects.map(subject => (
-              <SubjectCard key={subject.id} subject={subject} />
-            ))
-          ) : (
-            <div className="col-span-full py-12 text-center border-2 border-dashed rounded-lg">
-              <h3 className="text-lg font-medium mb-2">No subjects yet</h3>
-              <p className="text-muted-foreground mb-4">Start adding subjects to this semester.</p>
-              <Button variant="outline">
-                <Link href="/subjects/new">Add First Subject</Link>
-              </Button>
-            </div>
-          )}
+          {semester.subjects.map(subject => (
+            <SubjectCard key={subject.id} subject={subject} />
+          ))}
         </div>
-      </div>
+      ) : (
+        <EmptyState
+          icon={BookOpen}
+          title="No courses in this semester"
+          description="Add your enrolled courses to start logging attendance, marks, and grade targets."
+          actionLabel="Add first subject"
+          actionHref="/subjects/new"
+        />
+      )}
     </div>
   )
 }
