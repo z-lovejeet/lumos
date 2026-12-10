@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import prisma from '@/lib/prisma';
 import defaultGradeScale from '@/data/default-grade-scale.json';
 import { CalculatorClient } from './CalculatorClient';
-import { Calculator } from 'lucide-react';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -59,22 +59,15 @@ export default async function CalculatorPage() {
   };
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
-            <Calculator className="h-7 w-7 text-primary" />
-            GPA & CGPA Calculator Engine
-          </h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Automated mark-based calculations, instant grading curve nudges, and multi-semester CGPA forecasting.
-          </p>
-        </div>
-      </div>
+    <div className="flex-1 space-y-6">
+      <PageHeader
+        title="GPA & CGPA Calculator Engine"
+        description="Automated mark-based calculations, instant grading curve nudges, and multi-semester CGPA forecasting."
+      />
 
-      <CalculatorClient 
-        semesters={semesters} 
-        gradeScale={rawGradeScale as any} 
+      <CalculatorClient
+        semesters={semesters}
+        gradeScale={rawGradeScale as any}
         baselineSettings={baselineSettings}
       />
     </div>

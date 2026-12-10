@@ -5,23 +5,19 @@ import Link from 'next/link'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
 import { calculateSGPA, getGradeFromPercentage, SubjectForSGPA, GradeRange } from '@/lib/calculations/sgpa'
 import { predictGrade } from '@/lib/predictions/grade-predictor'
 import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  Minus, 
-  Scale, 
-  Award, 
-  BookOpen, 
-  GraduationCap, 
-  CalendarDays, 
-  CheckCircle2,
-  AlertCircle,
-  ArrowRight
-} from 'lucide-react'
+import {
+  TrendUp,
+  TrendDown,
+  Minus,
+  Medal,
+  BookOpen,
+  CalendarBlank,
+  WarningCircle,
+} from '@phosphor-icons/react'
 
 interface SubjectData {
   id: string
@@ -190,10 +186,114 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
   const diffCredits = metrics1.credits - metrics2.credits
   const diffAttendance = metrics1.attendancePercentage - metrics2.attendancePercentage
 
+  function renderSemesterColumn(
+    sem: SemesterData | undefined,
+    metrics: ReturnType<typeof calculateMetrics>,
+    isPrimary: boolean
+  ) {
+    return (
+      <Card className={`clay-surface overflow-hidden ${isPrimary ? 'border-primary/35' : ''}`}>
+        <div className={`h-1.5 w-full ${isPrimary ? 'bg-primary' : 'bg-muted-foreground/30'}`} />
+        <CardHeader>
+          <div className="flex justify-between items-start gap-2">
+            <div>
+              <CardTitle className="text-2xl font-bold">{sem?.name}</CardTitle>
+              <CardDescription className="flex items-center gap-2 mt-1">
+                <span>Term {sem?.number}</span>
+                {sem?.status === 'active' && (
+                  <Badge variant="default" className="text-[10px] px-2 py-0">Active Semester</Badge>
+                )}
+              </CardDescription>
+            </div>
+            <div className="text-right tabular-nums">
+              <div className={`text-3xl font-bold ${isPrimary ? 'text-primary' : 'text-muted-foreground'}`}>
+                {metrics.sgpa.toFixed(2)}
+              </div>
+              <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">SGPA</div>
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardContent className="space-y-5">
+          {metrics.subjectCount === 0 ? (
+            <div className="clay-well rounded-2xl p-6 text-center space-y-2.5">
+              <WarningCircle className="h-8 w-8 text-muted-foreground mx-auto" weight="duotone" />
+              <p className="font-semibold text-sm">No subjects added in {sem?.name} yet</p>
+              <p className="text-xs text-muted-foreground">Add subjects to calculate SGPA and compare metrics.</p>
+              <div className="pt-1">
+                <Link href="/subjects/new" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                  Add Subject
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-3 tabular-nums">
+                <div className="clay-well p-3.5 rounded-2xl space-y-1">
+                  <p className="text-xs text-muted-foreground">Total Credits</p>
+                  <p className="text-lg font-bold">{metrics.credits}</p>
+                </div>
+                <div className="clay-well p-3.5 rounded-2xl space-y-1">
+                  <p className="text-xs text-muted-foreground">Subjects Enrolled</p>
+                  <p className="text-lg font-bold">{metrics.subjectCount}</p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <div className="clay-well p-3.5 rounded-2xl border border-primary/20">
+                  <p className="text-[10px] uppercase font-bold text-primary tracking-wider">
+                    Strongest Subject
+                  </p>
+                  <p className="font-semibold text-sm mt-0.5 truncate">{metrics.topSubject?.name || 'N/A'}</p>
+                  {metrics.topSubject && (
+                    <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
+                      Grade {metrics.topSubject.grade} · {metrics.topSubject.score.toFixed(1)}%
+                    </p>
+                  )}
+                </div>
+
+                {metrics.weakestSubject && metrics.weakestSubject.name !== metrics.topSubject?.name && (
+                  <div className="clay-well p-3.5 rounded-2xl border border-secondary-accent/25">
+                    <p className="text-[10px] uppercase font-bold text-secondary-accent tracking-wider">
+                      Needs Attention
+                    </p>
+                    <p className="font-semibold text-sm mt-0.5 truncate">{metrics.weakestSubject.name}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5 tabular-nums">
+                      Grade {metrics.weakestSubject.grade} · {metrics.weakestSubject.score.toFixed(1)}%
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Subject List */}
+              <div className="space-y-2 pt-3 border-t border-border/50">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Subject Breakdown</p>
+                <div className="space-y-1.5 max-h-[260px] overflow-y-auto pr-1">
+                  {metrics.subjectDetails.map((sub) => (
+                    <div key={sub.id} className="clay-well flex justify-between items-center px-3 py-2 rounded-xl text-xs">
+                      <div className="min-w-0 pr-2">
+                        <p className="font-mono font-semibold truncate">{sub.code}</p>
+                        <p className="text-[11px] text-muted-foreground truncate">{sub.name}</p>
+                      </div>
+                      <div className="text-right shrink-0 flex items-center gap-2 tabular-nums">
+                        <Badge variant="outline" className="font-bold">{sub.grade}</Badge>
+                        <span className="text-muted-foreground">{sub.credits} cr</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
     <div className="space-y-6">
       {/* Semester Selection Bar */}
-      <Card className="bg-card/95 border border-border/60 shadow-sm">
+      <Card className="clay-surface">
         <CardContent className="p-4 sm:p-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-center">
             <div className="lg:col-span-2 space-y-1.5">
@@ -209,7 +309,7 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
                 <SelectContent>
                   {semesters.map((s) => (
                     <SelectItem key={s.id} value={s.id}>
-                      {s.name} (Term {s.number}) {s.status === 'active' ? '• Active' : ''}
+                      {s.name} (Term {s.number}) {s.status === 'active' ? '· Active' : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -217,7 +317,7 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
             </div>
 
             <div className="flex justify-center items-center py-1">
-              <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
+              <div className="clay-well h-10 w-10 rounded-full flex items-center justify-center text-primary font-bold text-xs">
                 VS
               </div>
             </div>
@@ -235,7 +335,7 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
                 <SelectContent>
                   {semesters.map((s) => (
                     <SelectItem key={s.id} value={s.id}>
-                      {s.name} (Term {s.number}) {s.status === 'active' ? '• Active' : ''}
+                      {s.name} (Term {s.number}) {s.status === 'active' ? '· Active' : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -248,20 +348,20 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
       {/* Comparison Delta Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* SGPA Delta */}
-        <Card className={`border ${diffSgpa > 0 ? 'bg-emerald-500/5 border-emerald-500/20' : diffSgpa < 0 ? 'bg-destructive/5 border-destructive/20' : 'bg-muted/10 border-border/50'}`}>
+        <Card className={`clay-surface ${diffSgpa > 0 ? 'border-primary/25' : diffSgpa < 0 ? 'border-destructive/25' : ''}`}>
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
               <span>SGPA Difference</span>
               {diffSgpa > 0 ? (
-                <TrendingUp className="h-4 w-4 text-emerald-500" />
+                <TrendUp className="h-4 w-4 text-primary" weight="bold" />
               ) : diffSgpa < 0 ? (
-                <TrendingDown className="h-4 w-4 text-destructive" />
+                <TrendDown className="h-4 w-4 text-destructive" weight="bold" />
               ) : (
                 <Minus className="h-4 w-4 text-muted-foreground" />
               )}
             </CardDescription>
-            <CardTitle className="text-2xl font-bold flex items-baseline gap-2">
-              <span className={diffSgpa > 0 ? 'text-emerald-500' : diffSgpa < 0 ? 'text-destructive' : 'text-foreground'}>
+            <CardTitle className="text-3xl font-bold flex items-baseline gap-2 tabular-nums pt-1">
+              <span className={diffSgpa > 0 ? 'text-primary' : diffSgpa < 0 ? 'text-destructive' : 'text-foreground'}>
                 {diffSgpa > 0 ? `+${diffSgpa.toFixed(2)}` : diffSgpa.toFixed(2)}
               </span>
               <span className="text-xs font-normal text-muted-foreground">points</span>
@@ -269,7 +369,7 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
           </CardHeader>
           <CardContent className="pt-0 text-xs text-muted-foreground">
             {diffSgpa > 0 ? (
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+              <span className="text-primary font-medium">
                 {sem1?.name} is outperforming {sem2?.name}
               </span>
             ) : diffSgpa < 0 ? (
@@ -283,39 +383,39 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
         </Card>
 
         {/* Credits Delta */}
-        <Card className="bg-muted/10 border-border/50">
+        <Card className="clay-surface">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
               <span>Credit Workload</span>
-              <BookOpen className="h-4 w-4 text-primary" />
+              <BookOpen className="h-4 w-4 text-primary" weight="duotone" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold flex items-baseline gap-2">
+            <CardTitle className="text-3xl font-bold flex items-baseline gap-2 tabular-nums pt-1">
               <span>{diffCredits > 0 ? `+${diffCredits}` : diffCredits}</span>
               <span className="text-xs font-normal text-muted-foreground">credits</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-0 text-xs text-muted-foreground">
+          <CardContent className="pt-0 text-xs text-muted-foreground tabular-nums">
             {sem1?.name} has {metrics1.credits} cr vs {sem2?.name} ({metrics2.credits} cr)
           </CardContent>
         </Card>
 
         {/* Attendance Delta */}
-        <Card className="bg-muted/10 border-border/50">
+        <Card className="clay-surface">
           <CardHeader className="pb-2">
             <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
               <span>Attendance Rate</span>
-              <CalendarDays className="h-4 w-4 text-primary" />
+              <CalendarBlank className="h-4 w-4 text-primary" weight="duotone" />
             </CardDescription>
-            <CardTitle className="text-2xl font-bold flex items-baseline gap-2">
+            <CardTitle className="text-3xl font-bold flex items-baseline gap-2 tabular-nums pt-1">
               <span>{metrics1.attendancePercentage}%</span>
               <span className="text-xs font-normal text-muted-foreground">vs {metrics2.attendancePercentage}%</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-0 text-xs text-muted-foreground">
+          <CardContent className="pt-0 text-xs text-muted-foreground tabular-nums">
             {diffAttendance > 0 ? (
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">+{diffAttendance}% improvement</span>
+              <span className="text-primary font-medium">+{diffAttendance}% improvement</span>
             ) : diffAttendance < 0 ? (
-              <span className="text-amber-500 font-medium">{diffAttendance}% change</span>
+              <span className="text-secondary-accent font-medium">{diffAttendance}% change</span>
             ) : (
               <span>Consistent attendance</span>
             )}
@@ -325,209 +425,22 @@ export function CompareClient({ semesters, gradeScale }: CompareClientProps) {
 
       {/* Side-by-Side Semester Details */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Semester 1 Card */}
-        <Card className="border-2 border-primary/40 overflow-hidden shadow-md">
-          <div className="h-2 w-full bg-primary" />
-          <CardHeader>
-            <div className="flex justify-between items-start">
-              <div>
-                <CardTitle className="text-2xl font-bold">{sem1?.name}</CardTitle>
-                <CardDescription className="flex items-center gap-2 mt-1">
-                  <span>Term {sem1?.number}</span>
-                  {sem1?.status === 'active' && (
-                    <Badge variant="default" className="text-[10px] px-1.5 py-0">Active Semester</Badge>
-                  )}
-                </CardDescription>
-              </div>
-              <div className="text-right">
-                <div className="text-3xl font-extrabold text-primary">{metrics1.sgpa.toFixed(2)}</div>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">SGPA</div>
-              </div>
-            </div>
-          </CardHeader>
-
-          <CardContent className="space-y-6">
-            {metrics1.subjectCount === 0 ? (
-              <div className="rounded-lg border border-dashed p-6 text-center space-y-2 bg-muted/20">
-                <AlertCircle className="h-8 w-8 text-muted-foreground mx-auto" />
-                <p className="font-semibold text-sm">No subjects added in {sem1?.name} yet</p>
-                <p className="text-xs text-muted-foreground">Add subjects to calculate SGPA and compare metrics.</p>
-                <Link href="/subjects/new" className="inline-block mt-2">
-                  <Button size="sm" variant="outline" className="text-xs">
-                    Add Subject
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 rounded-lg bg-muted/40 border space-y-1">
-                    <p className="text-xs text-muted-foreground">Total Credits</p>
-                    <p className="text-lg font-bold">{metrics1.credits}</p>
-                  </div>
-                  <div className="p-3 rounded-lg bg-muted/40 border space-y-1">
-                    <p className="text-xs text-muted-foreground">Subjects Enrolled</p>
-                    <p className="text-lg font-bold">{metrics1.subjectCount}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                    <p className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 tracking-wider">
-                      Strongest Subject
-                    </p>
-                    <p className="font-semibold text-sm mt-0.5 truncate">{metrics1.topSubject?.name || 'N/A'}</p>
-                    {metrics1.topSubject && (
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        Grade {metrics1.topSubject.grade} • {metrics1.topSubject.score.toFixed(1)}%
-                      </p>
-                    )}
-                  </div>
-
-                  {metrics1.weakestSubject && metrics1.weakestSubject.name !== metrics1.topSubject?.name && (
-                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                      <p className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400 tracking-wider">
-                        Needs Attention
-                      </p>
-                      <p className="font-semibold text-sm mt-0.5 truncate">{metrics1.weakestSubject.name}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        Grade {metrics1.weakestSubject.grade} • {metrics1.weakestSubject.score.toFixed(1)}%
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Subject List */}
-                <div className="space-y-2 pt-2 border-t">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Subject Breakdown</p>
-                  <div className="space-y-1.5 max-h-[260px] overflow-y-auto pr-1">
-                    {metrics1.subjectDetails.map((sub) => (
-                      <div key={sub.id} className="flex justify-between items-center p-2 rounded-md bg-muted/30 border text-xs">
-                        <div className="min-w-0 pr-2">
-                          <p className="font-medium truncate">{sub.code}</p>
-                          <p className="text-[11px] text-muted-foreground truncate">{sub.name}</p>
-                        </div>
-                        <div className="text-right shrink-0 flex items-center gap-2">
-                          <Badge variant="outline" className="font-bold">{sub.grade}</Badge>
-                          <span className="text-muted-foreground">{sub.credits} cr</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Semester 2 Card */}
-        <Card className="border border-border/80 overflow-hidden shadow-sm">
-          <div className="h-2 w-full bg-muted-foreground/30" />
-          <CardHeader>
-            <div className="flex justify-between items-start">
-              <div>
-                <CardTitle className="text-2xl font-bold">{sem2?.name}</CardTitle>
-                <CardDescription className="flex items-center gap-2 mt-1">
-                  <span>Term {sem2?.number}</span>
-                  {sem2?.status === 'active' && (
-                    <Badge variant="default" className="text-[10px] px-1.5 py-0">Active Semester</Badge>
-                  )}
-                </CardDescription>
-              </div>
-              <div className="text-right">
-                <div className="text-3xl font-extrabold text-muted-foreground">{metrics2.sgpa.toFixed(2)}</div>
-                <div className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">SGPA</div>
-              </div>
-            </div>
-          </CardHeader>
-
-          <CardContent className="space-y-6">
-            {metrics2.subjectCount === 0 ? (
-              <div className="rounded-lg border border-dashed p-6 text-center space-y-2 bg-muted/20">
-                <AlertCircle className="h-8 w-8 text-muted-foreground mx-auto" />
-                <p className="font-semibold text-sm">No subjects added in {sem2?.name} yet</p>
-                <p className="text-xs text-muted-foreground">Add subjects to calculate SGPA and compare metrics.</p>
-                <Link href="/subjects/new" className="inline-block mt-2">
-                  <Button size="sm" variant="outline" className="text-xs">
-                    Add Subject
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 rounded-lg bg-muted/40 border space-y-1">
-                    <p className="text-xs text-muted-foreground">Total Credits</p>
-                    <p className="text-lg font-bold">{metrics2.credits}</p>
-                  </div>
-                  <div className="p-3 rounded-lg bg-muted/40 border space-y-1">
-                    <p className="text-xs text-muted-foreground">Subjects Enrolled</p>
-                    <p className="text-lg font-bold">{metrics2.subjectCount}</p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                    <p className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 tracking-wider">
-                      Strongest Subject
-                    </p>
-                    <p className="font-semibold text-sm mt-0.5 truncate">{metrics2.topSubject?.name || 'N/A'}</p>
-                    {metrics2.topSubject && (
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        Grade {metrics2.topSubject.grade} • {metrics2.topSubject.score.toFixed(1)}%
-                      </p>
-                    )}
-                  </div>
-
-                  {metrics2.weakestSubject && metrics2.weakestSubject.name !== metrics2.topSubject?.name && (
-                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                      <p className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400 tracking-wider">
-                        Needs Attention
-                      </p>
-                      <p className="font-semibold text-sm mt-0.5 truncate">{metrics2.weakestSubject.name}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        Grade {metrics2.weakestSubject.grade} • {metrics2.weakestSubject.score.toFixed(1)}%
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Subject List */}
-                <div className="space-y-2 pt-2 border-t">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Subject Breakdown</p>
-                  <div className="space-y-1.5 max-h-[260px] overflow-y-auto pr-1">
-                    {metrics2.subjectDetails.map((sub) => (
-                      <div key={sub.id} className="flex justify-between items-center p-2 rounded-md bg-muted/30 border text-xs">
-                        <div className="min-w-0 pr-2">
-                          <p className="font-medium truncate">{sub.code}</p>
-                          <p className="text-[11px] text-muted-foreground truncate">{sub.name}</p>
-                        </div>
-                        <div className="text-right shrink-0 flex items-center gap-2">
-                          <Badge variant="outline" className="font-bold">{sub.grade}</Badge>
-                          <span className="text-muted-foreground">{sub.credits} cr</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+        {renderSemesterColumn(sem1, metrics1, true)}
+        {renderSemesterColumn(sem2, metrics2, false)}
       </div>
 
       {/* Comparison Insight Card */}
-      <Card className="bg-gradient-to-br from-primary/5 via-background to-muted/20 border">
+      <Card className="clay-surface">
         <CardHeader className="pb-3">
           <CardTitle className="text-lg font-bold flex items-center gap-2">
-            <Award className="h-5 w-5 text-primary" />
+            <Medal className="h-5 w-5 text-primary" weight="duotone" />
             Performance Insight
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm leading-relaxed">
-          <p>
+          <p className="tabular-nums">
             Your SGPA has {diffSgpa > 0 ? (
-              <span className="text-emerald-500 font-bold">increased by {Math.abs(diffSgpa).toFixed(2)} points</span>
+              <span className="text-primary font-bold">increased by {Math.abs(diffSgpa).toFixed(2)} points</span>
             ) : diffSgpa < 0 ? (
               <span className="text-destructive font-bold">decreased by {Math.abs(diffSgpa).toFixed(2)} points</span>
             ) : (
