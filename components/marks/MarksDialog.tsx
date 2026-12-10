@@ -5,7 +5,7 @@ import { useState, useMemo } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, PenTool, Sparkles } from 'lucide-react'
+import { CircleNotch, PenNib, Sparkle } from '@phosphor-icons/react'
 import { upsertMarks } from '@/app/(app)/marks/actions'
 
 import { Button } from '@/components/ui/button'
@@ -140,8 +140,8 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={trigger || (
-        <Button size="sm" variant="outline" className="w-full text-xs h-8 font-semibold shadow-xs">
-          <PenTool className="h-3.5 w-3.5 mr-1.5" />
+        <Button size="sm" variant="outline" className="w-full text-xs gap-1.5 font-medium">
+          <PenNib className="h-3.5 w-3.5" />
           Enter Marks
         </Button>
       )} />
@@ -149,41 +149,41 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
         <DialogHeader>
           <div className="flex items-center gap-2">
             <DialogTitle className="text-lg font-bold">
-              {subject.code} — Marks Entry
+              {subject.code}: Marks Entry
             </DialogTitle>
-            <Badge variant="outline" className="text-[10px] font-bold">
+            <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
               {subject.credits} Credits
             </Badge>
           </div>
           <DialogDescription className="text-xs">
-            {subject.markingScheme 
-              ? `Scheme: ${subject.markingScheme.name}` 
+            {subject.markingScheme
+              ? `Scheme: ${subject.markingScheme.name}`
               : 'No marking scheme attached.'}
           </DialogDescription>
         </DialogHeader>
 
         {!subject.markingScheme || schemeComponents.length === 0 ? (
-          <div className="py-8 text-center text-xs text-muted-foreground space-y-2">
+          <div className="clay-well rounded-2xl py-8 px-4 text-center text-xs text-muted-foreground space-y-2">
             <p>Please attach a Marking Scheme to this course before logging marks.</p>
           </div>
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               {/* Live Preview Header */}
-              <div className="p-3 rounded-lg border bg-primary/5 space-y-2">
+              <div className="clay-well p-3.5 rounded-2xl space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="font-semibold text-foreground flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <Sparkle className="h-3.5 w-3.5 text-primary" weight="duotone" />
                     Live Evaluated Score:
                   </span>
-                  <span className="font-extrabold text-primary text-sm">
-                    {previewPercentage.percentage.toFixed(1)}% 
+                  <span className="font-bold text-primary text-sm tabular-nums">
+                    {previewPercentage.percentage.toFixed(1)}%
                     <span className="text-[11px] font-normal text-muted-foreground ml-1">
                       ({previewPercentage.totalEarned.toFixed(1)} / {previewPercentage.evaluatedWeight}% weight)
                     </span>
                   </span>
                 </div>
-                <Progress value={previewPercentage.evaluatedWeight} className="h-1.5 rounded-full" />
+                <Progress value={previewPercentage.evaluatedWeight} className="h-2 rounded-full" />
               </div>
 
               {/* Assessment Rows */}
@@ -193,18 +193,18 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
                   const weight = compConfig?.weight || 0
 
                   return (
-                    <div key={field.id} className="p-3 rounded-lg border bg-card/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+                    <div key={field.id} className="clay-well p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-xs text-foreground truncate">
                           {field.componentName}
                         </div>
-                        <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                        <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 tabular-nums">
                           <span>Weight: <strong>{weight}%</strong></span>
-                          <span>•</span>
+                          <span>·</span>
                           <span>Max: <strong>{field.maxMarks} marks</strong></span>
                         </div>
                       </div>
-                      
+
                       <div className="flex items-center gap-2">
                         <FormField
                           control={form.control}
@@ -212,11 +212,11 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
                           render={({ field: inputField }) => (
                             <FormItem className="w-24">
                               <FormControl>
-                                <Input 
-                                  type="number" 
+                                <Input
+                                  type="number"
                                   step="0.5"
                                   placeholder="Score"
-                                  className="text-xs h-8"
+                                  className="text-xs h-9 tabular-nums"
                                   value={inputField.value ?? ''}
                                   onChange={e => {
                                     const val = e.target.value === '' ? null : parseFloat(e.target.value)
@@ -228,16 +228,16 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={form.control}
                           name={`marks.${index}.examDate`}
                           render={({ field: inputField }) => (
-                            <FormItem className="w-32">
+                            <FormItem className="w-34">
                               <FormControl>
-                                <Input 
+                                <Input
                                   type="date"
-                                  className="text-xs h-8"
+                                  className="text-xs h-9"
                                   {...inputField}
                                 />
                               </FormControl>
@@ -259,7 +259,7 @@ export function MarksDialog({ subject, trigger, onSuccess }: MarksDialogProps) {
 
               <DialogFooter className="pt-2">
                 <Button type="submit" disabled={isPending} className="w-full sm:w-auto font-semibold">
-                  {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isPending && <CircleNotch className="mr-2 h-4 w-4 animate-spin" />}
                   Save Assessment Marks
                 </Button>
               </DialogFooter>

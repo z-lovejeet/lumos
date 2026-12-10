@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import { MarksClient } from '@/components/marks/MarksClient'
-import { PenTool } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -43,20 +43,13 @@ export default async function MarksPage() {
   const activeSemester = semesters.find(s => s.status === 'active') || semesters[0]
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
-            <PenTool className="h-7 w-7 text-primary" />
-            Continuous Assessments & Marks
-          </h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Log midterms, assignments, lab vivas, and final exam scores to monitor your term GPA live.
-          </p>
-        </div>
-      </div>
-      
-      <MarksClient 
+    <div className="flex-1 space-y-6">
+      <PageHeader
+        title="Continuous Assessments & Marks"
+        description="Log midterms, assignments, lab vivas, and final exam scores to monitor your term GPA live."
+      />
+
+      <MarksClient
         initialSemesters={semesters}
         activeSemesterId={activeSemester?.id}
         gradeScale={gradeScaleRecord ? (gradeScaleRecord.grades as any[]) : []}
