@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { buttonVariants } from '@/components/ui/button';
-import { BookOpen, Clock, Tag } from 'lucide-react';
+import { BookOpen, Clock, Tag } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 export default async function NotesPage() {
@@ -31,10 +31,10 @@ export default async function NotesPage() {
 
   if (!semester) {
     return (
-      <div className="p-8">
+      <div className="flex-1 space-y-6">
         <PageHeader title="Study Notes" description="Organize your academic notes" />
-        <Card className="mt-8">
-          <CardContent className="flex items-center justify-center h-64 text-muted-foreground">
+        <Card className="clay-surface">
+          <CardContent className="flex items-center justify-center h-64 text-sm text-muted-foreground">
             No active semester found. Create a semester to start writing notes.
           </CardContent>
         </Card>
@@ -47,33 +47,35 @@ export default async function NotesPage() {
     .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <PageHeader title="Study Notes" description="Manage notes, formulas, and revision checklists across all subjects" />
-      </div>
+    <div className="flex-1 space-y-6">
+      <PageHeader title="Study Notes" description="Manage notes, formulas, and revision checklists across all subjects" />
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {semester.subjects.map(sub => (
-          <Card key={sub.id} className="hover:border-primary/50 transition-colors">
+          <Card key={sub.id} className="clay-surface-interactive flex flex-col justify-between">
             <CardHeader className="pb-2">
-              <CardTitle className="truncate">{sub.name}</CardTitle>
-              <CardDescription>{sub.notes.length} notes</CardDescription>
+              <CardTitle className="truncate text-base">{sub.name}</CardTitle>
+              <CardDescription className="tabular-nums">{sub.notes.length} notes</CardDescription>
             </CardHeader>
-              <Link href={`/notes/${sub.id}`} className={buttonVariants({ variant: "secondary", className: "w-full" })}>
+            <CardFooter className="pt-2">
+              <Link href={`/notes/${sub.id}`} className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'w-full' })}>
                 View Notes
               </Link>
+            </CardFooter>
           </Card>
         ))}
       </div>
 
-      <div className="mt-8 space-y-4">
-        <h3 className="text-xl font-semibold tracking-tight">Recent Notes</h3>
+      <div className="space-y-4">
+        <h3 className="text-lg font-bold tracking-tight">Recent Notes</h3>
         {allNotes.length === 0 ? (
-          <Card>
+          <Card className="clay-surface">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-              <BookOpen className="h-12 w-12 text-muted-foreground mb-4" />
-              <p className="text-lg font-medium">No notes yet</p>
-              <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-4">
+              <div className="clay-well h-14 w-14 rounded-2xl flex items-center justify-center text-muted-foreground mb-4">
+                <BookOpen className="h-7 w-7" weight="duotone" />
+              </div>
+              <p className="text-lg font-semibold">No notes yet</p>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-1">
                 You haven&apos;t written any notes. Select a subject above to get started.
               </p>
             </CardContent>
@@ -81,13 +83,11 @@ export default async function NotesPage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {allNotes.slice(0, 6).map(note => (
-              <Card key={note.id} className="flex flex-col">
+              <Card key={note.id} className="clay-surface flex flex-col">
                 <CardHeader className="pb-2">
-                  <div className="flex justify-between items-start">
-                    <CardTitle className="text-lg line-clamp-1">{note.title}</CardTitle>
-                  </div>
-                  <CardDescription className="text-xs flex items-center gap-1">
-                    <Tag className="h-3 w-3" /> {note.subjectName} • {note.type}
+                  <CardTitle className="text-base line-clamp-1">{note.title}</CardTitle>
+                  <CardDescription className="text-xs flex items-center gap-1.5">
+                    <Tag className="h-3.5 w-3.5" /> {note.subjectName} · {note.type}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1">
@@ -95,8 +95,8 @@ export default async function NotesPage() {
                     {note.content || "Empty note..."}
                   </p>
                 </CardContent>
-                <CardFooter className="pt-0 flex items-center text-xs text-muted-foreground">
-                  <Clock className="mr-1 h-3 w-3" /> Updated {note.updatedAt.toLocaleDateString()}
+                <CardFooter className="pt-0 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Clock className="h-3.5 w-3.5" /> Updated {note.updatedAt.toLocaleDateString()}
                 </CardFooter>
               </Card>
             ))}

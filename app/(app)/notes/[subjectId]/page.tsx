@@ -6,7 +6,8 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Plus, ArrowLeft, Save, Trash2 } from 'lucide-react';
+import { Plus, ArrowLeft, FloppyDisk, Trash } from '@phosphor-icons/react';
+import { toast } from 'sonner';
 
 interface Note {
   id: string;
@@ -70,7 +71,7 @@ export default function SubjectNotesPage() {
   const saveNote = async () => {
     if (!activeNote) return;
     try {
-      await fetch(`/api/notes/${activeNote.id}`, {
+      const res = await fetch(`/api/notes/${activeNote.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -78,10 +79,13 @@ export default function SubjectNotesPage() {
           content: activeNote.content
         })
       });
+      if (!res.ok) throw new Error('Failed to save note');
       // Update local state
       setNotes(notes.map(n => n.id === activeNote.id ? activeNote : n));
+      toast.success('Note saved');
     } catch (error) {
       console.error(error);
+      toast.error('Could not save note');
     }
   };
 
@@ -93,43 +97,47 @@ export default function SubjectNotesPage() {
       if (activeNote?.id === id) {
         setActiveNote(newNotes.length > 0 ? newNotes[0] : null);
       }
+      toast.success('Note deleted');
     } catch (error) {
       console.error(error);
+      toast.error('Could not delete note');
     }
   };
 
   return (
-    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6 h-[calc(100vh-4rem)] flex flex-col">
-      <div className="flex items-center space-x-4">
-        <Button variant="ghost" size="icon" onClick={() => router.push('/notes')}>
-          <ArrowLeft className="h-5 w-5" />
+    <div className="flex-1 space-y-5 min-h-[600px] lg:h-[calc(100vh-11rem)] flex flex-col">
+      <div className="flex items-center gap-3">
+        <Button variant="outline" size="icon" onClick={() => router.push('/notes')} aria-label="Back to Notes">
+          <ArrowLeft className="h-4 w-4" />
         </Button>
         <PageHeader title="Subject Notes" description="Manage notes for this subject" />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 flex-1 min-h-0">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-5 flex-1 min-h-0">
         {/* Sidebar */}
-        <Card className="col-span-1 flex flex-col overflow-hidden">
-          <div className="p-4 border-b flex justify-between items-center">
-            <h3 className="font-semibold">Notes List</h3>
-            <Button size="icon" variant="ghost" onClick={createNote}>
-              <Plus className="h-4 w-4" />
+        <Card className="clay-surface col-span-1 flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-border/50 flex justify-between items-center">
+            <h3 className="font-semibold text-sm">Notes List</h3>
+            <Button size="icon" variant="ghost" onClick={createNote} aria-label="Create note">
+              <Plus className="h-4 w-4" weight="bold" />
             </Button>
           </div>
-          <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5">
             {loading ? (
               <p className="p-4 text-sm text-muted-foreground">Loading...</p>
             ) : notes.length === 0 ? (
               <p className="p-4 text-sm text-muted-foreground text-center">No notes found.</p>
             ) : (
               notes.map(n => (
-                <div 
+                <div
                   key={n.id}
                   onClick={() => setActiveNote(n)}
-                  className={`p-3 rounded-md cursor-pointer transition-colors ${activeNote?.id === n.id ? 'bg-primary/10 border border-primary/20' : 'hover:bg-muted'}`}
+                  className={`p-3 rounded-2xl cursor-pointer transition-colors ${
+                    activeNote?.id === n.id ? 'clay-well border border-primary/25' : 'hover:bg-muted/60'
+                  }`}
                 >
-                  <p className="font-medium text-sm truncate">{n.title || "Untitled"}</p>
-                  <p className="text-xs text-muted-foreground truncate">{n.content || "Empty..."}</p>
+                  <p className="font-semibold text-sm truncate">{n.title || 'Untitled'}</p>
+                  <p className="text-xs text-muted-foreground truncate">{n.content || 'Empty...'}</p>
                 </div>
               ))
             )}
@@ -137,36 +145,36 @@ export default function SubjectNotesPage() {
         </Card>
 
         {/* Editor */}
-        <Card className="col-span-1 md:col-span-3 flex flex-col overflow-hidden">
+        <Card className="clay-surface col-span-1 md:col-span-3 flex flex-col overflow-hidden">
           {activeNote ? (
             <>
-              <div className="p-4 border-b flex justify-between items-center bg-muted/20">
-                <Input 
-                  value={activeNote.title} 
-                  onChange={e => setActiveNote({...activeNote, title: e.target.value})}
-                  className="font-semibold text-lg border-none shadow-none focus-visible:ring-0 bg-transparent px-0 w-full max-w-sm"
+              <div className="p-4 border-b border-border/50 flex justify-between items-center gap-3 bg-muted/20">
+                <Input
+                  value={activeNote.title}
+                  onChange={e => setActiveNote({ ...activeNote, title: e.target.value })}
+                  className="font-semibold text-base border-none shadow-none focus-visible:ring-0 bg-transparent px-1 w-full max-w-md"
                   placeholder="Note Title"
                 />
-                <div className="flex space-x-2">
-                  <Button variant="outline" size="sm" onClick={saveNote}>
-                    <Save className="h-4 w-4 mr-2" /> Save
+                <div className="flex gap-2 shrink-0">
+                  <Button variant="outline" size="sm" onClick={saveNote} className="gap-1.5">
+                    <FloppyDisk className="h-4 w-4" /> Save
                   </Button>
-                  <Button variant="destructive" size="icon" onClick={() => deleteNote(activeNote.id)}>
-                    <Trash2 className="h-4 w-4" />
+                  <Button variant="destructive" size="icon" onClick={() => deleteNote(activeNote.id)} aria-label="Delete note">
+                    <Trash className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
               <div className="flex-1 p-0">
-                <textarea 
+                <textarea
                   value={activeNote.content}
-                  onChange={e => setActiveNote({...activeNote, content: e.target.value})}
-                  className="w-full h-full p-4 border-0 rounded-none focus-visible:ring-0 resize-none font-mono text-sm bg-transparent outline-none"
+                  onChange={e => setActiveNote({ ...activeNote, content: e.target.value })}
+                  className="w-full h-full min-h-[320px] p-5 border-0 rounded-none focus-visible:ring-0 resize-none font-mono text-sm bg-transparent outline-none"
                   placeholder="Start typing your notes here..."
                 />
               </div>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-muted-foreground">
+            <div className="flex-1 flex items-center justify-center text-sm text-muted-foreground p-8">
               Select or create a note to start editing.
             </div>
           )}
