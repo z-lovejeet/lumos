@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ArrowDownRight } from '@phosphor-icons/react/ssr';
 
 interface SimulatedSGPACardProps {
   originalSgpa: number;
@@ -13,30 +13,30 @@ export function SimulatedSGPACard({ originalSgpa, simulatedSgpa }: SimulatedSGPA
   const isNeutral = diff === 0;
 
   return (
-    <Card className="bg-primary/5 border-primary/20">
+    <Card className="clay-surface border-primary/25">
       <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-medium text-muted-foreground">Simulated SGPA</CardTitle>
+        <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Simulated SGPA</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="flex items-end gap-4">
-          <div className="text-5xl font-bold">{simulatedSgpa.toFixed(2)}</div>
-          
+        <div className="flex items-end gap-4 tabular-nums">
+          <div className="text-5xl font-bold text-primary">{simulatedSgpa.toFixed(2)}</div>
+
           <div className="flex items-center gap-2 mb-1">
             <span className="text-muted-foreground line-through opacity-70 text-lg">
               {originalSgpa.toFixed(2)}
             </span>
             <ArrowRight className="h-4 w-4 text-muted-foreground" />
-            
+
             {isPositive && (
-              <span className="flex items-center text-emerald-600 dark:text-emerald-400 font-medium">
-                <ArrowUpRight className="h-4 w-4 mr-1" />
+              <span className="flex items-center text-primary font-semibold">
+                <ArrowUpRight className="h-4 w-4 mr-1" weight="bold" />
                 +{diff.toFixed(2)}
               </span>
             )}
-            
+
             {isNegative && (
-              <span className="flex items-center text-destructive font-medium">
-                <ArrowDownRight className="h-4 w-4 mr-1" />
+              <span className="flex items-center text-destructive font-semibold">
+                <ArrowDownRight className="h-4 w-4 mr-1" weight="bold" />
                 {diff.toFixed(2)}
               </span>
             )}

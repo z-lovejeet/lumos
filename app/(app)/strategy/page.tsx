@@ -3,11 +3,21 @@
 import { useState, useEffect } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Target, AlertCircle, BookOpen, ArrowUpRight, Sliders, Sparkles, Zap, ChevronRight } from 'lucide-react'
+import { buttonVariants } from '@/components/ui/button'
+import { PageHeader } from '@/components/layout/PageHeader'
+import {
+  Target,
+  WarningCircle,
+  BookOpen,
+  ArrowUpRight,
+  Sliders,
+  Sparkle,
+  Lightning,
+} from '@phosphor-icons/react'
 import { StrategyRecommendation } from '@/lib/strategy/strategy-engine'
 import { StudyPriority } from '@/lib/strategy/study-priority'
 import { RiskAlert } from '@/lib/alerts/risk-detector'
+import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
 export default function StrategyPage() {
@@ -37,7 +47,7 @@ export default function StrategyPage() {
   if (loading) {
     return (
       <div className="flex-1 p-8 text-center text-sm text-muted-foreground flex items-center justify-center min-h-[300px]">
-        <Sparkles className="h-5 w-5 text-primary animate-pulse mr-2" />
+        <Sparkle className="h-5 w-5 text-primary animate-pulse mr-2" weight="fill" />
         Analyzing academic workload and generating optimal study roadmap...
       </div>
     )
@@ -45,26 +55,25 @@ export default function StrategyPage() {
 
   if (!data || data.priorities.length === 0) {
     return (
-      <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2">
-            <Zap className="h-7 w-7 text-primary" />
-            AI Academic Strategy
-          </h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            ROI-ranked study priorities and intervention alerts to maximize your term SGPA.
-          </p>
-        </div>
+      <div className="flex-1 space-y-6">
+        <PageHeader
+          title="AI Academic Strategy"
+          description="ROI-ranked study priorities and intervention alerts to maximize your term SGPA."
+        />
 
-        <Card className="border-dashed border-2 bg-muted/20 mt-4 p-12 text-center space-y-3">
-          <BookOpen className="h-10 w-10 text-muted-foreground mx-auto" />
-          <CardTitle className="text-lg">No Academic Data Found</CardTitle>
-          <CardDescription className="text-xs max-w-md mx-auto">
-            Log your semester subjects and assessment marks to unlock AI-driven study ranking and intervention insights.
-          </CardDescription>
-          <div className="pt-2">
-            <Link href="/marks">
-              <Button size="sm">Log Marks</Button>
+        <Card className="clay-surface p-12 text-center space-y-4">
+          <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+            <BookOpen className="h-7 w-7" weight="duotone" />
+          </div>
+          <div className="space-y-1.5">
+            <CardTitle className="text-lg">No Academic Data Found</CardTitle>
+            <CardDescription className="text-xs max-w-md mx-auto">
+              Log your semester subjects and assessment marks to unlock AI-driven study ranking and intervention insights.
+            </CardDescription>
+          </div>
+          <div>
+            <Link href="/marks" className={buttonVariants({ size: 'sm' })}>
+              Log Marks
             </Link>
           </div>
         </Card>
@@ -73,57 +82,56 @@ export default function StrategyPage() {
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
-            <Zap className="h-7 w-7 text-primary" />
-            AI Academic Strategy
-          </h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            ROI-ranked study priorities and boundary interventions to maximize your term SGPA.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link href="/what-if">
-            <Button size="sm" variant="outline" className="text-xs h-8 font-semibold shadow-xs">
-              <Sliders className="h-3.5 w-3.5 mr-1.5 text-primary" />
+    <div className="flex-1 space-y-6">
+      <PageHeader
+        title="AI Academic Strategy"
+        description="ROI-ranked study priorities and boundary interventions to maximize your term SGPA."
+        action={
+          <div className="flex items-center gap-2 flex-wrap">
+            <Link
+              href="/what-if"
+              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'text-xs gap-1.5')}
+            >
+              <Sliders className="h-3.5 w-3.5 text-primary" />
               What-If Simulator
-            </Button>
-          </Link>
-          <Link href="/target-grade">
-            <Button size="sm" className="text-xs h-8 font-semibold shadow-xs">
-              <Target className="h-3.5 w-3.5 mr-1.5" />
+            </Link>
+            <Link
+              href="/target-grade"
+              className={cn(buttonVariants({ size: 'sm' }), 'text-xs gap-1.5')}
+            >
+              <Target className="h-3.5 w-3.5" />
               Target Planner
-            </Button>
-          </Link>
-        </div>
-      </div>
+            </Link>
+          </div>
+        }
+      />
 
       {/* Active Risks */}
       {data.risks.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-bold tracking-tight uppercase text-muted-foreground flex items-center gap-1.5">
-            <AlertCircle className="h-4 w-4 text-destructive" /> 
+          <h3 className="text-xs font-semibold tracking-wider uppercase text-muted-foreground flex items-center gap-1.5">
+            <WarningCircle className="h-4 w-4 text-destructive" weight="fill" />
             Active Risk Watch
           </h3>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3.5 md:grid-cols-2">
             {data.risks.map(risk => (
-              <Card 
-                key={risk.id} 
-                className={`border shadow-xs ${
-                  risk.severity === 'critical' ? 'border-destructive/30 bg-destructive/5' : 'border-amber-500/30 bg-amber-500/5'
+              <Card
+                key={risk.id}
+                className={`clay-surface ${
+                  risk.severity === 'critical' ? 'border-destructive/30' : 'border-secondary-accent/30'
                 }`}
               >
                 <CardHeader className="p-4 pb-1">
-                  <CardTitle className="text-sm flex justify-between items-center">
+                  <CardTitle className="text-sm flex justify-between items-center gap-2">
                     <span className="font-bold">
                       {risk.type === 'attendance' ? 'Attendance Compliance Alert' : 'Academic Grade Risk'}
                     </span>
-                    <Badge variant={risk.severity === 'critical' ? 'destructive' : 'outline'} className={`text-[10px] px-1.5 py-0 ${
-                      risk.severity === 'warning' ? 'text-amber-600 border-amber-500/40 bg-amber-500/10' : ''
-                    }`}>
+                    <Badge
+                      variant={risk.severity === 'critical' ? 'destructive' : 'outline'}
+                      className={`text-[10px] px-2 py-0 ${
+                        risk.severity === 'warning' ? 'text-secondary-accent border-secondary-accent/30 bg-secondary-accent/10' : ''
+                      }`}
+                    >
                       {risk.severity}
                     </Badge>
                   </CardTitle>
@@ -139,12 +147,12 @@ export default function StrategyPage() {
 
       <div className="grid gap-6 md:grid-cols-3">
         {/* Top ROI Recommendations */}
-        <Card className="md:col-span-2 border shadow-sm">
+        <Card className="clay-surface md:col-span-2">
           <CardHeader className="pb-3">
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-center gap-2">
               <div>
                 <CardTitle className="text-base font-bold flex items-center gap-2">
-                  <Target className="h-4 w-4 text-primary" />
+                  <Lightning className="h-4 w-4 text-primary" weight="fill" />
                   Highest ROI Interventions
                 </CardTitle>
                 <CardDescription className="text-xs">
@@ -152,7 +160,7 @@ export default function StrategyPage() {
                 </CardDescription>
               </div>
 
-              <Badge variant="outline" className="text-xs font-bold bg-primary/10 text-primary border-primary/30">
+              <Badge variant="outline" className="text-xs font-semibold bg-primary/10 text-primary border-primary/25 shrink-0 tabular-nums">
                 {data.recommendations.length} Active
               </Badge>
             </div>
@@ -160,13 +168,13 @@ export default function StrategyPage() {
 
           <CardContent className="space-y-3 pt-0">
             {data.recommendations.map((rec, i) => (
-              <div 
-                key={i} 
-                className="p-3.5 rounded-xl border bg-card/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs"
+              <div
+                key={i}
+                className="clay-well p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 capitalize">
+                    <Badge variant="outline" className="text-[10px] px-2 py-0 capitalize">
                       {rec.type}
                     </Badge>
                     <span className="font-bold text-sm text-foreground">{rec.subjectName}</span>
@@ -174,8 +182,8 @@ export default function StrategyPage() {
                   <p className="text-xs text-muted-foreground leading-relaxed">{rec.message}</p>
                 </div>
 
-                <div className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-3 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap text-xs font-bold shrink-0 border border-emerald-500/20">
-                  <ArrowUpRight className="h-4 w-4" />
+                <div className="bg-primary/10 text-primary px-3 py-1.5 rounded-full flex items-center gap-1.5 whitespace-nowrap text-xs font-bold shrink-0 border border-primary/20 tabular-nums">
+                  <ArrowUpRight className="h-3.5 w-3.5" weight="bold" />
                   <span>+{rec.sgpaImpact.toFixed(2)} SGPA</span>
                 </div>
               </div>
@@ -184,10 +192,10 @@ export default function StrategyPage() {
         </Card>
 
         {/* Study Priority Ranker */}
-        <Card className="border shadow-sm">
+        <Card className="clay-surface">
           <CardHeader className="pb-3">
             <CardTitle className="text-base font-bold flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-blue-500" />
+              <BookOpen className="h-4 w-4 text-primary" weight="duotone" />
               Study Priority Ranker
             </CardTitle>
             <CardDescription className="text-xs">
@@ -197,15 +205,15 @@ export default function StrategyPage() {
 
           <CardContent className="space-y-2.5 pt-0">
             {data.priorities.map(p => (
-              <div key={p.subjectId} className="flex items-start gap-3 p-3 rounded-xl border bg-card/60 shadow-xs text-xs">
-                <div className="bg-primary/10 text-primary w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-xs shrink-0 border border-primary/20">
+              <div key={p.subjectId} className="clay-well flex items-start gap-3 p-3 rounded-2xl text-xs">
+                <div className="bg-primary/10 text-primary w-7 h-7 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 border border-primary/20 tabular-nums">
                   #{p.rank}
                 </div>
                 <div className="space-y-1">
                   <p className="font-bold text-foreground text-xs">{p.subjectName}</p>
                   <ul className="space-y-0.5">
                     {p.reasons.map((reason, i) => (
-                      <li key={i} className="text-[11px] text-muted-foreground flex items-center gap-1 before:content-['•'] before:text-primary">
+                      <li key={i} className="text-[11px] text-muted-foreground flex items-center gap-1.5 before:content-['·'] before:text-primary">
                         {reason}
                       </li>
                     ))}

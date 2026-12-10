@@ -4,23 +4,24 @@ import { useState, useMemo } from 'react'
 import { WhatIfHeroBarometer } from '@/components/strategy/WhatIfHeroBarometer'
 import { WhatIfSimulatorWorkspace } from '@/components/strategy/WhatIfSimulatorWorkspace'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { Card, CardTitle, CardDescription, CardHeader, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { GradeRange, calculateSGPA } from '@/lib/calculations/sgpa'
 import { SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
 import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
-import { 
-  simulateSemesterWhatIf, 
-  STANDARD_SCENARIOS, 
-  WhatIfScenarioResult 
+import {
+  simulateSemesterWhatIf,
+  STANDARD_SCENARIOS,
+  WhatIfScenarioResult
 } from '@/lib/strategy/what-if-engine'
-import { 
-  Sliders, 
-  Zap, 
-  Calculator, 
-  BookOpen 
-} from 'lucide-react'
+import {
+  Sliders,
+  Lightning,
+  Calculator,
+  BookOpen
+} from '@phosphor-icons/react'
+import { cn } from '@/lib/utils'
 import Link from 'next/link'
 
 interface SimulatorClientProps {
@@ -128,10 +129,14 @@ export function SimulatorClient({
 
   if (allSemesters.length === 0) {
     return (
-      <Card className="border-dashed border-2 bg-muted/10 p-12 text-center space-y-3">
-        <BookOpen className="h-10 w-10 text-muted-foreground mx-auto" />
-        <CardTitle>No Semesters Found</CardTitle>
-        <CardDescription>Add academic terms and course assessments to activate the What-If Simulator.</CardDescription>
+      <Card className="clay-surface p-12 text-center space-y-4">
+        <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+          <BookOpen className="h-7 w-7" weight="duotone" />
+        </div>
+        <div className="space-y-1.5">
+          <CardTitle className="text-xl">No Semesters Found</CardTitle>
+          <CardDescription>Add academic terms and course assessments to activate the What-If Simulator.</CardDescription>
+        </div>
       </Card>
     )
   }
@@ -146,9 +151,9 @@ export function SimulatorClient({
       />
 
       {/* 2. Term Switcher */}
-      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 p-3.5 rounded-xl border bg-card/60 shadow-xs">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider shrink-0">
+      <div className="clay-surface flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 p-4 rounded-3xl">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider shrink-0">
             Select Term:
           </span>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -163,11 +168,11 @@ export function SimulatorClient({
                     setSelectedSemesterId(sem.id)
                     setSimulatedPercentages({})
                   }}
-                  className={`text-xs h-8 px-3 rounded-lg ${isSelected ? 'font-bold shadow-xs' : 'text-muted-foreground'}`}
+                  className={`text-xs h-8 px-3 ${isSelected ? 'font-semibold' : 'text-muted-foreground'}`}
                 >
                   {sem.name}
                   {sem.status === 'active' && (
-                    <span className="ml-1.5 text-[9px] px-1 py-0 rounded bg-primary-foreground/20 text-current">
+                    <span className="ml-1.5 text-[10px] px-1.5 py-0 rounded-full bg-primary-foreground/20 text-current">
                       Active
                     </span>
                   )}
@@ -177,23 +182,24 @@ export function SimulatorClient({
           </div>
         </div>
 
-        <Link href="/calculator">
-          <Button size="sm" variant="outline" className="text-xs h-8 font-semibold shadow-xs">
-            <Calculator className="h-3.5 w-3.5 mr-1.5 text-primary" />
-            Open in GPA Calculator
-          </Button>
+        <Link
+          href="/calculator"
+          className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'text-xs gap-1.5 shrink-0 font-medium')}
+        >
+          <Calculator className="h-3.5 w-3.5 text-primary" />
+          Open in GPA Calculator
         </Link>
       </div>
 
       {/* 3. Simulator Workspace Tabs */}
-      <Tabs defaultValue="sliders" className="space-y-4">
-        <TabsList className="bg-muted/60 p-1 rounded-xl grid grid-cols-2 w-full sm:w-auto h-auto">
-          <TabsTrigger value="sliders" className="text-xs font-semibold py-1.5 px-3">
-            <Sliders className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+      <Tabs defaultValue="sliders" className="space-y-5">
+        <TabsList className="clay-well p-1.5 rounded-2xl grid grid-cols-2 w-full sm:w-auto h-auto gap-1">
+          <TabsTrigger value="sliders" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+            <Sliders className="h-3.5 w-3.5 hidden sm:inline" />
             Interactive Sliders ({scenario.subjects.length})
           </TabsTrigger>
-          <TabsTrigger value="roi" className="text-xs font-semibold py-1.5 px-3">
-            <Zap className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsTrigger value="roi" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+            <Lightning className="h-3.5 w-3.5 hidden sm:inline" />
             Credit ROI Matrix
           </TabsTrigger>
         </TabsList>
@@ -211,10 +217,10 @@ export function SimulatorClient({
 
         {/* Tab 2: Credit ROI Sensitivity Matrix */}
         <TabsContent value="roi" className="space-y-4 pt-1">
-          <Card className="border shadow-sm">
+          <Card className="clay-surface">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-bold flex items-center gap-2">
-                <Zap className="h-4 w-4 text-primary" />
+                <Lightning className="h-4 w-4 text-primary" weight="fill" />
                 Course Sensitivity & ROI Matrix
               </CardTitle>
               <CardDescription className="text-xs">
@@ -222,23 +228,23 @@ export function SimulatorClient({
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 pt-0">
-              <div className="divide-y divide-border/60">
+              <div className="divide-y divide-border/50">
                 {scenario.subjects.map((sub) => {
                   const sgpaLiftPerPoint = Number(((1 * sub.credits) / scenario.totalCredits).toFixed(2))
                   return (
-                    <div key={sub.id} className="py-3 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs">
+                    <div key={sub.id} className="py-3.5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-foreground">{sub.code}</span>
+                          <span className="font-mono font-bold text-foreground">{sub.code}</span>
                           <span className="text-muted-foreground">{sub.name}</span>
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0">{sub.credits} cr</Badge>
+                          <Badge variant="outline" className="text-[11px] px-2 py-0 tabular-nums">{sub.credits} cr</Badge>
                         </div>
-                        <span className="text-[11px] text-muted-foreground block mt-0.5">
-                          Current: {sub.baselinePercentage.toFixed(1)}% (Grade {sub.baselineGrade}) ➔ Simulated: {sub.simulatedPercentage.toFixed(1)}% (Grade {sub.simulatedGrade})
+                        <span className="text-[11px] text-muted-foreground block mt-1 tabular-nums">
+                          Current: {sub.baselinePercentage.toFixed(1)}% ({sub.baselineGrade}) → Simulated: {sub.simulatedPercentage.toFixed(1)}% ({sub.simulatedGrade})
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0 tabular-nums">
                         <Badge variant="secondary" className="text-xs font-bold text-primary bg-primary/10">
                           +{sgpaLiftPerPoint} SGPA per Grade Jump
                         </Badge>
