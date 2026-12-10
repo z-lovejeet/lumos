@@ -20,23 +20,23 @@ export function ReadinessRadar({ score }: ReadinessRadarProps) {
     <div className="h-[300px] w-full">
       <ResponsiveContainer width="100%" height={300}>
         <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
-          <PolarGrid className="stroke-muted" />
-          <PolarAngleAxis 
-            dataKey="subject" 
-            tick={{ fill: "var(--foreground)", fontSize: 12 }} 
+          <PolarGrid stroke="var(--border)" />
+          <PolarAngleAxis
+            dataKey="subject"
+            tick={{ fill: "var(--foreground)", fontSize: 12 }}
           />
-          <PolarRadiusAxis 
-            angle={30} 
-            domain={[0, 100]} 
-            tick={false} 
-            axisLine={false} 
+          <PolarRadiusAxis
+            angle={30}
+            domain={[0, 100]}
+            tick={false}
+            axisLine={false}
           />
-          <Tooltip 
-            contentStyle={{ 
-              borderRadius: '8px', 
-              border: '1px solid hsl(var(--border))', 
-              backgroundColor: 'hsl(var(--background))',
-              color: 'hsl(var(--foreground))'
+          <Tooltip
+            contentStyle={{
+              borderRadius: '14px',
+              border: '1px solid var(--border)',
+              backgroundColor: 'var(--card)',
+              color: 'var(--foreground)'
             }}
           />
           <Radar
@@ -44,7 +44,7 @@ export function ReadinessRadar({ score }: ReadinessRadarProps) {
             dataKey="A"
             stroke="var(--chart-1)"
             fill="var(--chart-1)"
-            fillOpacity={0.6}
+            fillOpacity={0.5}
           />
         </RadarChart>
       </ResponsiveContainer>

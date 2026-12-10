@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
@@ -24,39 +23,39 @@ export function ChecklistTracker({ title, description, items, onToggle }: Checkl
   const progressPercent = items.length === 0 ? 0 : (completedCount / items.length) * 100;
 
   return (
-    <Card>
+    <Card className="clay-surface">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent>
-        <div className="space-y-6">
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span>Progress</span>
+        <div className="space-y-5">
+          <div className="space-y-2 tabular-nums">
+            <div className="flex justify-between text-xs font-medium">
+              <span className="text-muted-foreground">Progress</span>
               <span>{Math.round(progressPercent)}%</span>
             </div>
-            <Progress value={progressPercent} className="h-2" />
+            <Progress value={progressPercent} className="h-2 rounded-full" />
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {items.map((item) => (
-              <div key={item.id} className="flex items-start space-x-3">
-                <Checkbox 
-                  id={item.id} 
+              <div key={item.id} className="clay-well flex items-start space-x-3 p-3.5 rounded-2xl">
+                <Checkbox
+                  id={item.id}
                   checked={item.isComplete}
                   onCheckedChange={(checked) => onToggle(item.id, checked === true)}
-                  className="mt-1"
+                  className="mt-0.5"
                 />
-                <div className="grid gap-1.5 leading-none">
+                <div className="grid gap-1 leading-none">
                   <label
                     htmlFor={item.id}
-                    className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 ${item.isComplete ? 'line-through text-muted-foreground' : ''}`}
+                    className={`text-sm font-medium leading-snug cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-70 ${item.isComplete ? 'line-through text-muted-foreground' : ''}`}
                   >
                     {item.label}
                   </label>
                   {item.description && (
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {item.description}
                     </p>
                   )}

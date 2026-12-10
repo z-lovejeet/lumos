@@ -46,7 +46,6 @@ export default function ProjectsPage() {
               }
             });
 
-            // Calculate a dummy match percentage based on keywords found
             const matchPercent = matchCount > 0 ? Math.min(100, 50 + (matchCount * 15)) : 40;
 
             return {
@@ -69,30 +68,30 @@ export default function ProjectsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="mb-4">
-        <h3 className="text-lg font-medium">Recommended Projects</h3>
+      <div className="mb-2">
+        <h3 className="text-lg font-bold">Recommended Projects</h3>
         <p className="text-sm text-muted-foreground">Based on your completed subjects and current semester.</p>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {loading ? (
-          <div>Analyzing your subjects to recommend projects...</div>
+          <div className="text-sm text-muted-foreground">Analyzing your subjects to recommend projects...</div>
         ) : recommendations.map(project => (
-          <Card key={project.title} className="flex flex-col">
+          <Card key={project.title} className="clay-surface-interactive flex flex-col">
             <CardHeader>
               <div className="flex justify-between items-start mb-2">
-                <Badge variant="secondary" className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/25 font-semibold tabular-nums">
                   {project.match}
                 </Badge>
               </div>
-              <CardTitle className="text-xl">{project.title}</CardTitle>
+              <CardTitle className="text-lg">{project.title}</CardTitle>
               <CardDescription className="text-xs mt-1">Based on: {project.basedOn}</CardDescription>
             </CardHeader>
             <CardContent className="mt-auto">
-              <p className="text-sm mb-4">{project.description}</p>
+              <p className="text-sm mb-4 text-muted-foreground">{project.description}</p>
               <div className="flex flex-wrap gap-2">
                 {project.tags.map(tag => (
-                  <Badge key={tag} variant="outline" className="text-xs">
+                  <Badge key={tag} variant="secondary" className="text-xs">
                     {tag}
                   </Badge>
                 ))}
