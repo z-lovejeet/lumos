@@ -3,17 +3,14 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import { 
-  GraduationCap, 
-  Activity, 
-  TrendingUp, 
-  CalendarDays, 
-  Sparkles, 
-  Award, 
-  Target,
+import {
+  Medal,
+  CheckCircle,
+  GraduationCap,
+  Heartbeat,
   ShieldCheck,
-  AlertTriangle
-} from 'lucide-react'
+  Warning,
+} from '@phosphor-icons/react'
 
 interface HeroMetricsBarometerProps {
   currentSgpa: number
@@ -42,116 +39,137 @@ export function HeroMetricsBarometer({
   const isAttSafe = attendancePercentage >= 75
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {/* Active SGPA Card */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500/10 via-card to-background border-blue-500/20 shadow-sm">
-        <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none" />
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {/* Active Term SGPA */}
+      <Card className="clay-surface-interactive">
         <CardHeader className="pb-2">
-          <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              Active Term SGPA
+          <div className="flex justify-between items-center gap-2">
+            <CardDescription className="text-xs font-semibold text-primary">
+              Active term SGPA
             </CardDescription>
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-blue-500/30 text-blue-600 dark:text-blue-400 font-semibold">
+            <Badge variant="default" className="text-[11px]">
               {activeSemesterName}
             </Badge>
           </div>
-          <CardTitle className="text-3xl sm:text-4xl font-extrabold tracking-tight flex items-baseline gap-2">
-            <span>{currentSgpa.toFixed(2)}</span>
-            <span className="text-xs font-medium text-muted-foreground">
-              (Proj: {predictedSgpa.toFixed(2)})
+          <CardTitle className="text-3xl sm:text-4xl font-bold tracking-tight flex items-baseline gap-2.5 pt-1">
+            <span className="font-mono tabular-nums">{currentSgpa.toFixed(2)}</span>
+            <span className="text-xs font-mono tabular-nums font-medium text-muted-foreground">
+              Proj {predictedSgpa.toFixed(2)}
             </span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-xs text-muted-foreground pt-0">
-          <div className="flex justify-between items-center text-[11px]">
-            <span>Target: {targetSgpa.toFixed(1)}</span>
-            <span className={isSgpaOnTrack ? 'text-emerald-500 font-bold' : 'text-amber-500 font-bold'}>
-              {isSgpaOnTrack ? '✓ On Track' : `${(targetSgpa - currentSgpa).toFixed(2)} pts needed`}
+        <CardContent className="space-y-2.5 text-xs text-muted-foreground pt-0">
+          <div className="flex justify-between items-center">
+            <span className="tabular-nums">Target {targetSgpa.toFixed(1)}</span>
+            <span className={isSgpaOnTrack ? 'text-primary font-semibold inline-flex items-center gap-1' : 'text-warning font-semibold tabular-nums'}>
+              {isSgpaOnTrack ? (
+                <>
+                  <CheckCircle weight="fill" className="size-3.5" />
+                  On track
+                </>
+              ) : (
+                `${(targetSgpa - currentSgpa).toFixed(2)} pts gap`
+              )}
             </span>
           </div>
-          <Progress value={Math.min(100, (currentSgpa / (targetSgpa || 10)) * 100)} className="h-1.5 bg-blue-500/20" />
+          <Progress value={Math.min(100, (currentSgpa / (targetSgpa || 10)) * 100)} />
         </CardContent>
       </Card>
 
-      {/* Cumulative CGPA Card */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-violet-500/10 via-card to-background border-violet-500/20 shadow-sm">
-        <div className="absolute top-0 right-0 w-24 h-24 bg-violet-500/10 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none" />
+      {/* Cumulative CGPA */}
+      <Card className="clay-surface-interactive">
         <CardHeader className="pb-2">
-          <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+          <div className="flex justify-between items-center gap-2">
+            <CardDescription className="text-xs font-semibold text-muted-foreground">
               Cumulative CGPA
             </CardDescription>
-            <Award className="h-4 w-4 text-violet-500" />
+            <span className="clay-well flex size-8 items-center justify-center rounded-xl text-primary">
+              <GraduationCap weight="duotone" className="size-4" />
+            </span>
           </div>
-          <CardTitle className="text-3xl sm:text-4xl font-extrabold tracking-tight flex items-baseline gap-2">
-            <span>{cgpa.toFixed(2)}</span>
-            <span className="text-xs font-normal text-muted-foreground">/ 10.00</span>
+          <CardTitle className="text-3xl sm:text-4xl font-bold tracking-tight flex items-baseline gap-2 pt-1">
+            <span className="font-mono tabular-nums">{cgpa.toFixed(2)}</span>
+            <span className="text-xs font-mono tabular-nums font-normal text-muted-foreground">/ 10.00</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-xs text-muted-foreground pt-0">
-          <div className="flex justify-between items-center text-[11px]">
-            <span>Total Degree Credits</span>
-            <span className="font-bold text-foreground">{totalCreditsCompleted} cr</span>
+        <CardContent className="space-y-2.5 text-xs text-muted-foreground pt-0">
+          <div className="flex justify-between items-center">
+            <span>Degree credits</span>
+            <span className="font-mono tabular-nums font-semibold text-foreground">
+              {totalCreditsCompleted} cr
+            </span>
           </div>
-          <Progress value={Math.min(100, (cgpa / 10) * 100)} className="h-1.5 bg-violet-500/20" />
+          <Progress value={Math.min(100, (cgpa / 10) * 100)} />
         </CardContent>
       </Card>
 
       {/* Attendance Barometer */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-emerald-500/10 via-card to-background border-emerald-500/20 shadow-sm">
-        <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none" />
+      <Card className="clay-surface-interactive">
         <CardHeader className="pb-2">
-          <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Overall Attendance
+          <div className="flex justify-between items-center gap-2">
+            <CardDescription className="text-xs font-semibold text-muted-foreground">
+              Overall attendance
             </CardDescription>
-            {isAttSafe ? (
-              <ShieldCheck className="h-4 w-4 text-emerald-500" />
-            ) : (
-              <AlertTriangle className="h-4 w-4 text-destructive" />
-            )}
+            <span
+              className={`clay-well flex size-8 items-center justify-center rounded-xl ${
+                isAttSafe ? 'text-primary' : 'text-destructive'
+              }`}
+            >
+              {isAttSafe ? (
+                <ShieldCheck weight="duotone" className="size-4" />
+              ) : (
+                <Warning weight="duotone" className="size-4" />
+              )}
+            </span>
           </div>
-          <CardTitle className="text-3xl sm:text-4xl font-extrabold tracking-tight flex items-baseline gap-2">
-            <span className={isAttSafe ? 'text-foreground' : 'text-destructive'}>
+          <CardTitle className="text-3xl sm:text-4xl font-bold tracking-tight pt-1">
+            <span className={`font-mono tabular-nums ${isAttSafe ? 'text-foreground' : 'text-destructive'}`}>
               {attendancePercentage}%
             </span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-xs text-muted-foreground pt-0">
-          <div className="flex justify-between items-center text-[11px]">
-            <span>Statutory Minimum</span>
-            <span className={isAttSafe ? 'text-emerald-500 font-semibold' : 'text-destructive font-bold'}>
-              {isAttSafe ? '75% (Passed)' : 'Below 75% Cutoff'}
+        <CardContent className="space-y-2.5 text-xs text-muted-foreground pt-0">
+          <div className="flex justify-between items-center">
+            <span>Minimum threshold</span>
+            <span className={isAttSafe ? 'text-primary font-semibold' : 'text-destructive font-semibold'}>
+              {isAttSafe ? '75% cleared' : 'Below 75% cutoff'}
             </span>
           </div>
-          <Progress 
-            value={attendancePercentage} 
-            className={`h-1.5 ${isAttSafe ? 'bg-emerald-500/20' : 'bg-destructive/20'}`} 
+          <Progress
+            value={attendancePercentage}
+            className={isAttSafe ? '' : '[&_[data-slot=progress-indicator]]:bg-destructive'}
           />
         </CardContent>
       </Card>
 
-      {/* Semester Health Score */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-amber-500/10 via-card to-background border-amber-500/20 shadow-sm">
-        <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none" />
+      {/* Semester Health */}
+      <Card className="clay-surface-interactive">
         <CardHeader className="pb-2">
-          <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              Semester Health
+          <div className="flex justify-between items-center gap-2">
+            <CardDescription className="text-xs font-semibold text-muted-foreground">
+              Semester health
             </CardDescription>
-            <Activity className="h-4 w-4 text-amber-500" />
+            <span className="clay-well flex size-8 items-center justify-center rounded-xl text-warning">
+              <Heartbeat weight="duotone" className="size-4" />
+            </span>
           </div>
-          <CardTitle className="text-3xl sm:text-4xl font-extrabold tracking-tight flex items-baseline gap-2">
-            <span>{healthScore}</span>
-            <span className="text-xs font-medium text-muted-foreground">/ 100</span>
+          <CardTitle className="text-3xl sm:text-4xl font-bold tracking-tight flex items-baseline gap-2 pt-1">
+            <span className="font-mono tabular-nums">{healthScore}</span>
+            <span className="text-xs font-mono tabular-nums font-normal text-muted-foreground">/ 100</span>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2 text-xs text-muted-foreground pt-0">
-          <div className="flex justify-between items-center text-[11px]">
-            <span>Diagnostic Status</span>
-            <span className="font-bold text-foreground">{healthStatus}</span>
+        <CardContent className="space-y-2.5 text-xs text-muted-foreground pt-0">
+          <div className="flex justify-between items-center">
+            <span>Diagnostic standing</span>
+            <span className="font-semibold text-foreground inline-flex items-center gap-1">
+              <Medal weight="duotone" className="size-3.5 text-primary" />
+              {healthStatus}
+            </span>
           </div>
-          <Progress value={healthScore} className="h-1.5 bg-amber-500/20" />
+          <Progress
+            value={healthScore}
+            className="[&_[data-slot=progress-indicator]]:bg-warning"
+          />
         </CardContent>
       </Card>
     </div>

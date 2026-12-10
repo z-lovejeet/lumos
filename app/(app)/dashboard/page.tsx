@@ -1,11 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
-import { CalendarDays, LayoutDashboard } from 'lucide-react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { CalendarBlank, SquaresFour } from '@phosphor-icons/react/ssr'
 import { DashboardClient } from '@/components/dashboard/DashboardClient'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { EmptyState } from '@/components/shared/EmptyState'
 import defaultGradeScale from '@/data/default-grade-scale.json'
 import { GradeRange } from '@/lib/calculations/sgpa'
 
@@ -25,7 +24,6 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  // Fetch all semesters, active grade scale, and user settings in parallel
   const [allSemesters, gradeScaleRecord, dbUser] = await Promise.all([
     prisma.semester.findMany({
       where: { userId: user.id },
@@ -49,8 +47,8 @@ export default async function DashboardPage() {
     })
   ])
 
-  const rawGradeScale = (gradeScaleRecord && gradeScaleRecord.grades) 
-    ? (gradeScaleRecord.grades as any[]) 
+  const rawGradeScale = (gradeScaleRecord && gradeScaleRecord.grades)
+    ? (gradeScaleRecord.grades as any[])
     : defaultGradeScale
 
   const gradeScale: GradeRange[] = rawGradeScale.map((g) => ({
@@ -81,46 +79,32 @@ export default async function DashboardPage() {
 
   if (!activeSemester || allSemesters.length === 0) {
     return (
-      <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
-        <div className="flex items-center justify-between space-y-2">
-          <h2 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <LayoutDashboard className="h-8 w-8 text-primary" />
-            Dashboard
-          </h2>
-        </div>
-        <Card className="border-dashed border-2 bg-muted/20 mt-4">
-          <CardHeader className="text-center py-16 space-y-2">
-            <CalendarDays className="h-12 w-12 text-primary mx-auto mb-2 opacity-80" />
-            <CardTitle className="text-2xl font-bold">Welcome to Lumos!</CardTitle>
-            <CardDescription className="text-sm max-w-md mx-auto">
-              Set up your first academic term and courses to unlock real-time CGPA progression, attendance safety buffers, and predictive grade analytics.
-            </CardDescription>
-            <div className="pt-4">
-              <Link href="/semesters">
-                <Button size="lg" className="font-semibold shadow-md">
-                  <CalendarDays className="mr-2 h-4 w-4" />
-                  Set Up First Semester
-                </Button>
-              </Link>
-            </div>
-          </CardHeader>
-        </Card>
+      <div className="space-y-6">
+        <PageHeader
+          title="Dashboard"
+          description="Your academic command center for term performance, attendance, and strategy."
+        />
+        <EmptyState
+          icon={CalendarBlank}
+          title="Welcome to Lumos"
+          description="Set up your first academic term and courses to unlock live CGPA tracking, attendance buffers, and grade forecasts."
+          actionLabel="Set up first semester"
+          actionHref="/semesters"
+        />
       </div>
     )
   }
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
-            <LayoutDashboard className="h-7 w-7 text-primary" />
-            Academic Command Center
-          </h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Real-time CGPA tracking, active term grade tuning, and academic intelligence.
-          </p>
-        </div>
+    <div className="space-y-6">
+      <div className="flex items-start gap-3">
+        <span className="clay-well hidden sm:flex size-11 items-center justify-center rounded-2xl text-primary shrink-0 mt-0.5">
+          <SquaresFour weight="duotone" className="size-6" />
+        </span>
+        <PageHeader
+          title="Academic command center"
+          description="Real-time CGPA progression, active term grade tuning, and semester diagnostics."
+        />
       </div>
 
       <DashboardClient

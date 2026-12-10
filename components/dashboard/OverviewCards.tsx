@@ -1,5 +1,13 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Target, TrendingUp, CalendarDays, BookOpen, AlertCircle, Award, Briefcase, Activity, CalendarClock } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarCheck,
+  Heartbeat,
+  Medal,
+  Target,
+  TrendUp,
+  WarningCircle,
+} from '@phosphor-icons/react/ssr';
 import { cn } from '@/lib/utils';
 import { StaggerContainer } from '@/components/motion/StaggerContainer';
 import { AnimatedCard } from '@/components/motion/AnimatedCard';
@@ -24,39 +32,35 @@ export function OverviewCards({ metrics }: { metrics: DashboardMetrics }) {
       value: metrics.currentSgpa,
       isNumber: true,
       decimals: 2,
-      description: metrics.isSgpaSaved ? 'Saved to Profile' : 'Calculated from entered marks',
-      icon: Activity,
-      color: 'text-blue-500',
-      bgColor: 'bg-blue-500/10 dark:bg-blue-500/20'
+      description: metrics.isSgpaSaved ? 'Saved to profile' : 'Calculated from entered marks',
+      icon: Heartbeat,
+      tone: 'text-primary',
     },
     {
       title: 'Predicted SGPA',
       value: metrics.predictedSgpa,
       isNumber: true,
       decimals: 2,
-      description: 'Based on current performance trajectory',
-      icon: TrendingUp,
-      color: metrics.predictedSgpa >= metrics.currentSgpa ? 'text-emerald-500' : 'text-amber-500',
-      bgColor: metrics.predictedSgpa >= metrics.currentSgpa ? 'bg-emerald-500/10 dark:bg-emerald-500/20' : 'bg-amber-500/10 dark:bg-amber-500/20'
+      description: 'Based on current trajectory',
+      icon: TrendUp,
+      tone: metrics.predictedSgpa >= metrics.currentSgpa ? 'text-primary' : 'text-warning',
     },
     {
       title: 'CGPA',
       value: metrics.cgpa,
       isNumber: true,
       decimals: 2,
-      description: metrics.isCgpaSaved ? 'Saved to Profile' : 'Cumulative across all semesters',
-      icon: Award,
-      color: 'text-violet-500',
-      bgColor: 'bg-violet-500/10 dark:bg-violet-500/20'
+      description: metrics.isCgpaSaved ? 'Saved to profile' : 'Cumulative across semesters',
+      icon: Medal,
+      tone: 'text-primary',
     },
     {
-      title: 'Credits Completed',
+      title: 'Credits completed',
       value: metrics.creditsCompleted,
       isNumber: true,
       description: 'Total earned credits',
       icon: Target,
-      color: 'text-cyan-500',
-      bgColor: 'bg-cyan-500/10 dark:bg-cyan-500/20'
+      tone: 'text-info',
     },
     {
       title: 'Attendance',
@@ -65,49 +69,50 @@ export function OverviewCards({ metrics }: { metrics: DashboardMetrics }) {
       decimals: 1,
       suffix: '%',
       description: 'Overall attendance rate',
-      icon: CalendarDays,
-      color: metrics.attendancePercentage < 75 ? 'text-destructive' : 'text-emerald-500',
-      bgColor: metrics.attendancePercentage < 75 ? 'bg-destructive/10 dark:bg-destructive/20' : 'bg-emerald-500/10 dark:bg-emerald-500/20'
+      icon: CalendarCheck,
+      tone: metrics.attendancePercentage < 75 ? 'text-destructive' : 'text-primary',
     },
     {
-      title: 'Strongest Subject',
+      title: 'Strongest subject',
       value: metrics.strongestSubject || 'N/A',
       isString: true,
       description: 'Highest predicted grade',
       icon: BookOpen,
-      color: 'text-emerald-500',
-      bgColor: 'bg-emerald-500/10 dark:bg-emerald-500/20'
+      tone: 'text-primary',
     },
     {
-      title: 'Weakest Subject',
+      title: 'Weakest subject',
       value: metrics.weakestSubject || 'N/A',
       isString: true,
-      description: 'Requires more attention',
-      icon: AlertCircle,
-      color: 'text-destructive',
-      bgColor: 'bg-destructive/10 dark:bg-destructive/20'
-    }
+      description: 'Needs focused review',
+      icon: WarningCircle,
+      tone: 'text-warning',
+    },
   ];
 
   return (
-    <StaggerContainer className="flex flex-wrap justify-center gap-6">
+    <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {cards.map((card, idx) => (
-        <AnimatedCard key={idx} className="w-full md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] xl:w-[calc(25%-18px)] 2xl:w-[calc(20%-19.2px)] h-full">
-          <Card className="relative overflow-hidden h-full">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-20">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+        <AnimatedCard key={idx} className="h-full">
+          <Card className="clay-surface-interactive h-full">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-xs font-semibold text-muted-foreground">
                 {card.title}
               </CardTitle>
-              <div className={cn("p-2.5 rounded-xl transition-colors", card.bgColor)}>
-                <card.icon className={cn("h-4 w-4", card.color)} />
-              </div>
+              <span className="clay-well flex size-9 items-center justify-center rounded-xl">
+                <card.icon weight="duotone" className={cn('size-4', card.tone)} />
+              </span>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tracking-tight">
                 {card.isNumber ? (
-                  <NumberCounter value={card.value as number} decimals={card.decimals} suffix={card.suffix} />
+                  <NumberCounter
+                    value={card.value as number}
+                    decimals={card.decimals}
+                    suffix={card.suffix}
+                  />
                 ) : (
-                  card.value
+                  <span className="truncate block">{card.value}</span>
                 )}
               </div>
               <p className="text-xs text-muted-foreground mt-1 line-clamp-1">

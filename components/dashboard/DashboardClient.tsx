@@ -17,7 +17,7 @@ import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculati
 import { predictGrade } from '@/lib/predictions/grade-predictor'
 import { calculateSubjectPercentage, CalculationComponent } from '@/lib/calculations/percentage'
 import { analyzeSemesterHealth } from '@/lib/analysis/semester-health'
-import { TrendingUp, PieChart, CalendarDays } from 'lucide-react'
+import { CalendarCheck, ChartPieSlice, TrendUp } from '@phosphor-icons/react'
 
 export interface InitialSemester {
   id: string
@@ -284,17 +284,17 @@ export function DashboardClient({
       {/* 3. Analytics Command Center */}
       <Tabs defaultValue="trends" className="space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <TabsList className="bg-muted/60 p-1 rounded-xl grid grid-cols-3 w-full sm:w-auto h-auto">
-            <TabsTrigger value="trends" className="text-xs font-semibold py-1.5 px-3">
-              <TrendingUp className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsList className="grid grid-cols-3 w-full sm:w-auto h-auto">
+            <TabsTrigger value="trends" className="py-1.5 px-3.5">
+              <TrendUp className="size-3.5 hidden sm:inline" />
               Trends & CGPA
             </TabsTrigger>
-            <TabsTrigger value="performance" className="text-xs font-semibold py-1.5 px-3">
-              <PieChart className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+            <TabsTrigger value="performance" className="py-1.5 px-3.5">
+              <ChartPieSlice className="size-3.5 hidden sm:inline" />
               Distribution
             </TabsTrigger>
-            <TabsTrigger value="attendance" className="text-xs font-semibold py-1.5 px-3">
-              <CalendarDays className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+            <TabsTrigger value="attendance" className="py-1.5 px-3.5">
+              <CalendarCheck className="size-3.5 hidden sm:inline" />
               Attendance
             </TabsTrigger>
           </TabsList>
