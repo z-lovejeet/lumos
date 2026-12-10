@@ -8,12 +8,12 @@ import {
   simulateAttendanceForecast, 
   calculateSubjectAttendanceMetrics 
 } from '@/lib/calculations/attendance'
-import { 
-  Sliders, 
-  RotateCcw, 
-  Check, 
-  X
-} from 'lucide-react'
+import {
+  Sliders,
+  ArrowCounterClockwise,
+  Check,
+  X,
+} from '@phosphor-icons/react'
 
 interface SubjectForSimulator {
   id: string
@@ -75,16 +75,16 @@ export function AttendanceBunkSimulator({
   const delta = Number((simMetrics.currentPercentage - baseMetrics.currentPercentage).toFixed(1))
 
   return (
-    <Card className="border shadow-md bg-card/90">
+    <Card className="clay-surface">
       <CardHeader className="pb-3">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
           <div>
             <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Sliders className="h-4 w-4 text-primary" />
+              <Sliders className="h-4 w-4 text-primary" weight="duotone" />
               Interactive Bunk & Recovery Simulator
             </CardTitle>
             <CardDescription className="text-xs">
-              Test &quot;What if I miss $X$ or attend $Y$ upcoming classes?&quot; to plan leaves safely.
+              Test &quot;What if I miss X or attend Y upcoming classes?&quot; to plan leaves safely.
             </CardDescription>
           </div>
 
@@ -100,7 +100,7 @@ export function AttendanceBunkSimulator({
                   setFutureMissed(0)
                   setFutureAttended(0)
                 }}
-                className="text-xs h-7 px-2.5 rounded-md"
+                className="text-xs h-8 px-3 font-mono"
               >
                 {sub.code}
               </Button>
@@ -111,67 +111,67 @@ export function AttendanceBunkSimulator({
 
       <CardContent className="space-y-6 pt-1">
         {/* Simulation Hero Comparison */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl border bg-muted/30">
+        <div className="clay-well grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
               Current Baseline
             </span>
-            <div className="text-2xl font-extrabold text-foreground mt-0.5">
+            <div className="text-2xl font-bold tabular-nums text-foreground mt-0.5">
               {baseMetrics.currentPercentage.toFixed(1)}%
             </div>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground tabular-nums">
               {activeSubject.attended} / {activeSubject.delivered} classes
             </span>
           </div>
 
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-primary block">
               Simulated Future
             </span>
-            <div className={`text-2xl font-extrabold mt-0.5 ${
-              isSimCritical ? 'text-destructive' : isSimWarning ? 'text-amber-500' : 'text-emerald-500'
+            <div className={`text-2xl font-bold tabular-nums mt-0.5 ${
+              isSimCritical ? 'text-destructive' : isSimWarning ? 'text-secondary-accent' : 'text-primary'
             }`}>
               {simMetrics.currentPercentage.toFixed(1)}%
             </div>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground tabular-nums">
               {simulation.projectedAttended} / {simulation.projectedDelivered} classes
             </span>
           </div>
 
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
               Net Impact
             </span>
-            <div className="text-2xl font-extrabold mt-0.5">
-              <Badge 
-                variant="outline" 
-                className={`text-sm px-2 py-0.5 font-bold ${
-                  delta > 0 
-                    ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/30' 
+            <div className="text-2xl font-bold mt-0.5">
+              <Badge
+                variant="outline"
+                className={`text-sm px-2.5 py-0.5 font-bold tabular-nums ${
+                  delta > 0
+                    ? 'bg-primary/10 text-primary border-primary/25'
                     : delta < 0
-                    ? 'bg-destructive/10 text-destructive border-destructive/30'
+                    ? 'bg-destructive/10 text-destructive border-destructive/25'
                     : 'bg-muted text-muted-foreground'
                 }`}
               >
                 {delta > 0 ? `+${delta}%` : `${delta}%`}
               </Badge>
             </div>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {simMetrics.status === 'safe' ? 'Safe from Debarment' : 'Risk of Debarment'}
             </span>
           </div>
         </div>
 
         {/* Interactive Sliders */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Slider 1: Future Classes to Miss */}
-          <div className="space-y-2 p-3.5 rounded-xl border bg-destructive/5 border-destructive/20">
+          <div className="clay-well space-y-2 p-4 rounded-2xl border border-destructive/20">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-bold text-destructive flex items-center gap-1.5">
-                <X className="h-4 w-4" />
+              <span className="font-semibold text-destructive flex items-center gap-1.5">
+                <X className="h-4 w-4" weight="bold" />
                 Upcoming Classes to Miss / Bunk:
               </span>
-              <span className="font-extrabold text-base text-destructive">{futureMissed}</span>
+              <span className="font-bold text-base tabular-nums text-destructive">{futureMissed}</span>
             </div>
             <input
               type="range"
@@ -182,19 +182,19 @@ export function AttendanceBunkSimulator({
               onChange={(e) => setFutureMissed(parseInt(e.target.value))}
               className="w-full accent-destructive h-2 bg-muted-foreground/20 rounded-lg cursor-pointer"
             />
-            <span className="text-[11px] text-muted-foreground block">
+            <span className="text-[11px] text-muted-foreground block tabular-nums">
               Safe maximum without dropping below 75%: <strong>{baseMetrics.safeMissable}</strong> classes
             </span>
           </div>
 
           {/* Slider 2: Future Classes to Attend */}
-          <div className="space-y-2 p-3.5 rounded-xl border bg-emerald-500/5 border-emerald-500/20">
+          <div className="clay-well space-y-2 p-4 rounded-2xl border border-primary/20">
             <div className="flex justify-between items-center text-xs">
-              <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                <Check className="h-4 w-4" />
+              <span className="font-semibold text-primary flex items-center gap-1.5">
+                <Check className="h-4 w-4" weight="bold" />
                 Upcoming Classes to Attend:
               </span>
-              <span className="font-extrabold text-base text-emerald-600 dark:text-emerald-400">{futureAttended}</span>
+              <span className="font-bold text-base tabular-nums text-primary">{futureAttended}</span>
             </div>
             <input
               type="range"
@@ -203,18 +203,18 @@ export function AttendanceBunkSimulator({
               step="1"
               value={futureAttended}
               onChange={(e) => setFutureAttended(parseInt(e.target.value))}
-              className="w-full accent-emerald-500 h-2 bg-muted-foreground/20 rounded-lg cursor-pointer"
+              className="w-full accent-primary h-2 bg-muted-foreground/20 rounded-lg cursor-pointer"
             />
-            <span className="text-[11px] text-muted-foreground block">
-              {baseMetrics.currentPercentage < 75 
+            <span className="text-[11px] text-muted-foreground block tabular-nums">
+              {baseMetrics.currentPercentage < 75
                 ? `Need ${baseMetrics.needToAttend} consecutive classes to reach 75%`
-                : `Maintains solid buffer above 75%`}
+                : 'Maintains solid buffer above 75%'}
             </span>
           </div>
         </div>
 
         {/* Reset Buttons */}
-        <div className="flex justify-between items-center pt-2">
+        <div className="flex justify-between items-center pt-1">
           <Button
             size="sm"
             variant="ghost"
@@ -222,9 +222,9 @@ export function AttendanceBunkSimulator({
               setFutureMissed(0)
               setFutureAttended(0)
             }}
-            className="text-xs text-muted-foreground hover:text-foreground"
+            className="text-xs text-muted-foreground hover:text-foreground gap-1.5"
           >
-            <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
+            <ArrowCounterClockwise className="h-3.5 w-3.5" />
             Reset Simulator
           </Button>
 

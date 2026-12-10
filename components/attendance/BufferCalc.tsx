@@ -1,6 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { AlertTriangle, CheckCircle, ShieldAlert } from 'lucide-react';
+import { Warning, CheckCircle, ShieldWarning } from '@phosphor-icons/react/ssr';
 
 interface BufferCalcProps {
   canMiss: number;
@@ -9,22 +8,19 @@ interface BufferCalcProps {
 }
 
 export function BufferCalc({ canMiss, needToAttend, status }: BufferCalcProps) {
-  let icon = <CheckCircle className="h-5 w-5 text-emerald-500" />;
-  let color = "text-emerald-500";
-  let bg = "bg-emerald-500/10";
-  
+  let icon = <CheckCircle className="h-5 w-5 text-primary" weight="fill" />;
+  let color = "text-primary";
+
   if (status === 'danger') {
-    icon = <AlertTriangle className="h-5 w-5 text-amber-500" />;
-    color = "text-amber-500";
-    bg = "bg-amber-500/10";
+    icon = <Warning className="h-5 w-5 text-secondary-accent" weight="fill" />;
+    color = "text-secondary-accent";
   } else if (status === 'critical') {
-    icon = <ShieldAlert className="h-5 w-5 text-destructive" />;
+    icon = <ShieldWarning className="h-5 w-5 text-destructive" weight="fill" />;
     color = "text-destructive";
-    bg = "bg-destructive/10";
   }
 
   return (
-    <Card>
+    <Card className="clay-surface">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground flex items-center justify-between">
           <span>Attendance Buffer</span>
@@ -35,7 +31,7 @@ export function BufferCalc({ canMiss, needToAttend, status }: BufferCalcProps) {
         <div className="flex flex-col space-y-1">
           {status === 'critical' ? (
             <>
-              <span className="text-2xl font-bold text-destructive">
+              <span className="text-2xl font-bold text-destructive tabular-nums">
                 Must attend {needToAttend}
               </span>
               <span className="text-xs text-muted-foreground">
@@ -44,7 +40,7 @@ export function BufferCalc({ canMiss, needToAttend, status }: BufferCalcProps) {
             </>
           ) : (
             <>
-              <span className={`text-2xl font-bold ${color}`}>
+              <span className={`text-2xl font-bold tabular-nums ${color}`}>
                 Can miss {canMiss}
               </span>
               <span className="text-xs text-muted-foreground">
