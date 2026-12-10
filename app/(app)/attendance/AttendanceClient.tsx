@@ -10,13 +10,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardTitle, CardDescription } from '@/components/ui/card'
 import { calculateSubjectAttendanceMetrics } from '@/lib/calculations/attendance'
-import { 
-  Search, 
-  Sliders, 
-  Layers, 
+import {
+  MagnifyingGlass,
+  Sliders,
+  Stack,
   BookOpen,
-  Edit3
-} from 'lucide-react'
+  PencilSimple,
+} from '@phosphor-icons/react'
 import { toast } from 'sonner'
 
 interface AttendanceRecord {
@@ -73,6 +73,7 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [filterType, setFilterType] = useState<'all' | 'critical' | 'warning' | 'safe'>('all')
+  const [activeTab, setActiveTab] = useState<string>('cards')
   const [simulatorSubjectId, setSimulatorSubjectId] = useState<string | null>(null)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
 
@@ -209,10 +210,14 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
 
   if (allSemesters.length === 0) {
     return (
-      <Card className="border-dashed border-2 bg-muted/10 p-12 text-center space-y-3">
-        <BookOpen className="h-10 w-10 text-muted-foreground mx-auto" />
-        <CardTitle>No Semesters Found</CardTitle>
-        <CardDescription>Add academic terms and course subjects to activate the Attendance Manager.</CardDescription>
+      <Card className="clay-surface p-12 text-center space-y-4">
+        <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+          <BookOpen className="h-7 w-7" weight="duotone" />
+        </div>
+        <div className="space-y-1.5">
+          <CardTitle className="text-xl">No Semesters Found</CardTitle>
+          <CardDescription>Add academic terms and course subjects to activate the Attendance Manager.</CardDescription>
+        </div>
       </Card>
     )
   }
@@ -232,9 +237,9 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
       />
 
       {/* 2. Term Selector Toolbar */}
-      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 p-3.5 rounded-xl border bg-card/60 shadow-xs">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider shrink-0">
+      <div className="clay-surface rounded-3xl p-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider shrink-0">
             Select Term:
           </span>
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -246,11 +251,11 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
                   size="sm"
                   variant={isSelected ? 'default' : 'outline'}
                   onClick={() => setSelectedSemesterId(sem.id)}
-                  className={`text-xs h-8 px-3 rounded-lg ${isSelected ? 'font-bold shadow-xs' : 'text-muted-foreground'}`}
+                  className={`text-xs h-8 px-3 ${isSelected ? 'font-semibold' : 'text-muted-foreground'}`}
                 >
                   {sem.name}
                   {sem.status === 'active' && (
-                    <span className="ml-1.5 text-[9px] px-1 py-0 rounded bg-primary-foreground/20 text-current">
+                    <span className="ml-1.5 text-[10px] px-1.5 py-0 rounded-full bg-primary-foreground/20 text-current">
                       Active
                     </span>
                   )}
@@ -262,31 +267,31 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
       </div>
 
       {/* 3. Main Attendance Tabs */}
-      <Tabs defaultValue="cards" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-          <TabsList className="bg-muted/60 p-1 rounded-xl grid grid-cols-3 w-full sm:w-auto h-auto">
-            <TabsTrigger value="cards" className="text-xs font-semibold py-1.5 px-3">
-              <Layers className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+          <TabsList className="clay-well p-1.5 rounded-2xl grid grid-cols-3 w-full sm:w-auto h-auto gap-1">
+            <TabsTrigger value="cards" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+              <Stack className="h-3.5 w-3.5 hidden sm:inline" />
               Course Tracker ({processedSubjects.length})
             </TabsTrigger>
-            <TabsTrigger value="simulator" className="text-xs font-semibold py-1.5 px-3">
-              <Sliders className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+            <TabsTrigger value="simulator" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+              <Sliders className="h-3.5 w-3.5 hidden sm:inline" />
               Bunk Simulator
             </TabsTrigger>
-            <TabsTrigger value="batch" className="text-xs font-semibold py-1.5 px-3">
-              <Edit3 className="h-3.5 w-3.5 mr-1.5 hidden sm:inline" />
+            <TabsTrigger value="batch" className="text-xs font-semibold py-1.5 px-3 gap-1.5 rounded-xl">
+              <PencilSimple className="h-3.5 w-3.5 hidden sm:inline" />
               Batch Editor
             </TabsTrigger>
           </TabsList>
 
           {/* Search bar */}
-          <div className="relative w-full sm:w-48">
-            <Search className="h-3.5 w-3.5 absolute left-2.5 top-2.5 text-muted-foreground" />
+          <div className="relative w-full sm:w-52">
+            <MagnifyingGlass className="h-4 w-4 absolute left-3 top-2.5 text-muted-foreground pointer-events-none" />
             <Input
               placeholder="Search course..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 text-xs pl-8"
+              className="h-9 text-xs pl-9"
             />
           </div>
         </div>
@@ -299,7 +304,7 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
               size="sm"
               variant={filterType === 'all' ? 'default' : 'outline'}
               onClick={() => setFilterType('all')}
-              className="text-xs h-7 px-2.5 rounded-md"
+              className="text-xs h-8 px-3"
             >
               All Courses ({processedSubjects.length})
             </Button>
@@ -307,7 +312,7 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
               size="sm"
               variant={filterType === 'critical' ? 'default' : 'outline'}
               onClick={() => setFilterType('critical')}
-              className="text-xs h-7 px-2.5 rounded-md text-destructive"
+              className={`text-xs h-8 px-3 ${filterType === 'critical' ? '' : 'text-destructive'}`}
             >
               At Risk ({semesterAggregates.criticalCount})
             </Button>
@@ -315,7 +320,7 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
               size="sm"
               variant={filterType === 'warning' ? 'default' : 'outline'}
               onClick={() => setFilterType('warning')}
-              className="text-xs h-7 px-2.5 rounded-md text-amber-600 dark:text-amber-400"
+              className={`text-xs h-8 px-3 ${filterType === 'warning' ? '' : 'text-secondary-accent'}`}
             >
               Near Cutoff ({semesterAggregates.warningCount})
             </Button>
@@ -323,7 +328,7 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
               size="sm"
               variant={filterType === 'safe' ? 'default' : 'outline'}
               onClick={() => setFilterType('safe')}
-              className="text-xs h-7 px-2.5 rounded-md text-emerald-600 dark:text-emerald-400"
+              className={`text-xs h-8 px-3 ${filterType === 'safe' ? '' : 'text-primary'}`}
             >
               Safe Buffer ({semesterAggregates.safeCount})
             </Button>
@@ -342,15 +347,17 @@ export function AttendanceClient({ allSemesters }: AttendanceClientProps) {
                   onQuickLog={handleQuickLog}
                   onOpenSimulator={(id) => {
                     setSimulatorSubjectId(id)
-                    // Trigger tab switch by clicking tab or setting state
+                    setActiveTab('simulator')
                   }}
                   isUpdating={updatingId === sub.id}
                 />
               ))}
             </div>
           ) : (
-            <Card className="border-dashed border-2 bg-muted/10 p-8 text-center space-y-2">
-              <Search className="h-8 w-8 text-muted-foreground mx-auto" />
+            <Card className="clay-surface p-10 text-center space-y-2.5">
+              <div className="clay-well h-11 w-11 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+                <MagnifyingGlass className="h-5 w-5" />
+              </div>
               <CardTitle className="text-sm">No Courses Matched Filter</CardTitle>
               <CardDescription className="text-xs">Try selecting &apos;All Courses&apos; or clearing your search query.</CardDescription>
             </Card>
