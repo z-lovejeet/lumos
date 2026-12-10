@@ -65,67 +65,73 @@ export default function MSAbroadPage() {
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <Card>
+    <div className="grid gap-5 md:grid-cols-2">
+      <Card className="clay-surface">
         <CardHeader>
           <CardTitle>Your Profile Details</CardTitle>
           <CardDescription>Update your scores to see readiness</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label>Target Country</Label>
-              <Input 
-                value={profile.targetCountry} 
-                onChange={e => setProfile({...profile, targetCountry: e.target.value})} 
+              <Input
+                value={profile.targetCountry}
+                onChange={e => setProfile({...profile, targetCountry: e.target.value})}
               />
             </div>
             <div className="space-y-2">
               <Label>GRE Score</Label>
-              <Input 
+              <Input
                 type="number"
-                value={profile.greScore || ''} 
-                onChange={e => setProfile({...profile, greScore: Number(e.target.value)})} 
+                className="tabular-nums"
+                value={profile.greScore || ''}
+                onChange={e => setProfile({...profile, greScore: Number(e.target.value)})}
               />
             </div>
             <div className="space-y-2">
               <Label>IELTS/TOEFL</Label>
-              <Input 
+              <Input
                 type="number" step="0.5"
-                value={profile.toeflIeltsScore || ''} 
-                onChange={e => setProfile({...profile, toeflIeltsScore: Number(e.target.value)})} 
+                className="tabular-nums"
+                value={profile.toeflIeltsScore || ''}
+                onChange={e => setProfile({...profile, toeflIeltsScore: Number(e.target.value)})}
               />
             </div>
             <div className="space-y-2">
               <Label>Work Experience (Months)</Label>
-              <Input 
+              <Input
                 type="number"
-                value={profile.workExperienceMonths || ''} 
-                onChange={e => setProfile({...profile, workExperienceMonths: Number(e.target.value)})} 
+                className="tabular-nums"
+                value={profile.workExperienceMonths || ''}
+                onChange={e => setProfile({...profile, workExperienceMonths: Number(e.target.value)})}
               />
             </div>
             <div className="space-y-2">
               <Label>Research Papers</Label>
-              <Input 
+              <Input
                 type="number"
-                value={profile.researchPapers || ''} 
-                onChange={e => setProfile({...profile, researchPapers: Number(e.target.value)})} 
+                className="tabular-nums"
+                value={profile.researchPapers || ''}
+                onChange={e => setProfile({...profile, researchPapers: Number(e.target.value)})}
               />
             </div>
             <div className="space-y-2">
               <Label>Current CGPA</Label>
-              <Input 
+              <Input
                 type="number" step="0.1"
-                value={cgpa} 
-                onChange={e => setCgpa(Number(e.target.value))} 
+                className="tabular-nums"
+                value={cgpa}
+                onChange={e => setCgpa(Number(e.target.value))}
               />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 sm:col-span-2">
               <Label>Application Progress (%)</Label>
-              <Input 
+              <Input
                 type="number" step="5" max="100" min="0"
-                value={appProgress} 
-                onChange={e => setAppProgress(Number(e.target.value))} 
+                className="tabular-nums"
+                value={appProgress}
+                onChange={e => setAppProgress(Number(e.target.value))}
               />
               <p className="text-xs text-muted-foreground">SOP, LORs, Resumes prepared</p>
             </div>
@@ -136,23 +142,23 @@ export default function MSAbroadPage() {
         </CardContent>
       </Card>
 
-      <div className="space-y-4">
-        <Card>
+      <div className="space-y-5">
+        <Card className="clay-surface">
           <CardHeader>
             <CardTitle>Readiness Radar</CardTitle>
           </CardHeader>
           <CardContent>
-            {score ? <ReadinessRadar score={score} /> : <div>Loading...</div>}
+            {score ? <ReadinessRadar score={score} /> : <div className="text-sm text-muted-foreground py-8 text-center">Loading...</div>}
           </CardContent>
         </Card>
 
         {score && score.missingFactors.length > 0 && (
-          <Card className="border-orange-200 bg-orange-50/50 dark:bg-orange-900/10 dark:border-orange-900">
+          <Card className="clay-surface border-secondary-accent/35">
             <CardHeader>
-              <CardTitle className="text-orange-600 dark:text-orange-400">Missing Profile Factors</CardTitle>
+              <CardTitle className="text-secondary-accent">Missing Profile Factors</CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="list-disc pl-4 space-y-1 text-sm text-orange-800 dark:text-orange-300">
+              <ul className="list-disc pl-4 space-y-1 text-sm text-muted-foreground">
                 {score.missingFactors.map(f => <li key={f}>{f} is missing or 0. Try to improve this area.</li>)}
               </ul>
             </CardContent>

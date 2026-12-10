@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChecklistTracker, ChecklistItem } from "@/components/career/ChecklistTracker";
 import { UniversityFitCard } from "@/components/career/UniversityFitCard";
 import { CurriculumMapResult } from "@/lib/career/curriculum-mapper";
 import tumReqs from "@/data/tum-requirements.json";
-import { useEffect } from "react";
 
 export default function TUMPlannerPage() {
   const [items, setItems] = useState<ChecklistItem[]>([
@@ -25,16 +24,14 @@ export default function TUMPlannerPage() {
         const res = await fetch('/api/subjects');
         if (res.ok) {
           const data = await res.json();
-          // Assume data is { subjects: [] } or array directly
           const subjects = Array.isArray(data) ? data : data.subjects || [];
-          
-          // Map DB subjects to mapper format
+
           const formatted = subjects.map((s: any) => ({
             name: s.name,
-            category: s.category || s.name, // Use name if category isn't set
+            category: s.category || s.name,
             credits: s.credits || 4
           }));
-          
+
           const { mapCurriculum } = await import('@/lib/career/curriculum-mapper');
           setMapping(mapCurriculum(formatted, tumReqs.requirements));
         }
@@ -52,9 +49,9 @@ export default function TUMPlannerPage() {
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <ChecklistTracker 
-        title="TUM Application Checklist" 
+    <div className="grid gap-5 md:grid-cols-2">
+      <ChecklistTracker
+        title="TUM Application Checklist"
         description="Track your application progress"
         items={items}
         onToggle={toggleItem}
@@ -62,18 +59,20 @@ export default function TUMPlannerPage() {
 
       <div className="space-y-4">
         {loading ? (
-          <div>Analyzing Curriculum...</div>
+          <div className="text-sm text-muted-foreground py-6 text-center">Analyzing Curriculum...</div>
         ) : (
-          <UniversityFitCard 
+          <UniversityFitCard
             universityName="Technical University of Munich"
             programName="MSc Informatics"
             mappingResults={mapping}
           />
         )}
-        
-        <div className="p-4 bg-blue-50 dark:bg-blue-900/10 text-sm text-blue-800 dark:text-blue-300 rounded-lg border border-blue-200 dark:border-blue-900">
-          <p className="font-semibold mb-1">Tip for TUM:</p>
-          <p>Curricular analysis is extremely strict. Ensure you match exactly 100% of their required credit buckets, or you may be rejected regardless of CGPA.</p>
+
+        <div className="clay-well p-4 text-sm text-foreground rounded-2xl border border-primary/20">
+          <p className="font-semibold text-primary mb-1">Tip for TUM:</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Curricular analysis is strict. Ensure you match required credit buckets cleanly across foundational modules.
+          </p>
         </div>
       </div>
     </div>
