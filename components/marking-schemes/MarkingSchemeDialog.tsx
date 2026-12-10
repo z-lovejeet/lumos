@@ -4,7 +4,7 @@ import * as React from 'react'
 import { useState } from 'react'
 import { useForm, useFieldArray } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, Plus, Trash2, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { CircleNotch, Plus, Trash, Sparkle, WarningCircle, CheckCircle } from '@phosphor-icons/react'
 import { markingSchemeSchema, type MarkingSchemeFormValues } from '@/lib/validators'
 import { createMarkingScheme, updateMarkingScheme } from '@/app/(app)/marking-schemes/actions'
 
@@ -156,8 +156,8 @@ export function MarkingSchemeDialog({
         <DialogTrigger render={trigger} />
       ) : !isControlled ? (
         <DialogTrigger render={
-          <Button className="font-semibold shadow-xs">
-            <Plus className="h-4 w-4 mr-1.5" />
+          <Button className="font-semibold gap-1.5">
+            <Plus className="h-4 w-4" weight="bold" />
             Create Marking Scheme
           </Button>
         } />
@@ -171,40 +171,40 @@ export function MarkingSchemeDialog({
             Define continuous assessment components and final exam weights.
           </DialogDescription>
         </DialogHeader>
-        
+
         {/* Preset Chips */}
         {!isEdit && (
-          <div className="space-y-1.5 p-3 rounded-lg border bg-muted/20">
-            <span className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1">
-              <Sparkles className="h-3 w-3 text-primary" />
+          <div className="clay-well space-y-2 p-3.5 rounded-2xl">
+            <span className="text-[11px] text-muted-foreground font-semibold flex items-center gap-1.5">
+              <Sparkle className="h-3.5 w-3.5 text-primary" weight="duotone" />
               1-Click Grading Presets:
             </span>
             <div className="flex items-center gap-1.5 flex-wrap">
               <Badge
                 variant="outline"
                 onClick={() => applyPreset(PRESETS.theory)}
-                className="text-[10px] px-2 py-0.5 cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors"
+                className="text-[11px] px-2.5 py-0.5 cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors"
               >
                 Theory (25-25-50)
               </Badge>
               <Badge
                 variant="outline"
                 onClick={() => applyPreset(PRESETS.lab)}
-                className="text-[10px] px-2 py-0.5 cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors"
+                className="text-[11px] px-2.5 py-0.5 cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors"
               >
                 Lab & Practical (40-20-40)
               </Badge>
               <Badge
                 variant="outline"
                 onClick={() => applyPreset(PRESETS.continuous)}
-                className="text-[10px] px-2 py-0.5 cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors"
+                className="text-[11px] px-2.5 py-0.5 cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors"
               >
                 Continuous Heavy
               </Badge>
               <Badge
                 variant="outline"
                 onClick={() => applyPreset(PRESETS.project)}
-                className="text-[10px] px-2 py-0.5 cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors"
+                className="text-[11px] px-2.5 py-0.5 cursor-pointer hover:bg-primary/10 hover:border-primary/40 transition-colors"
               >
                 Project / Capstone
               </Badge>
@@ -221,7 +221,7 @@ export function MarkingSchemeDialog({
                 <FormItem>
                   <FormLabel className="text-xs font-semibold">Scheme Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g. Standard Theory (30-50-20)" {...field} className="text-xs h-8" />
+                    <Input placeholder="e.g. Standard Theory (30-50-20)" {...field} className="text-xs h-9" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -229,27 +229,27 @@ export function MarkingSchemeDialog({
             />
 
             {/* Weight Integrity Gauge */}
-            <div className={`p-3 rounded-lg border space-y-1.5 ${
-              isWeightValid 
-                ? 'bg-emerald-500/5 border-emerald-500/20' 
-                : 'bg-destructive/5 border-destructive/20'
+            <div className={`clay-well p-3.5 rounded-2xl border space-y-2 ${
+              isWeightValid
+                ? 'border-primary/25'
+                : 'border-destructive/30'
             }`}>
               <div className="flex justify-between items-center text-xs">
                 <span className="font-semibold text-foreground flex items-center gap-1.5">
                   {isWeightValid ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                    <CheckCircle className="h-4 w-4 text-primary" weight="fill" />
                   ) : (
-                    <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+                    <WarningCircle className="h-4 w-4 text-destructive" weight="fill" />
                   )}
                   Total Allocated Weight:
                 </span>
-                <span className={`font-extrabold text-sm ${
-                  isWeightValid ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'
+                <span className={`font-bold text-sm tabular-nums ${
+                  isWeightValid ? 'text-primary' : 'text-destructive'
                 }`}>
                   {totalWeight}% / 100%
                 </span>
               </div>
-              <Progress value={Math.min(100, totalWeight)} className="h-1.5 rounded-full" />
+              <Progress value={Math.min(100, totalWeight)} className="h-2 rounded-full" />
             </div>
 
             {/* Component Rows */}
@@ -257,14 +257,14 @@ export function MarkingSchemeDialog({
               <FormLabel className="text-xs font-semibold">Assessment Components</FormLabel>
 
               {fields.map((field, index) => (
-                <div key={field.id} className="p-3 rounded-lg border bg-card/60 flex items-center gap-2 shadow-2xs">
+                <div key={field.id} className="clay-well p-3 rounded-2xl flex items-center gap-2">
                   <FormField
                     control={form.control}
                     name={`components.${index}.name`}
                     render={({ field: inputField }) => (
                       <FormItem className="flex-1">
                         <FormControl>
-                          <Input placeholder="Component Name (e.g. Midterm)" {...inputField} className="text-xs h-8" />
+                          <Input placeholder="Component Name (e.g. Midterm)" {...inputField} className="text-xs h-9" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -277,11 +277,11 @@ export function MarkingSchemeDialog({
                     render={({ field: inputField }) => (
                       <FormItem className="w-24">
                         <FormControl>
-                          <Input 
-                            type="number" 
+                          <Input
+                            type="number"
                             placeholder="Weight %"
-                            className="text-xs h-8"
-                            {...inputField} 
+                            className="text-xs h-9 tabular-nums"
+                            {...inputField}
                             onChange={e => inputField.onChange(parseFloat(e.target.value) || 0)}
                           />
                         </FormControl>
@@ -296,11 +296,11 @@ export function MarkingSchemeDialog({
                     render={({ field: inputField }) => (
                       <FormItem className="w-24">
                         <FormControl>
-                          <Input 
-                            type="number" 
+                          <Input
+                            type="number"
                             placeholder="Max"
-                            className="text-xs h-8"
-                            {...inputField} 
+                            className="text-xs h-9 tabular-nums"
+                            {...inputField}
                             onChange={e => inputField.onChange(parseFloat(e.target.value) || 0)}
                           />
                         </FormControl>
@@ -309,27 +309,27 @@ export function MarkingSchemeDialog({
                     )}
                   />
 
-                  <Button 
-                    type="button" 
-                    variant="ghost" 
+                  <Button
+                    type="button"
+                    variant="ghost"
                     size="sm"
-                    className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive shrink-0"
+                    className="h-9 w-9 p-0 text-muted-foreground hover:text-destructive shrink-0"
                     onClick={() => remove(index)}
                     disabled={fields.length <= 1}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
-              
+
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="w-full text-xs h-8 font-semibold shadow-xs"
+                className="w-full text-xs h-9 gap-1.5 font-semibold"
                 onClick={() => append({ id: crypto.randomUUID(), name: '', weight: 0, maxMarks: 100 })}
               >
-                <Plus className="h-3.5 w-3.5 mr-1" />
+                <Plus className="h-3.5 w-3.5" weight="bold" />
                 Add Assessment Component
               </Button>
             </div>
@@ -342,7 +342,7 @@ export function MarkingSchemeDialog({
 
             <DialogFooter className="pt-2">
               <Button type="submit" disabled={isPending || !isWeightValid} className="w-full sm:w-auto font-semibold">
-                {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isPending && <CircleNotch className="mr-2 h-4 w-4 animate-spin" />}
                 {isEdit ? 'Save Scheme Changes' : 'Create Marking Scheme'}
               </Button>
             </DialogFooter>

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
 import { MarkingSchemeClient } from '@/components/marking-schemes/MarkingSchemeClient'
-import { ListChecks } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -32,18 +32,11 @@ export default async function MarkingSchemesPage() {
   })
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
-            <ListChecks className="h-7 w-7 text-primary" />
-            Grading & Marking Schemes
-          </h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            Configure how continuous assessment weights (quizzes, midterms, lab vivas, finals) contribute to course grades.
-          </p>
-        </div>
-      </div>
+    <div className="flex-1 space-y-6">
+      <PageHeader
+        title="Grading & Marking Schemes"
+        description="Configure how continuous assessment weights (quizzes, midterms, lab vivas, finals) contribute to course grades."
+      />
 
       <MarkingSchemeClient initialSchemes={schemes} />
     </div>

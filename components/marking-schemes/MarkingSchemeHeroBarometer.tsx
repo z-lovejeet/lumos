@@ -1,9 +1,7 @@
 'use client'
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
-import { ListChecks, BookOpen, Layers, ShieldCheck, CheckCircle2 } from 'lucide-react'
+import { ListChecks, BookOpen, Stack, ShieldCheck, CheckCircle, WarningCircle } from '@phosphor-icons/react'
 
 interface MarkingSchemeHeroBarometerProps {
   totalSchemes: number
@@ -21,15 +19,17 @@ export function MarkingSchemeHeroBarometer({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. Total Schemes */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500/10 via-card to-background border-blue-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Grading Schemes
             </CardDescription>
-            <ListChecks className="h-4 w-4 text-blue-500" />
+            <div className="clay-well h-7 w-7 rounded-xl flex items-center justify-center text-primary">
+              <ListChecks className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-4xl font-extrabold tracking-tight">
+          <CardTitle className="text-3xl font-bold tracking-tight tabular-nums pt-1">
             {totalSchemes}
           </CardTitle>
         </CardHeader>
@@ -39,15 +39,17 @@ export function MarkingSchemeHeroBarometer({
       </Card>
 
       {/* 2. Connected Courses */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-violet-500/10 via-card to-background border-violet-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Attached Courses
             </CardDescription>
-            <BookOpen className="h-4 w-4 text-violet-500" />
+            <div className="clay-well h-7 w-7 rounded-xl flex items-center justify-center text-primary">
+              <BookOpen className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-4xl font-extrabold tracking-tight text-foreground">
+          <CardTitle className="text-3xl font-bold tracking-tight tabular-nums text-foreground pt-1">
             {connectedSubjectsCount} <span className="text-xs font-normal text-muted-foreground">Subjects</span>
           </CardTitle>
         </CardHeader>
@@ -57,15 +59,17 @@ export function MarkingSchemeHeroBarometer({
       </Card>
 
       {/* 3. Component Density */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-amber-500/10 via-card to-background border-amber-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Assessment Density
             </CardDescription>
-            <Layers className="h-4 w-4 text-amber-500" />
+            <div className="clay-well h-7 w-7 rounded-xl flex items-center justify-center text-secondary-accent">
+              <Stack className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-4xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400">
+          <CardTitle className="text-3xl font-bold tracking-tight tabular-nums text-foreground pt-1">
             {avgComponentsCount.toFixed(1)} <span className="text-xs font-normal text-muted-foreground">/ scheme</span>
           </CardTitle>
         </CardHeader>
@@ -75,21 +79,36 @@ export function MarkingSchemeHeroBarometer({
       </Card>
 
       {/* 4. Weight Integrity */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-emerald-500/10 via-card to-background border-emerald-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Weight Integrity
             </CardDescription>
-            <ShieldCheck className="h-4 w-4 text-emerald-500" />
+            <div className={`clay-well h-7 w-7 rounded-xl flex items-center justify-center ${
+              allValid ? 'text-primary' : 'text-secondary-accent'
+            }`}>
+              <ShieldCheck className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-            <CheckCircle2 className="h-6 w-6" />
-            100% Valid
+          <CardTitle className={`text-2xl font-bold tracking-tight flex items-center gap-1.5 pt-1 ${
+            allValid ? 'text-primary' : 'text-secondary-accent'
+          }`}>
+            {allValid ? (
+              <>
+                <CheckCircle className="h-5 w-5" weight="fill" />
+                100% Valid
+              </>
+            ) : (
+              <>
+                <WarningCircle className="h-5 w-5" weight="fill" />
+                Needs Review
+              </>
+            )}
           </CardTitle>
         </CardHeader>
         <CardContent className="text-xs text-muted-foreground pt-0">
-          All schemes sum precisely to 100%
+          {allValid ? 'All schemes sum precisely to 100%' : 'Some schemes need weight balancing'}
         </CardContent>
       </Card>
     </div>
