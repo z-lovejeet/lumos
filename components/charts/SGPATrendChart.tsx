@@ -3,7 +3,7 @@
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { CustomTooltip } from './CustomTooltip';
-import { TrendingUp } from 'lucide-react';
+import { TrendUp } from '@phosphor-icons/react';
 
 interface SGPATrendChartProps {
   data: {
@@ -16,10 +16,10 @@ interface SGPATrendChartProps {
 export function SGPATrendChart({ data, prediction }: SGPATrendChartProps) {
   if (!data || data.length === 0) {
     return (
-      <Card className="border border-border/60 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <CardTitle className="text-base font-bold flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-blue-500" />
+            <TrendUp className="h-4 w-4 text-primary" weight="duotone" />
             SGPA Trend History
           </CardTitle>
           <CardDescription className="text-xs">Semester-over-semester performance trajectory</CardDescription>
@@ -32,17 +32,17 @@ export function SGPATrendChart({ data, prediction }: SGPATrendChartProps) {
   }
 
   return (
-    <Card className="border border-border/60 shadow-sm overflow-hidden">
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
+    <Card className="clay-surface overflow-hidden">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
         <div>
           <CardTitle className="text-base font-bold flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-blue-500" />
+            <TrendUp className="h-4 w-4 text-primary" weight="duotone" />
             SGPA Trend History
           </CardTitle>
           <CardDescription className="text-xs">Semester-over-semester performance trajectory</CardDescription>
         </div>
         {prediction !== undefined && prediction !== null && (
-          <div className="bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+          <div className="bg-primary/10 border border-primary/20 text-primary px-3 py-1 rounded-full text-xs font-mono font-semibold tabular-nums shrink-0">
             Projected: {prediction.toFixed(2)}
           </div>
         )}
@@ -52,39 +52,39 @@ export function SGPATrendChart({ data, prediction }: SGPATrendChartProps) {
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data} margin={{ top: 15, right: 15, left: -25, bottom: 0 }}>
               <defs>
-                <linearGradient id="colorSgpaV2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.0} />
+                <linearGradient id="colorSgpaClay" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.38} />
+                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" strokeOpacity={0.5} />
-              <XAxis 
-                dataKey="semester" 
-                stroke="var(--muted-foreground)" 
-                fontSize={11} 
-                tickLine={false} 
-                axisLine={false} 
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" strokeOpacity={0.55} />
+              <XAxis
+                dataKey="semester"
+                stroke="var(--muted-foreground)"
+                fontSize={11}
+                tickLine={false}
+                axisLine={false}
                 tickMargin={8}
               />
-              <YAxis 
-                stroke="var(--muted-foreground)" 
-                fontSize={11} 
-                tickLine={false} 
-                axisLine={false} 
-                domain={[0, 10]} 
+              <YAxis
+                stroke="var(--muted-foreground)"
+                fontSize={11}
+                tickLine={false}
+                axisLine={false}
+                domain={[0, 10]}
                 tickFormatter={(value) => value.toFixed(1)}
                 tickMargin={8}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Area 
-                type="monotone" 
-                dataKey="sgpa" 
+              <Area
+                type="monotone"
+                dataKey="sgpa"
                 name="SGPA"
-                stroke="#3b82f6" 
-                strokeWidth={3} 
+                stroke="var(--chart-1)"
+                strokeWidth={2.5}
                 fillOpacity={1}
-                fill="url(#colorSgpaV2)"
-                activeDot={{ r: 6, fill: "#3b82f6", stroke: "var(--background)", strokeWidth: 3 }} 
+                fill="url(#colorSgpaClay)"
+                activeDot={{ r: 5.5, fill: 'var(--chart-1)', stroke: 'var(--card)', strokeWidth: 2.5 }}
               />
             </AreaChart>
           </ResponsiveContainer>
