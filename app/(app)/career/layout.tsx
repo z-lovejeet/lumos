@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { cn } from "@/lib/utils";
 
 export default async function CareerLayout({ children }: { children: React.ReactNode }) {
   const headersList = await headers();
@@ -15,22 +17,31 @@ export default async function CareerLayout({ children }: { children: React.React
   ];
 
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Career & Future Planning</h2>
-      </div>
+    <div className="flex-1 space-y-5">
+      <PageHeader
+        title="Career & Future Planning"
+        description="Track internships, evaluate graduate readiness, map TUM curriculum requirements, and explore aligned projects."
+      />
 
-      <div className="flex space-x-2 overflow-x-auto pb-2">
-        {navItems.map(item => (
-          <Link key={item.href} href={item.href}>
-            <Button variant={currentPath === item.href || (item.name === 'Overview' && currentPath === '/career') ? "default" : "outline"} size="sm">
+      <div className="clay-well inline-flex flex-wrap gap-1.5 p-1.5 rounded-2xl max-w-full overflow-x-auto">
+        {navItems.map(item => {
+          const isActive = currentPath === item.href || (item.name === 'Overview' && currentPath === '/career');
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                buttonVariants({ variant: isActive ? "default" : "ghost", size: "sm" }),
+                "h-8 px-3.5 text-xs shrink-0"
+              )}
+            >
               {item.name}
-            </Button>
-          </Link>
-        ))}
+            </Link>
+          );
+        })}
       </div>
 
-      <div className="pt-4">
+      <div>
         {children}
       </div>
     </div>

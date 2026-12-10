@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, Medal, Star, Award, GraduationCap, Target, Lock, Flame } from 'lucide-react';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { Trophy, Medal, Star, GraduationCap, Target, LockKey, Flame, Sparkle } from '@phosphor-icons/react';
 
 interface AchievementDef {
   key: string;
@@ -27,11 +28,10 @@ export default function AchievementsPage() {
       try {
         const res = await fetch('/api/achievements');
         if (!res.ok) throw new Error('Failed to fetch');
-        
+
         const data = await res.json();
         setDefinitions(data.definitions);
         setEarned(data.earned);
-
       } catch (error) {
         console.error(error);
       } finally {
@@ -43,45 +43,43 @@ export default function AchievementsPage() {
   }, []);
 
   const getIcon = (key: string, isEarned: boolean) => {
-    if (!isEarned) return <Lock className="h-6 w-6 text-slate-400" />;
-    
+    if (!isEarned) return <LockKey className="h-6 w-6 text-muted-foreground" weight="duotone" />;
+
     switch (key) {
-      case 'first-subject': return <Target className="h-6 w-6 text-blue-500" />;
-      case 'high-achiever': return <Trophy className="h-6 w-6 text-yellow-500" />;
-      case 'perfect-attendance': return <Star className="h-6 w-6 text-green-500" />;
-      case 'planner': return <GraduationCap className="h-6 w-6 text-purple-500" />;
-      case 'perfect-semester': return <Medal className="h-6 w-6 text-red-500" />;
-      case '7-day-streak': return <Flame className="h-6 w-6 text-orange-500" />;
-      default: return <Award className="h-6 w-6 text-indigo-500" />;
+      case 'first-subject': return <Target className="h-6 w-6 text-primary" weight="duotone" />;
+      case 'high-achiever': return <Trophy className="h-6 w-6 text-secondary-accent" weight="duotone" />;
+      case 'perfect-attendance': return <Star className="h-6 w-6 text-primary" weight="fill" />;
+      case 'planner': return <GraduationCap className="h-6 w-6 text-primary" weight="duotone" />;
+      case 'perfect-semester': return <Medal className="h-6 w-6 text-secondary-accent" weight="duotone" />;
+      case '7-day-streak': return <Flame className="h-6 w-6 text-secondary-accent" weight="fill" />;
+      default: return <Sparkle className="h-6 w-6 text-primary" weight="fill" />;
     }
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-muted-foreground animate-pulse">Loading achievements...</div>;
+    return <div className="p-8 text-center text-sm text-muted-foreground animate-pulse">Loading achievements...</div>;
   }
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Achievements</h1>
-        <p className="text-muted-foreground mt-2">
-          Track your academic milestones, badges, and progress.
-        </p>
-      </div>
+      <PageHeader
+        title="Achievements"
+        description="Track your academic milestones, badges, and progress."
+      />
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {definitions.map((def) => {
           const earnedRecord = earned.find(e => e.achievementKey === def.key);
           const isEarned = !!earnedRecord;
 
           return (
-            <Card key={def.key} className={`transition-all ${isEarned ? 'border-primary/50 shadow-sm' : 'opacity-70 grayscale-[0.5]'}`}>
+            <Card key={def.key} className={`clay-surface transition-all ${isEarned ? 'border-primary/35' : 'opacity-75'}`}>
               <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                <div className={`p-3 rounded-full ${isEarned ? 'bg-primary/10' : 'bg-slate-100 dark:bg-slate-800'}`}>
+                <div className={`clay-well p-3 rounded-2xl ${isEarned ? 'border border-primary/20' : ''}`}>
                   {getIcon(def.key, isEarned)}
                 </div>
                 <div>
-                  <CardTitle className="text-lg">{def.title}</CardTitle>
+                  <CardTitle className="text-base">{def.title}</CardTitle>
                   {isEarned && (
                     <span className="text-xs text-muted-foreground">
                       Earned {new Date(earnedRecord.earnedAt).toLocaleDateString()}
@@ -93,13 +91,12 @@ export default function AchievementsPage() {
                 <CardDescription className="text-sm">
                   {def.description}
                 </CardDescription>
-                {!isEarned && (
+                {!isEarned ? (
                   <Badge variant="secondary" className="mt-4">
                     Locked
                   </Badge>
-                )}
-                {isEarned && (
-                  <Badge variant="default" className="mt-4 bg-green-500/10 text-green-600 hover:bg-green-500/20 border-green-500/20">
+                ) : (
+                  <Badge variant="outline" className="mt-4 bg-primary/10 text-primary border-primary/25 font-semibold">
                     Unlocked
                   </Badge>
                 )}

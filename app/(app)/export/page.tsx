@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { FileText, FileSpreadsheet, FileJson, Loader2 } from 'lucide-react';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { FilePdf, FileXls, FileCsv, CircleNotch } from '@phosphor-icons/react';
+import { toast } from 'sonner';
 
 export default function ExportPage() {
   const [loading, setLoading] = useState<string | null>(null);
@@ -11,7 +13,7 @@ export default function ExportPage() {
   const handleExport = async (format: 'pdf' | 'excel' | 'csv') => {
     try {
       setLoading(format);
-      
+
       const response = await fetch(`/api/export/${format}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -30,10 +32,10 @@ export default function ExportPage() {
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
-
+      toast.success(`Downloaded ${format.toUpperCase()} export`);
     } catch (error) {
       console.error(error);
-      alert('Failed to generate export. Please try again.');
+      toast.error('Failed to generate export. Please try again.');
     } finally {
       setLoading(null);
     }
@@ -41,81 +43,79 @@ export default function ExportPage() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Export Center</h1>
-        <p className="text-muted-foreground mt-2">
-          Download your academic records, grades, and analytics in your preferred format.
-        </p>
-      </div>
+      <PageHeader
+        title="Export Center"
+        description="Download your academic records, grades, and analytics in your preferred format."
+      />
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-3">
         {/* PDF Export */}
-        <Card>
+        <Card className="clay-surface-interactive flex flex-col justify-between">
           <CardHeader>
-            <div className="h-12 w-12 rounded-lg bg-red-100 dark:bg-red-900/20 text-red-600 flex items-center justify-center mb-4">
-              <FileText className="h-6 w-6" />
+            <div className="clay-well h-12 w-12 rounded-2xl text-secondary-accent flex items-center justify-center mb-3">
+              <FilePdf className="h-6 w-6" weight="duotone" />
             </div>
             <CardTitle>PDF Report</CardTitle>
             <CardDescription>
-              Professional academic report including SGPA, CGPA, and subject-wise grades.
+              Academic summary report including SGPA, CGPA, and subject-wise grades.
             </CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button 
-              className="w-full" 
+            <Button
+              className="w-full gap-2"
               variant="outline"
               onClick={() => handleExport('pdf')}
               disabled={loading !== null}
             >
-              {loading === 'pdf' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {loading === 'pdf' ? <CircleNotch className="h-4 w-4 animate-spin" /> : null}
               Download PDF
             </Button>
           </CardFooter>
         </Card>
 
         {/* Excel Export */}
-        <Card>
+        <Card className="clay-surface-interactive flex flex-col justify-between">
           <CardHeader>
-            <div className="h-12 w-12 rounded-lg bg-green-100 dark:bg-green-900/20 text-green-600 flex items-center justify-center mb-4">
-              <FileSpreadsheet className="h-6 w-6" />
+            <div className="clay-well h-12 w-12 rounded-2xl text-primary flex items-center justify-center mb-3">
+              <FileXls className="h-6 w-6" weight="duotone" />
             </div>
             <CardTitle>Excel Spreadsheet</CardTitle>
             <CardDescription>
-              Complete dataset in XLSX format, perfect for custom charting and analysis.
+              Complete dataset in XLSX format, suited for custom charting and analysis.
             </CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button 
-              className="w-full" 
+            <Button
+              className="w-full gap-2"
               variant="outline"
               onClick={() => handleExport('excel')}
               disabled={loading !== null}
             >
-              {loading === 'excel' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {loading === 'excel' ? <CircleNotch className="h-4 w-4 animate-spin" /> : null}
               Download Excel
             </Button>
           </CardFooter>
         </Card>
 
         {/* CSV Export */}
-        <Card>
+        <Card className="clay-surface-interactive flex flex-col justify-between">
           <CardHeader>
-            <div className="h-12 w-12 rounded-lg bg-blue-100 dark:bg-blue-900/20 text-blue-600 flex items-center justify-center mb-4">
-              <FileJson className="h-6 w-6" />
+            <div className="clay-well h-12 w-12 rounded-2xl text-primary flex items-center justify-center mb-3">
+              <FileCsv className="h-6 w-6" weight="duotone" />
             </div>
             <CardTitle>CSV Data</CardTitle>
             <CardDescription>
-              Lightweight, comma-separated values for easy import into other tools.
+              Lightweight, comma-separated values for importing into other tools.
             </CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button 
-              className="w-full" 
+            <Button
+              className="w-full gap-2"
               variant="outline"
               onClick={() => handleExport('csv')}
               disabled={loading !== null}
             >
-              {loading === 'csv' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {loading === 'csv' ? <CircleNotch className="h-4 w-4 animate-spin" /> : null}
               Download CSV
             </Button>
           </CardFooter>
