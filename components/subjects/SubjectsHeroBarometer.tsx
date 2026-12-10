@@ -3,7 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import { BookOpen, Layers, TrendingUp, ShieldCheck, Award } from 'lucide-react'
+import { BookOpen, Stack, TrendUp, ShieldCheck } from '@phosphor-icons/react'
 
 interface SubjectsHeroBarometerProps {
   totalSubjects: number
@@ -27,17 +27,18 @@ export function SubjectsHeroBarometer({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. Total Courses */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-blue-500/10 via-card to-background border-blue-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
-          <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+          <div className="flex justify-between items-start gap-2">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <BookOpen className="h-3.5 w-3.5 text-primary" weight="duotone" />
               Total Subjects
             </CardDescription>
-            <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-blue-500/30 text-blue-600 dark:text-blue-400 font-semibold">
+            <Badge variant="secondary" className="text-[11px] font-medium">
               {activeSemesterName || 'All Terms'}
             </Badge>
           </div>
-          <CardTitle className="text-4xl font-extrabold tracking-tight text-foreground">
+          <CardTitle className="text-3xl font-bold tracking-tight tabular-nums text-foreground pt-1">
             {totalSubjects}
           </CardTitle>
         </CardHeader>
@@ -47,15 +48,17 @@ export function SubjectsHeroBarometer({
       </Card>
 
       {/* 2. Total Credit Load */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-violet-500/10 via-card to-background border-violet-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Total Workload
             </CardDescription>
-            <Layers className="h-4 w-4 text-violet-500" />
+            <div className="clay-well h-7 w-7 rounded-xl flex items-center justify-center text-primary">
+              <Stack className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-4xl font-extrabold tracking-tight text-foreground">
+          <CardTitle className="text-3xl font-bold tracking-tight tabular-nums text-foreground pt-1">
             {totalCredits} <span className="text-xs font-normal text-muted-foreground">Credits</span>
           </CardTitle>
         </CardHeader>
@@ -65,15 +68,17 @@ export function SubjectsHeroBarometer({
       </Card>
 
       {/* 3. Average Evaluated Performance */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-emerald-500/10 via-card to-background border-emerald-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Evaluated Performance
             </CardDescription>
-            <TrendingUp className="h-4 w-4 text-emerald-500" />
+            <div className="clay-well h-7 w-7 rounded-xl flex items-center justify-center text-primary">
+              <TrendUp className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-4xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">
+          <CardTitle className="text-3xl font-bold tracking-tight tabular-nums text-primary pt-1">
             {averagePercentage.toFixed(1)}%
           </CardTitle>
         </CardHeader>
@@ -83,20 +88,22 @@ export function SubjectsHeroBarometer({
       </Card>
 
       {/* 4. Attendance Compliance */}
-      <Card className="relative overflow-hidden bg-gradient-to-br from-amber-500/10 via-card to-background border-amber-500/20 shadow-sm">
+      <Card className="clay-surface">
         <CardHeader className="pb-2">
           <div className="flex justify-between items-start">
-            <CardDescription className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <CardDescription className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Attendance Safety
             </CardDescription>
-            <ShieldCheck className="h-4 w-4 text-amber-500" />
+            <div className="clay-well h-7 w-7 rounded-xl flex items-center justify-center text-secondary-accent">
+              <ShieldCheck className="h-4 w-4" weight="duotone" />
+            </div>
           </div>
-          <CardTitle className="text-3xl font-extrabold tracking-tight text-foreground">
+          <CardTitle className="text-2xl font-bold tracking-tight tabular-nums text-foreground pt-1">
             {safeAttendanceCount} / {totalSubjects} Safe
           </CardTitle>
         </CardHeader>
         <CardContent className="text-xs text-muted-foreground space-y-1.5 pt-0">
-          <Progress value={attendanceRate} className="h-1.5 rounded-full" />
+          <Progress value={attendanceRate} className="h-2 rounded-full" />
         </CardContent>
       </Card>
     </div>

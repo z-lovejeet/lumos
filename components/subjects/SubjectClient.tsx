@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { BookOpen, Search, Plus, Filter } from 'lucide-react'
+import { BookOpen, MagnifyingGlass, Plus, Funnel } from '@phosphor-icons/react'
 import { SubjectCard } from './SubjectCard'
 import { SubjectsHeroBarometer } from './SubjectsHeroBarometer'
 import { SubjectDialog } from './SubjectDialog'
@@ -143,7 +143,7 @@ export function SubjectClient({
       />
 
       {/* 2. Filter & Navigation Toolbar */}
-      <div className="space-y-3 p-3.5 rounded-xl border bg-card/60 shadow-xs">
+      <div className="clay-surface rounded-3xl p-4 space-y-3">
         <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
           {/* Term Filter Pills */}
           <div className="flex items-center gap-1.5 flex-wrap">
@@ -151,7 +151,7 @@ export function SubjectClient({
               size="sm"
               variant={selectedSemesterId === 'all' ? 'default' : 'outline'}
               onClick={() => setSelectedSemesterId('all')}
-              className="text-xs h-7 px-2.5 rounded-md"
+              className="text-xs h-8 px-3"
             >
               All Terms ({subjects.length})
             </Button>
@@ -159,7 +159,7 @@ export function SubjectClient({
               size="sm"
               variant={selectedSemesterId === 'active' ? 'default' : 'outline'}
               onClick={() => setSelectedSemesterId('active')}
-              className="text-xs h-7 px-2.5 rounded-md"
+              className="text-xs h-8 px-3"
             >
               Active Term
             </Button>
@@ -169,7 +169,7 @@ export function SubjectClient({
                 size="sm"
                 variant={selectedSemesterId === sem.id ? 'default' : 'outline'}
                 onClick={() => setSelectedSemesterId(sem.id)}
-                className="text-xs h-7 px-2.5 rounded-md"
+                className="text-xs h-8 px-3"
               >
                 {sem.name}
               </Button>
@@ -177,40 +177,40 @@ export function SubjectClient({
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="relative w-full sm:w-48">
-              <Search className="h-3.5 w-3.5 absolute left-2.5 top-2 text-muted-foreground" />
+            <div className="relative w-full sm:w-52">
+              <MagnifyingGlass className="h-4 w-4 absolute left-3 top-2.5 text-muted-foreground pointer-events-none" />
               <Input
                 placeholder="Search course or prof..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-7 text-xs pl-8"
+                className="h-9 text-xs pl-9"
               />
             </div>
 
-            <SubjectDialog 
-              semesters={initialSemesters} 
+            <SubjectDialog
+              semesters={initialSemesters}
               markingSchemes={markingSchemes}
               trigger={
-                <Button size="sm" className="text-xs h-7 font-semibold shadow-xs">
-                  <Plus className="h-3.5 w-3.5 mr-1" />
+                <Button size="sm" className="text-xs h-9 px-4 font-semibold gap-1.5 shrink-0">
+                  <Plus className="h-3.5 w-3.5" weight="bold" />
                   Add Subject
                 </Button>
-              } 
+              }
             />
           </div>
         </div>
 
         {/* Category Filter Chips */}
         {categories.length > 0 && (
-          <div className="flex items-center gap-1.5 flex-wrap pt-1 border-t border-border/40">
-            <span className="text-[11px] text-muted-foreground font-medium mr-1 flex items-center gap-1">
-              <Filter className="h-3 w-3" />
+          <div className="flex items-center gap-1.5 flex-wrap pt-2.5 border-t border-border/50">
+            <span className="text-xs text-muted-foreground font-medium mr-1 flex items-center gap-1.5">
+              <Funnel className="h-3.5 w-3.5" />
               Category:
             </span>
             <Badge
               variant={selectedCategory === 'all' ? 'default' : 'outline'}
               onClick={() => setSelectedCategory('all')}
-              className="text-[10px] px-2 py-0.5 cursor-pointer capitalize font-semibold transition-colors"
+              className="text-[11px] px-2.5 py-0.5 cursor-pointer capitalize font-medium transition-colors"
             >
               All
             </Badge>
@@ -219,7 +219,7 @@ export function SubjectClient({
                 key={cat}
                 variant={selectedCategory === cat ? 'default' : 'outline'}
                 onClick={() => setSelectedCategory(cat)}
-                className="text-[10px] px-2 py-0.5 cursor-pointer capitalize font-semibold transition-colors"
+                className="text-[11px] px-2.5 py-0.5 cursor-pointer capitalize font-medium transition-colors"
               >
                 {cat}
               </Badge>
@@ -230,14 +230,18 @@ export function SubjectClient({
 
       {/* 3. Subjects Grid */}
       {filteredSubjects.length === 0 ? (
-        <Card className="border-dashed border-2 bg-muted/10 p-12 text-center space-y-3">
-          <BookOpen className="h-10 w-10 text-muted-foreground mx-auto" />
-          <CardTitle>No Subjects Found</CardTitle>
-          <CardDescription>
-            {subjects.length === 0 
-              ? "Start by enrolling your first course for this curriculum." 
-              : "No subjects matched your selected filters or search query."}
-          </CardDescription>
+        <Card className="clay-surface p-12 text-center space-y-4">
+          <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-muted-foreground">
+            <BookOpen className="h-7 w-7" weight="duotone" />
+          </div>
+          <div className="space-y-1.5">
+            <CardTitle className="text-xl">No Subjects Found</CardTitle>
+            <CardDescription className="max-w-md mx-auto">
+              {subjects.length === 0
+                ? 'Start by enrolling your first course for this curriculum.'
+                : 'No subjects matched your selected filters or search query.'}
+            </CardDescription>
+          </div>
           {subjects.length === 0 && initialSemesters.length > 0 && (
             <div className="pt-2">
               <SubjectDialog 

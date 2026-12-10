@@ -5,7 +5,7 @@ import { SubjectClient } from '@/components/subjects/SubjectClient'
 import { GradeRange, getGradeFromPercentage } from '@/lib/calculations/sgpa'
 import { calculateSubjectPercentage, parseMarkingComponents } from '@/lib/calculations/percentage'
 import defaultGradeScale from '@/data/default-grade-scale.json'
-import { BookOpen } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -95,18 +95,11 @@ export default async function SubjectsPage() {
   })
 
   return (
-    <div className="flex-1 space-y-6 p-4 md:p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight flex items-center gap-2.5">
-            <BookOpen className="h-7 w-7 text-primary" />
-            Curriculum Courses & Subjects
-          </h2>
-          <p className="text-muted-foreground text-sm mt-0.5">
-            View course progress, manage continuous assessment components, and track attendance compliance.
-          </p>
-        </div>
-      </div>
+    <div className="flex-1 space-y-6">
+      <PageHeader
+        title="Curriculum Courses & Subjects"
+        description="View course progress, manage continuous assessment components, and track attendance compliance."
+      />
 
       <SubjectClient 
         initialSubjects={enrichedSubjects} 

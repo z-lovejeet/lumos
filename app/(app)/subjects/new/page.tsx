@@ -3,9 +3,10 @@ import prisma from '@/lib/prisma'
 import { createClient } from '@/lib/supabase/server'
 import { SubjectForm } from '@/components/subjects/SubjectForm'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, CalendarBlank } from '@phosphor-icons/react/ssr'
 
 export default async function NewSubjectPage() {
   const supabase = await createClient()
@@ -25,33 +26,42 @@ export default async function NewSubjectPage() {
 
   if (semesters.length === 0) {
     return (
-      <div className="container max-w-4xl py-6">
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <h2 className="text-2xl font-bold mb-4">No Semesters Found</h2>
-          <p className="text-muted-foreground mb-6">You need to create a semester before you can add a subject.</p>
-          <Button>
-            <Link href="/semesters">Go to Semesters</Link>
-          </Button>
-        </div>
+      <div className="max-w-3xl mx-auto py-8">
+        <Card className="clay-surface p-10 text-center space-y-4">
+          <div className="clay-well h-14 w-14 rounded-2xl mx-auto flex items-center justify-center text-primary">
+            <CalendarBlank className="h-7 w-7" weight="duotone" />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-xl font-bold text-foreground">No Semesters Found</h2>
+            <p className="text-sm text-muted-foreground max-w-md mx-auto">
+              You need to create a semester before you can add a subject.
+            </p>
+          </div>
+          <div>
+            <Link href="/semesters" className={buttonVariants({ size: 'default' })}>
+              Go to Semesters
+            </Link>
+          </div>
+        </Card>
       </div>
     )
   }
 
   return (
-    <div className="container max-w-2xl py-6">
-      <div className="mb-6 flex items-center">
-        <Button variant="ghost" size="sm" className="-ml-2 mr-4">
-          <Link href="/subjects" className="flex items-center">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
-          </Link>
-        </Button>
-
+    <div className="max-w-2xl mx-auto space-y-5">
+      <div>
+        <Link
+          href="/subjects"
+          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'gap-2 -ml-2 text-muted-foreground')}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Subjects
+        </Link>
       </div>
 
-      <Card>
+      <Card className="clay-surface">
         <CardHeader>
-          <CardTitle>Add New Subject</CardTitle>
+          <CardTitle className="text-xl">Add New Subject</CardTitle>
           <CardDescription>
             Create a new subject and assign it to a semester.
           </CardDescription>
