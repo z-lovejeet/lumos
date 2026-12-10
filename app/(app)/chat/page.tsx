@@ -1,4 +1,5 @@
 import { ChatWindow } from "@/components/chat/ChatWindow";
+import { PageHeader } from "@/components/layout/PageHeader";
 
 export const metadata = {
   title: "AI Copilot - Lumos",
@@ -7,13 +8,11 @@ export const metadata = {
 
 export default function ChatPage() {
   return (
-    <div className="container max-w-5xl py-6 h-full">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight">AI Copilot</h1>
-        <p className="text-muted-foreground mt-1">
-          Ask questions about your academic status, grades, and strategy.
-        </p>
-      </div>
+    <div className="max-w-5xl mx-auto space-y-5 h-full">
+      <PageHeader
+        title="AI Copilot"
+        description="Ask questions about your academic status, grades, and strategy."
+      />
 
       <ChatWindow />
     </div>

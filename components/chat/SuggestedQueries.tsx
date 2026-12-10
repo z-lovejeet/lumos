@@ -17,13 +17,13 @@ export function SuggestedQueries({ onSelect }: SuggestedQueriesProps) {
   ];
 
   return (
-    <div className="flex flex-wrap gap-2 mb-4">
+    <div className="flex flex-wrap justify-center sm:justify-start gap-2 mb-2">
       {queries.map((q, i) => (
-        <Button 
-          key={i} 
-          variant="secondary" 
-          size="sm" 
-          className="text-xs rounded-full bg-secondary/50 hover:bg-secondary border shadow-sm"
+        <Button
+          key={i}
+          variant="outline"
+          size="sm"
+          className="text-xs h-8 px-3.5"
           onClick={() => onSelect(q)}
         >
           {q}
