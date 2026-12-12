@@ -53,19 +53,20 @@ Lumos is fully responsive, functions as a Progressive Web App (PWA), and boasts 
 ## 💻 Tech Stack
 
 ### Frontend
-- **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router + Turbopack)
 - **Language:** [TypeScript](https://www.typescriptlang.org/)
-- **Styling:** [Tailwind CSS](https://tailwindcss.com/)
-- **Components:** [shadcn/ui](https://ui.shadcn.com/) (Radix UI)
-- **Charts:** [Recharts](https://recharts.org/)
-- **Animations:** [Framer Motion](https://www.framer.com/motion/)
+- **Design System:** **Studio Ceramic & Sage** (Warm Porcelain light & Smoked Stone dark themes, sculpted clay elevation)
+- **Typography:** Plus Jakarta Sans (`@fontsource-variable/plus-jakarta-sans`) & Geist Mono (`geist`)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **Components & Icons:** [shadcn/ui](https://ui.shadcn.com/) (`@base-ui/react`) & [Phosphor Icons](https://phosphoricons.com/) (`@phosphor-icons/react`)
+- **Charts & Animations:** [Recharts](https://recharts.org/) & [Framer Motion](https://www.framer.com/motion/)
 - **State Management:** [Zustand](https://zustand-demo.pmnd.rs/)
 
 ### Backend
-- **Database:** SQLite (Local/Dev) / PostgreSQL (Prod)
-- **ORM:** [Prisma](https://www.prisma.io/)
-- **Authentication:** [Supabase Auth](https://supabase.com/docs/guides/auth)
-- **AI Integration:** Google Gemini AI SDK
+- **Database:** PostgreSQL (`pg` + `@prisma/adapter-pg`)
+- **ORM:** [Prisma 7](https://www.prisma.io/)
+- **Authentication:** [Supabase Auth](https://supabase.com/docs/guides/auth) (`@supabase/ssr`)
+- **AI & OCR Integration:** Google Gemini SDK (`@google/generative-ai`), Groq SDK (`groq-sdk`), & `tesseract.js`
 
 ---
 
