@@ -263,7 +263,7 @@ Follow these steps to run Lumos locally on your machine.
 ### 1. Clone and Install
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/lumos.git
+git clone https://github.com/z-lovejeet/lumos.git
 
 # Navigate into the project
 cd lumos
@@ -273,27 +273,36 @@ npm install
 ```
 
 ### 2. Configure Environment Variables
-Copy the example environment file and fill in your Supabase and Gemini keys.
+Copy the example environment file and fill in your Supabase, PostgreSQL, and Gemini/Groq keys.
 ```bash
 cp .env.example .env.local
 ```
 
-### 3. Database Setup (Prisma + SQLite)
-Generate the Prisma client and push the schema to your local SQLite database.
+### 3. Database Setup (Prisma + PostgreSQL)
+Push the Prisma schema to your PostgreSQL database and optionally seed sample data.
 ```bash
 # Push schema to database
-npx prisma db push
+npm run db:push
 
 # (Optional) Seed the database with test data
-npx prisma db seed
+npm run db:seed
 ```
 
-### 4. Run the Development Server
-Start the Next.js development server with Turbopack enabled.
+### 4. Run & Verify
+Start the Next.js development server or run verification checks:
 ```bash
+# Development server (http://localhost:3000)
 npm run dev
+
+# Production build
+npm run build
+
+# Unit & component tests (Jest)
+npm test
+
+# ESLint check
+npm run lint
 ```
-Navigate to `http://localhost:3000` in your browser.
 
 ---
 
