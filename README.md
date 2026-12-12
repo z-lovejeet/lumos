@@ -77,9 +77,9 @@ Lumos follows a modern, full-stack Next.js architecture heavily utilizing the Ap
 ```mermaid
 graph TD
     Client[Client Browser/PWA] -->|HTTP / Server Actions| NextJS[Next.js 16 Server]
-    NextJS -->|Supabase Auth Middleware| Auth[Supabase Auth]
-    NextJS -->|Prisma Client| Database[(SQLite / Postgres)]
-    NextJS -->|REST API| Gemini[Google Gemini AI]
+    NextJS -->|Supabase Proxy| Auth[Supabase Auth]
+    NextJS -->|Prisma Client| Database[(PostgreSQL)]
+    NextJS -->|REST API| Gemini[Gemini & Groq AI]
     
     subgraph "Core Logic (lib/)"
     Math[Calculations Engine]
@@ -92,7 +92,7 @@ graph TD
     NextJS --> Strat
 ```
 
-1. **Authentication:** Handled completely on the edge using Supabase Middleware (`middleware.ts`). Protected routes redirect unauthenticated users to `/login`.
+1. **Authentication:** Handled at the request boundary using Next.js Proxy (`proxy.ts`) and Supabase session refresh (`lib/supabase/middleware.ts`). Protected routes redirect unauthenticated users to `/login`.
 2. **Data Fetching:** A hybrid approach using React Server Components for fast initial loads and Client Components for interactivity.
 3. **AI Layer:** The AI logic (`lib/ai`) injects the user's current database state (grades, attendance) into the prompt context so the AI can provide personalized advice.
 
@@ -104,10 +104,14 @@ To run this project locally, you must create a `.env.local` file in the root dir
 
 | Variable | Description | Required | Example |
 |----------|-------------|----------|---------|
-| `DATABASE_URL` | Prisma database connection string. | Yes | `"file:./dev.db"` |
+| `DATABASE_URL` | Pooled PostgreSQL connection string (Prisma). | Yes | `"postgresql://postgres:...@db....supabase.co:6543/postgres?pgbouncer=true"` |
+| `DIRECT_URL` | Direct PostgreSQL connection string for schema pushes/migrations. | Yes | `"postgresql://postgres:...@db....supabase.co:5432/postgres"` |
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL. | Yes | `https://xyz.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY`| Supabase public anonymous key. | Yes | `eyJhbG...` |
-| `GEMINI_API_KEY` | Google Gemini API key for AI features. | Yes | `AIzaSy...` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anonymous key. | Yes | `eyJhbG...` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key for server operations. | No | `eyJhbG...` |
+| `GEMINI_API_KEY` | Google Gemini API key for AI & parsing features. | Yes | `AIzaSy...` |
+| `GROQ_API_KEY` | Groq API key for LLM fallback routing. | No | `gsk_...` |
+| `NEXT_PUBLIC_APP_URL` | Public base URL of the running Lumos app. | No | `http://localhost:3000` |
 
 > [!WARNING]
 > Never commit your `.env.local` file to version control. It is already added to `.gitignore`.
@@ -185,9 +189,11 @@ Below is the exhaustive file structure of the Lumos codebase and the exact purpo
 │   │   └── register/           # Supabase Registration page
 │   ├── api/                    # Next.js Serverless API endpoints (See API Docs)
 │   ├── auth/                   # Auth callback endpoints
-│   ├── globals.css             # Global stylesheet & Tailwind CSS variables
+│   ├── globals.css             # Studio Ceramic design tokens, Tailwind v4 theme & clay utilities
 │   ├── icon.png                # Next.js default favicon (Lumos logo)
-│   └── layout.tsx              # Root HTML layout and providers
+│   └── layout.tsx              # Root HTML layout, Plus Jakarta Sans & Geist Mono fonts
+│
+├── __tests__/                  # Jest unit and component test suites
 │
 ├── components/                 # Reusable React components
 │   ├── attendance/             # Attendance heatmaps & calculators
@@ -195,22 +201,23 @@ Below is the exhaustive file structure of the Lumos codebase and the exact purpo
 │   ├── charts/                 # Recharts graphs (Trends, Pies, Bars)
 │   ├── chat/                   # AI chat interface elements
 │   ├── dashboard/              # Dashboard summary cards & alerts
-│   ├── layout/                 # Sidebar, Header, MobileNav, PageHeader
+│   ├── layout/                 # Sidebar, Header, MobileNav, PageHeader, QuickJumpPalette
 │   ├── motion/                 # Framer Motion animated wrappers
 │   ├── scanner/                # File uploaders & OCR confirmation tables
 │   ├── shared/                 # Empty states, loading skeletons, error boundaries
 │   ├── simulator/              # Sliders and simulation badges
 │   ├── subjects/               # Subject-specific tabs and forms
-│   └── ui/                     # shadcn/ui generic primitive components (Buttons, Inputs)
+│   └── ui/                     # Base UI / shadcn ceramic primitive components
 │
 ├── lib/                        # Core Application Business Logic
 │   ├── achievements/           # Gamification and badge logic
 │   ├── ai/                     # LLM Routers, Prompt Builders, Context Injectors
 │   ├── alerts/                 # Risk detection algorithms (e.g., failing attendance)
 │   ├── analysis/               # Health calculation logic
-│   ├── animations/             # Framer Motion variant presets
+│   ├── animations/             # Framer Motion spring & transition presets
 │   ├── calculations/           # Pure math functions for SGPA/CGPA/Attendance
 │   ├── career/                 # Curriculum mapping algorithms
+│   ├── design/                 # Grouped navigation map & search metadata
 │   ├── export/                 # PDF (jspdf) and Excel (xlsx) generation logic
 │   ├── predictions/            # Historical data trend algorithms
 │   ├── strategy/               # Credit impact weighting logic
@@ -220,7 +227,7 @@ Below is the exhaustive file structure of the Lumos codebase and the exact purpo
 │   └── validators.ts           # Zod schemas for form validation
 │
 ├── prisma/                     # Database ORM Configuration
-│   ├── schema.prisma           # Database schema definition
+│   ├── schema.prisma           # PostgreSQL database schema definition
 │   └── seed.ts                 # Dummy data population script
 │
 ├── public/                     # Static Assets (served at /)
@@ -235,13 +242,15 @@ Below is the exhaustive file structure of the Lumos codebase and the exact purpo
 │   └── career.ts               # Interfaces for MS Abroad parsing
 │
 ├── components.json             # shadcn/ui configuration file
-├── middleware.ts               # Edge middleware for Supabase Session persistence
+├── eslint.config.mjs           # Flat ESLint configuration
+├── jest.config.js              # Jest testing configuration
 ├── next.config.ts              # Next.js config (Turbopack, PWA wrapping)
 ├── package.json                # Project dependencies and npm scripts
-├── postcss.config.mjs          # Tailwind CSS PostCSS processing config
-├── rename.js                   # Utility script (safe to remove)
-├── tailwind.config.ts          # Tailwind theme, colors, and plugin config
-└── tsconfig.json               # TypeScript compiler configuration
+├── postcss.config.mjs          # Tailwind CSS v4 PostCSS processing config
+├── prisma.config.ts            # Prisma CLI configuration
+├── proxy.ts                    # Request proxy for Supabase session persistence
+├── tsconfig.json               # TypeScript compiler configuration
+└── vercel.json                 # Vercel deployment & cron configuration
 ```
 </details>
 
