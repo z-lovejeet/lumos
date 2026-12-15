@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 118" width="1200" height="118" role="img" aria-label="Built by Lovejeet Singh">
+  <defs>
+    <linearGradient id="footerBg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F6F2EA" />
+      <stop offset="50%" stop-color="#FCF9F4" />
+      <stop offset="100%" stop-color="#F2ECE2" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="1192" height="110" rx="22" fill="url(#footerBg)" stroke="#DFD7C8" stroke-width="1.5" />
+  <circle cx="60" cy="59" r="18" fill="#E5EDE8" stroke="#C8DBD2" stroke-width="1" />
+  <path d="M60 49 L70 54 L60 59 L50 54 Z" fill="#3F6E5D" />
+  <path d="M53.5 57 L53.5 62 C53.5 64 56.5 65.5 60 65.5 C63.5 65.5 66.5 64 66.5 62 L66.5 57 L60 60 Z" fill="#3F6E5D" opacity="0.85" />
+
+  <text x="94" y="54" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#1F1D1A">Lumos • Studio Academic OS</text>
+  <text x="94" y="76" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#666057">Crafted with Studio Ceramic tokens, TypeScript, and calm math by Lovejeet Singh.</text>
+
+  <rect x="974" y="39" width="186" height="40" rx="20" fill="#3F6E5D" />
+  <text x="1067" y="64" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#FCF9F4">lumos-mauve.vercel.app</text>
+</svg>

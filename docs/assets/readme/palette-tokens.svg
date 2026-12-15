@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 245" width="1200" height="245" role="img" aria-label="Studio Ceramic and Sage Light and Dark Theme Tokens">
+  <defs>
+    <filter id="cardDrop" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#2B2218" flood-opacity="0.1" />
+    </filter>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="4" y="4" width="1192" height="237" rx="24" fill="#F2ECE2" stroke="#DFD7C8" stroke-width="1.2" />
+
+  <!-- Left Panel: Warm Porcelain Light -->
+  <g filter="url(#cardDrop)">
+    <rect x="24" y="22" width="564" height="201" rx="18" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.2" />
+    <text x="48" y="54" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#1F1D1A">Warm Porcelain (Light Theme)</text>
+    <rect x="466" y="36" width="98" height="24" rx="12" fill="#E5EDE8" />
+    <text x="515" y="52" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#25483B">Daylight Studio</text>
+
+    <!-- 5 Color Swatches -->
+    <g transform="translate(48, 76)">
+      <rect x="0" y="0" width="92" height="72" rx="14" fill="#F6F2EA" stroke="#DDD4C3" stroke-width="1.2" />
+      <text x="46" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1F1D1A">Canvas</text>
+      <text x="46" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#666057">#F6F2EA</text>
+
+      <rect x="106" y="0" width="92" height="72" rx="14" fill="#FCF9F4" stroke="#DDD4C3" stroke-width="1.2" />
+      <text x="152" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1F1D1A">Surface</text>
+      <text x="152" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#666057">#FCF9F4</text>
+
+      <rect x="212" y="0" width="92" height="72" rx="14" fill="#3F6E5D" />
+      <text x="258" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1F1D1A">Sage Primary</text>
+      <text x="258" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#666057">#3F6E5D</text>
+
+      <rect x="318" y="0" width="92" height="72" rx="14" fill="#C46B48" />
+      <text x="364" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1F1D1A">Terracotta</text>
+      <text x="364" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#666057">#C46B48</text>
+
+      <rect x="424" y="0" width="92" height="72" rx="14" fill="#1F1D1A" />
+      <text x="470" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#1F1D1A">Espresso Ink</text>
+      <text x="470" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#666057">#1F1D1A</text>
+    </g>
+  </g>
+
+  <!-- Right Panel: Smoked Stone Dark -->
+  <g filter="url(#cardDrop)">
+    <rect x="612" y="22" width="564" height="201" rx="18" fill="#1F1D1A" stroke="#332E28" stroke-width="1.2" />
+    <text x="636" y="54" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#F3EFE7">Smoked Stone (Dark Theme)</text>
+    <rect x="1054" y="36" width="98" height="24" rx="12" fill="#22302B" />
+    <text x="1103" y="52" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="#D7EAE2">Evening Kiln</text>
+
+    <!-- 5 Color Swatches -->
+    <g transform="translate(636, 76)">
+      <rect x="0" y="0" width="92" height="72" rx="14" fill="#161513" stroke="#2E2A25" stroke-width="1.2" />
+      <text x="46" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#F3EFE7">Canvas</text>
+      <text x="46" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#A19A8F">#161513</text>
+
+      <rect x="106" y="0" width="92" height="72" rx="14" fill="#26231F" stroke="#36312B" stroke-width="1.2" />
+      <text x="152" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#F3EFE7">Surface</text>
+      <text x="152" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#A19A8F">#26231F</text>
+
+      <rect x="212" y="0" width="92" height="72" rx="14" fill="#6AA68F" />
+      <text x="258" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#F3EFE7">Sage Glow</text>
+      <text x="258" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#A19A8F">#6AA68F</text>
+
+      <rect x="318" y="0" width="92" height="72" rx="14" fill="#DA8462" />
+      <text x="364" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#F3EFE7">Terracotta</text>
+      <text x="364" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#A19A8F">#DA8462</text>
+
+      <rect x="424" y="0" width="92" height="72" rx="14" fill="#F3EFE7" />
+      <text x="470" y="92" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#F3EFE7">Ivory Text</text>
+      <text x="470" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#A19A8F">#F3EFE7</text>
+    </g>
+  </g>
+</svg>
