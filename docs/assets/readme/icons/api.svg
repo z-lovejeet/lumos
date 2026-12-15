@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" role="img" aria-label="API Icon">
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.5" />
+  <path d="M12.5 11 L7.5 16 L12.5 21" fill="none" stroke="#3F6E5D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M19.5 11 L24.5 16 L19.5 21" fill="none" stroke="#C46B48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="17.5" y1="10" x2="14.5" y2="22" stroke="#1F1D1A" stroke-width="1.8" stroke-linecap="round" />
+</svg>

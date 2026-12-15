@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" role="img" aria-label="Modules Icon">
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.5" />
+  <rect x="7" y="7" width="8" height="8" rx="2.5" fill="#3F6E5D" />
+  <rect x="17" y="7" width="8" height="8" rx="2.5" fill="#C46B48" />
+  <rect x="7" y="17" width="8" height="8" rx="2.5" fill="#B68436" />
+  <rect x="17" y="17" width="8" height="8" rx="2.5" fill="#3F6D78" />
+</svg>

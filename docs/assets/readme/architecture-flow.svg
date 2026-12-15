@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 415" width="1200" height="415" role="img" aria-label="Lumos System Architecture Diagram">
+  <defs>
+    <filter id="archShadow" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#382D20" flood-opacity="0.09" />
+    </filter>
+    <marker id="arrowSage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#3F6E5D" />
+    </marker>
+    <marker id="arrowTerra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#C46B48" />
+    </marker>
+  </defs>
+
+  <!-- Studio Canvas -->
+  <rect x="4" y="4" width="1192" height="407" rx="24" fill="#F6F2EA" stroke="#DFD7C8" stroke-width="1.2" />
+  <text x="34" y="34" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#666057" letter-spacing="1.2">FULL-STACK REQUEST &amp; COMPUTE ARCHITECTURE</text>
+
+  <!-- Top Layer Row (y=52 to y=156) -->
+  <!-- Node 1: Client PWA -->
+  <g filter="url(#archShadow)">
+    <rect x="34" y="54" width="318" height="104" rx="16" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.3" />
+    <rect x="52" y="68" width="84" height="20" rx="10" fill="#E5EDE8" />
+    <text x="94" y="82" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#25483B">CLIENT PWA</text>
+    <text x="52" y="109" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#1F1D1A">React 19 + Studio Clay UI</text>
+    <text x="52" y="131" font-family="ui-monospace, monospace" font-size="11.5" fill="#666057">Recharts • Framer Motion • Zustand</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="354" y1="106" x2="428" y2="106" stroke="#3F6E5D" stroke-width="2.2" marker-end="url(#arrowSage)" />
+  <text x="391" y="95" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#3F6E5D">HTTPS</text>
+
+  <!-- Node 2: Request Proxy -->
+  <g filter="url(#archShadow)">
+    <rect x="434" y="54" width="322" height="104" rx="16" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.3" />
+    <rect x="452" y="68" width="110" height="20" rx="10" fill="#EDE7DC" />
+    <text x="507" y="82" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#2F2B25">AUTH BOUNDARY</text>
+    <text x="452" y="109" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#1F1D1A">Next.js Proxy (proxy.ts)</text>
+    <text x="452" y="131" font-family="ui-monospace, monospace" font-size="11.5" fill="#666057">@supabase/ssr session guard</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="758" y1="106" x2="832" y2="106" stroke="#3F6E5D" stroke-width="2.2" marker-end="url(#arrowSage)" />
+  <text x="795" y="95" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#3F6E5D">Session</text>
+
+  <!-- Node 3: Next.js App Router -->
+  <g filter="url(#archShadow)">
+    <rect x="838" y="54" width="328" height="104" rx="16" fill="#3F6E5D" />
+    <rect x="856" y="68" width="112" height="20" rx="10" fill="#2B5043" />
+    <text x="912" y="82" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#D7EAE2">SERVER RUNTIME</text>
+    <text x="856" y="109" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="#FCF9F4">Next.js 16 App Router</text>
+    <text x="856" y="131" font-family="ui-monospace, monospace" font-size="11.5" fill="#D7EAE2">35 Pages • Actions • 28 APIs</text>
+  </g>
+
+  <!-- Connecting Bus from Server Runtime (and Client/Proxy) down to Core Layers -->
+  <path d="M1002 158 L1002 186 L210 186 L210 218" fill="none" stroke="#3F6E5D" stroke-width="2" marker-end="url(#arrowSage)" />
+  <path d="M600 186 L600 218" fill="none" stroke="#3F6E5D" stroke-width="2" marker-end="url(#arrowSage)" />
+  <path d="M1002 186 L1002 218" fill="none" stroke="#C46B48" stroke-width="2" marker-end="url(#arrowTerra)" />
+
+  <!-- Bottom Layer Row (y=224 to y=384) -->
+  <!-- Lower Left: Prisma + Postgres -->
+  <g filter="url(#archShadow)">
+    <rect x="34" y="224" width="356" height="160" rx="18" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.3" />
+    <rect x="54" y="242" width="116" height="22" rx="11" fill="#E5EDE8" />
+    <text x="112" y="257" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#25483B">DATA &amp; SCHEMA</text>
+    <text x="54" y="286" font-family="system-ui, -apple-system, sans-serif" font-size="16.5" font-weight="700" fill="#1F1D1A">PostgreSQL + Prisma 7</text>
+    <text x="54" y="310" font-family="system-ui, sans-serif" font-size="13" fill="#5A544B">Pooled PG adapter storing academic</text>
+    <text x="54" y="328" font-family="system-ui, sans-serif" font-size="13" fill="#5A544B">terms, subjects, marks, attendance &amp; notes.</text>
+    <text x="54" y="362" font-family="ui-monospace, monospace" font-size="11.5" fill="#3F6E5D">lib/prisma.ts  •  prisma/schema.prisma</text>
+  </g>
+
+  <!-- Lower Middle: Domain Engines -->
+  <g filter="url(#archShadow)">
+    <rect x="422" y="224" width="356" height="160" rx="18" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.3" />
+    <rect x="442" y="242" width="126" height="22" rx="11" fill="#EDE7DC" />
+    <text x="505" y="257" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#2F2B25">DOMAIN ENGINES</text>
+    <text x="442" y="286" font-family="system-ui, -apple-system, sans-serif" font-size="16.5" font-weight="700" fill="#1F1D1A">Pure Math &amp; Strategy (lib/)</text>
+    <text x="442" y="310" font-family="system-ui, sans-serif" font-size="13" fill="#5A544B">SGPA/CGPA calculations, trend prediction,</text>
+    <text x="442" y="328" font-family="system-ui, sans-serif" font-size="13" fill="#5A544B">credit impact, TUM mapping, PDF/XLSX export.</text>
+    <text x="442" y="362" font-family="ui-monospace, monospace" font-size="11.5" fill="#666057">31 Jest suites • 143 unit tests</text>
+  </g>
+
+  <!-- Lower Right: AI & OCR -->
+  <g filter="url(#archShadow)">
+    <rect x="810" y="224" width="356" height="160" rx="18" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.3" />
+    <rect x="830" y="242" width="118" height="22" rx="11" fill="#F6E9E2" />
+    <text x="889" y="257" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#944729">AI &amp; PARSING</text>
+    <text x="830" y="286" font-family="system-ui, -apple-system, sans-serif" font-size="16.5" font-weight="700" fill="#1F1D1A">Gemini + Groq + OCR</text>
+    <text x="830" y="310" font-family="system-ui, sans-serif" font-size="13" fill="#5A544B">Injects live student context into LLM</text>
+    <text x="830" y="328" font-family="system-ui, sans-serif" font-size="13" fill="#5A544B">prompts with fallback routing &amp; OCR parsing.</text>
+    <text x="830" y="362" font-family="ui-monospace, monospace" font-size="11.5" fill="#C46B48">lib/ai/*  •  tesseract.js  •  pdf-parse</text>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 198" width="1200" height="198" role="img" aria-label="AI and OCR Processing Pipeline">
+  <defs>
+    <filter id="stepShadow" x="-8%" y="-8%" width="116%" height="124%">
+      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#382D20" flood-opacity="0.08" />
+    </filter>
+    <marker id="pipeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#3F6E5D" />
+    </marker>
+  </defs>
+
+  <rect x="4" y="4" width="1192" height="190" rx="22" fill="#EFE9DE" stroke="#DFD7C8" stroke-width="1.2" />
+
+  <!-- Step 1 -->
+  <g transform="translate(26, 24)" filter="url(#stepShadow)">
+    <rect x="0" y="0" width="256" height="150" rx="16" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.2" />
+    <rect x="18" y="18" width="54" height="22" rx="11" fill="#E5EDE8" />
+    <text x="45" y="33" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#25483B">01</text>
+    <text x="18" y="64" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#1F1D1A">Context Injection</text>
+    <text x="18" y="88" font-family="system-ui, sans-serif" font-size="12.5" fill="#5A544B">Pulls live grades, credits,</text>
+    <text x="18" y="106" font-family="system-ui, sans-serif" font-size="12.5" fill="#5A544B">&amp; OCR text into prompt.</text>
+    <text x="18" y="132" font-family="ui-monospace, monospace" font-size="11" fill="#3F6E5D">prompt-builder.ts</text>
+  </g>
+
+  <line x1="286" y1="99" x2="318" y2="99" stroke="#3F6E5D" stroke-width="2" marker-end="url(#pipeArrow)" />
+
+  <!-- Step 2 -->
+  <g transform="translate(324, 24)" filter="url(#stepShadow)">
+    <rect x="0" y="0" width="256" height="150" rx="16" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.2" />
+    <rect x="18" y="18" width="54" height="22" rx="11" fill="#F6E9E2" />
+    <text x="45" y="33" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#944729">02</text>
+    <text x="18" y="64" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#1F1D1A">Resilient LLM Router</text>
+    <text x="18" y="88" font-family="system-ui, sans-serif" font-size="12.5" fill="#5A544B">Routes Gemini primary with</text>
+    <text x="18" y="106" font-family="system-ui, sans-serif" font-size="12.5" fill="#5A544B">Groq &amp; rule-engine fallback.</text>
+    <text x="18" y="132" font-family="ui-monospace, monospace" font-size="11" fill="#C46B48">llm-router.ts</text>
+  </g>
+
+  <line x1="584" y1="99" x2="616" y2="99" stroke="#3F6E5D" stroke-width="2" marker-end="url(#pipeArrow)" />
+
+  <!-- Step 3 -->
+  <g transform="translate(622, 24)" filter="url(#stepShadow)">
+    <rect x="0" y="0" width="256" height="150" rx="16" fill="#FCF9F4" stroke="#E4DDD0" stroke-width="1.2" />
+    <rect x="18" y="18" width="54" height="22" rx="11" fill="#EDE7DC" />
+    <text x="45" y="33" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#2F2B25">03</text>
+    <text x="18" y="64" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#1F1D1A">Structured Parsing</text>
+    <text x="18" y="88" font-family="system-ui, sans-serif" font-size="12.5" fill="#5A544B">Parses transcripts, PYQs,</text>
+    <text x="18" y="106" font-family="system-ui, sans-serif" font-size="12.5" fill="#5A544B">&amp; marks with Zod checks.</text>
+    <text x="18" y="132" font-family="ui-monospace, monospace" font-size="11" fill="#666057">transcript-parser.ts</text>
+  </g>
+
+  <line x1="882" y1="99" x2="914" y2="99" stroke="#3F6E5D" stroke-width="2" marker-end="url(#pipeArrow)" />
+
+  <!-- Step 4 -->
+  <g transform="translate(920, 24)" filter="url(#stepShadow)">
+    <rect x="0" y="0" width="254" height="150" rx="16" fill="#3F6E5D" />
+    <rect x="18" y="18" width="54" height="22" rx="11" fill="#2B5043" />
+    <text x="45" y="33" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="#D7EAE2">04</text>
+    <text x="18" y="64" font-family="system-ui, -apple-system, sans-serif" font-size="15.5" font-weight="700" fill="#FCF9F4">Verified Import &amp; Plan</text>
+    <text x="18" y="88" font-family="system-ui, sans-serif" font-size="12.5" fill="#E5EDE8">Review extracted marks or</text>
+    <text x="18" y="106" font-family="system-ui, sans-serif" font-size="12.5" fill="#E5EDE8">commit bulk semester data.</text>
+    <text x="18" y="132" font-family="ui-monospace, monospace" font-size="11" fill="#D7EAE2">/api/ai/bulk-import</text>
+  </g>
+</svg>
