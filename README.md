@@ -95,244 +95,264 @@
 - **AI & OCR:** Google Gemini (`@google/generative-ai`), Groq (`groq-sdk`), `tesseract.js`, `pdf-parse`, & `zod`
 - **Exports & Tests:** `jspdf` / `jspdf-autotable`, `xlsx`, & Jest (`@testing-library/react`)
 
----
+<p align="center">
+  <img src="docs/assets/readme/section-divider.svg" width="100%" alt="" />
+</p>
 
-## 🏗️ Architecture Overview
+<a id="architecture"></a>
+<h2>
+  <img src="docs/assets/readme/icons/layers.svg" width="24" height="24" align="absmiddle" alt="" />&nbsp;
+  Architecture Overview
+</h2>
 
-Lumos follows a modern, full-stack Next.js architecture heavily utilizing the App Router. 
+Lumos uses a hybrid App Router architecture pairing React Server Components for initial database hydration with sculpted Client Components, isolated pure calculation engines under `lib/`, and boundary session refresh via `proxy.ts`.
 
-```mermaid
-graph TD
-    Client[Client Browser/PWA] -->|HTTP / Server Actions| NextJS[Next.js 16 Server]
-    NextJS -->|Supabase Proxy| Auth[Supabase Auth]
-    NextJS -->|Prisma Client| Database[(PostgreSQL)]
-    NextJS -->|REST API| Gemini[Gemini & Groq AI]
-    
-    subgraph "Core Logic (lib/)"
-    Math[Calculations Engine]
-    Pred[Predictions Engine]
-    Strat[Strategy Engine]
-    end
-    
-    NextJS --> Math
-    NextJS --> Pred
-    NextJS --> Strat
-```
+<p align="center">
+  <img src="docs/assets/readme/architecture-flow.svg" width="100%" alt="Lumos Full-Stack Request and Compute Architecture" />
+</p>
 
-1. **Authentication:** Handled at the request boundary using Next.js Proxy (`proxy.ts`) and Supabase session refresh (`lib/supabase/middleware.ts`). Protected routes redirect unauthenticated users to `/login`.
-2. **Data Fetching:** A hybrid approach using React Server Components for fast initial loads and Client Components for interactivity.
-3. **AI Layer:** The AI logic (`lib/ai`) injects the user's current database state (grades, attendance) into the prompt context so the AI can provide personalized advice.
+1. **Request & Session Guard (`proxy.ts`):** Handles Supabase SSR cookie synchronization (`lib/supabase/middleware.ts`) before requests reach protected application routes.
+2. **Server + Client Split:** Protected routes read PostgreSQL via `@prisma/adapter-pg` (`lib/prisma.ts`) on the server and stream rich interactive controls to Recharts, Framer Motion, and Zustand.
+3. **Pure Math & Simulation Engines (`lib/`):** Isolated domain calculators (`calculations/`, `predictions/`, `strategy/`, `career/`, `alerts/`) tested across 31 Jest suites.
 
----
+<p align="center">
+  <img src="docs/assets/readme/section-divider.svg" width="100%" alt="" />
+</p>
 
-## ⚙️ Environment Variables
+<a id="ai-pipeline"></a>
+<h2>
+  <img src="docs/assets/readme/icons/sparkle.svg" width="24" height="24" align="absmiddle" alt="" />&nbsp;
+  AI Copilot &amp; OCR Pipeline
+</h2>
 
-To run this project locally, you must create a `.env.local` file in the root directory.
+<p align="center">
+  <img src="docs/assets/readme/ai-pipeline.svg" width="100%" alt="AI Context Injection, LLM Routing, Validation, and Import Pipeline" />
+</p>
+
+- **Context Grounding (`lib/ai/prompt-builder.ts`):** Injects live semester CGPA/SGPA, course credits, marks, and attendance status into study assistant prompts.
+- **Resilient Routing (`lib/ai/llm-router.ts` & `rule-engine.ts`):** Uses Google Gemini (`@google/generative-ai`) with Groq (`groq-sdk`) and deterministic rule fallbacks.
+- **Document Scanning (`scanner` & `transcript`):** Combines `tesseract.js` OCR and `pdf-parse` extraction with Zod validation before saving via `/api/ai/bulk-import`.
+
+<p align="center">
+  <img src="docs/assets/readme/section-divider.svg" width="100%" alt="" />
+</p>
+
+<a id="api-reference"></a>
+<h2>
+  <img src="docs/assets/readme/icons/api.svg" width="24" height="24" align="absmiddle" alt="" />&nbsp;
+  API Reference (28 Endpoints)
+</h2>
+
+Lumos exposes 28 route handlers under `app/api/*`:
+
+<details open>
+<summary><strong>AI, Predictions &amp; Strategy (9 endpoints)</strong></summary>
+
+| Methods | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET`, `POST` | `/api/ai/chat` | Retrieve chat history or stream context-grounded AI copilot responses |
+| `POST` | `/api/ai/parse` | Parse uploaded syllabus/transcript files (`tesseract.js` / `pdf-parse` + AI) |
+| `POST` | `/api/ai/pyq` | Analyze previous-year question papers for topic frequency and prep plans |
+| `POST` | `/api/ai/bulk-import` | Persist verified extracted subjects/marks from transcript or OCR scanner |
+| `POST` | `/api/predictions/grade` | Predict target/final grades from weighted assessment scores |
+| `POST` | `/api/predictions/sgpa` | Forecast semester SGPA scenarios across pending courses |
+| `GET` | `/api/predictions/trend` | Return historical SGPA/CGPA progression trend summary |
+| `GET` | `/api/strategy` | Compute prioritized semester study recommendations |
+| `POST` | `/api/strategy/credit-impact` | Rank credit-weighted SGPA/CGPA sensitivity per course |
+
+</details>
+
+<details>
+<summary><strong>Academics, Attendance, Notes &amp; Settings (11 endpoints)</strong></summary>
+
+| Methods | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET`, `POST` | `/api/semesters` | List or create semesters |
+| `GET`, `PATCH`, `DELETE` | `/api/semesters/[id]` | Read, update, or remove a semester |
+| `GET`, `POST` | `/api/subjects` | List or create courses |
+| `GET`, `PATCH`, `DELETE` | `/api/subjects/[id]` | Read, update, or delete a course |
+| `GET`, `PUT` | `/api/subjects/[id]/marks` | Fetch or upsert assessment component marks |
+| `GET`, `POST` | `/api/subjects/[id]/attendance` | Fetch or record subject attendance sessions |
+| `POST` | `/api/attendance/manual` | Log manual attendance adjustments |
+| `GET`, `POST` | `/api/notes` | List or create course notes |
+| `GET`, `PATCH`, `DELETE` | `/api/notes/[id]` | Read, update, or remove a note |
+| `GET`, `POST` | `/api/settings/grade-scale` | Fetch or save custom letter-to-grade-point scales |
+| `GET`, `POST` | `/api/settings/marking-scheme` | Fetch or save custom assessment weight templates |
+
+</details>
+
+<details>
+<summary><strong>Career, Achievements, Exports &amp; Health (8 endpoints)</strong></summary>
+
+| Methods | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/achievements` | Evaluate unlocked academic milestones and badges |
+| `GET`, `POST` | `/api/career/ms-abroad` | Track MS Abroad checklist items and profile readiness |
+| `GET`, `POST` | `/api/career/tum` | Track TUM credit & prerequisite mapping checklists |
+| `GET`, `POST`, `PATCH` | `/api/career/internships` | Manage internship pipeline items and readiness metrics |
+| `POST` | `/api/export/pdf` | Generate formatted academic report PDF (`jspdf`) |
+| `POST` | `/api/export/excel` | Generate structured `.xlsx` gradebook workbook (`xlsx`) |
+| `POST` | `/api/export/csv` | Generate CSV grade export |
+| `GET` | `/api/keep-alive` | Health / database keep-alive probe |
+
+</details>
+
+<p align="center">
+  <img src="docs/assets/readme/section-divider.svg" width="100%" alt="" />
+</p>
+
+## Environment Variables
+
+Create a `.env.local` file in the repository root (see `.env.example`):
 
 | Variable | Description | Required | Example |
-|----------|-------------|----------|---------|
-| `DATABASE_URL` | Pooled PostgreSQL connection string (Prisma). | Yes | `"postgresql://postgres:...@db....supabase.co:6543/postgres?pgbouncer=true"` |
-| `DIRECT_URL` | Direct PostgreSQL connection string for schema pushes/migrations. | Yes | `"postgresql://postgres:...@db....supabase.co:5432/postgres"` |
-| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL. | Yes | `https://xyz.supabase.co` |
+| :--- | :--- | :---: | :--- |
+| `DATABASE_URL` | Pooled PostgreSQL connection string (Prisma runtime). | Yes | `"postgresql://postgres:...@db....supabase.co:6543/postgres?pgbouncer=true"` |
+| `DIRECT_URL` | Direct PostgreSQL connection string for Prisma schema pushes. | Yes | `"postgresql://postgres:...@db....supabase.co:5432/postgres"` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. | Yes | `https://xyz.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public anonymous key. | Yes | `eyJhbG...` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key for server operations. | No | `eyJhbG...` |
-| `GEMINI_API_KEY` | Google Gemini API key for AI & parsing features. | Yes | `AIzaSy...` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase service role key for server administration. | No | `eyJhbG...` |
+| `GEMINI_API_KEY` | Google Gemini API key for AI chat and document parsing. | Yes | `AIzaSy...` |
 | `GROQ_API_KEY` | Groq API key for LLM fallback routing. | No | `gsk_...` |
 | `NEXT_PUBLIC_APP_URL` | Public base URL of the running Lumos app. | No | `http://localhost:3000` |
 
 > [!WARNING]
-> Never commit your `.env.local` file to version control. It is already added to `.gitignore`.
+> Never commit `.env.local` to version control (excluded via `.gitignore`).
 
----
+<p align="center">
+  <img src="docs/assets/readme/section-divider.svg" width="100%" alt="" />
+</p>
 
-## 🛣️ API Documentation
-
-Lumos utilizes Next.js API Routes (`app/api/*`) for data processing, AI interactions, and file exports. Below is the route map.
-
-### AI & Predictions
-- `POST /api/ai/chat` 
-  - **Body:** `{ message: string, history: Array }`
-  - **Returns:** AI streaming response.
-- `POST /api/ai/parse` 
-  - **Body:** `FormData` (Images/PDFs)
-  - **Returns:** `{ extractedData: Object }` - OCR extracted syllabus/marks.
-- `GET /api/predictions/grade`
-  - **Returns:** `{ predictions: Array }` - Predicted grades for current semester.
-- `GET /api/predictions/trend`
-  - **Returns:** `{ trend: "up" | "down" | "stable", nextCGPA: number }`
-
-### Academic Entities
-- `GET /api/semesters` - Fetch all semesters.
-- `POST /api/semesters` - Create a new semester.
-- `GET /api/subjects` - Fetch all subjects.
-- `POST /api/subjects/[id]/marks` - Add marks for a subject component.
-- `POST /api/attendance/manual` - Add manual attendance record.
-
-### Exports
-- `GET /api/export/pdf` - Returns binary PDF of academic report.
-- `GET /api/export/excel` - Returns binary XLSX file.
-- `GET /api/export/csv` - Returns text/csv representation of grades.
-
-### Career & Strategy
-- `GET /api/career/ms-abroad` - Returns credit analysis for MS applications.
-- `GET /api/career/tum` - Specific requirement checks for TUM Germany.
-- `GET /api/strategy/credit-impact` - Calculates mathematical weight of subjects on CGPA.
-
----
-
-## 📂 Complete Folder Structure & File Responsibilities
-
-Below is the exhaustive file structure of the Lumos codebase and the exact purpose of every file and directory.
+<a id="folder-structure"></a>
+<h2>
+  <img src="docs/assets/readme/icons/folder.svg" width="24" height="24" align="absmiddle" alt="" />&nbsp;
+  Project Structure
+</h2>
 
 <details>
-<summary><strong>Click to expand the full directory tree</strong></summary>
+<summary><strong>Click to expand the codebase directory tree (35 pages, 28 APIs, domain modules &amp; SVG docs)</strong></summary>
 
 ```text
 .
-├── app/                        # Next.js App Router root
-│   ├── (app)/                  # Protected authenticated routes group
-│   │   ├── dashboard/          # Main user dashboard overview
-│   │   ├── calculator/         # Advanced SGPA/CGPA calculator
-│   │   ├── career/             # Career & MS Abroad pathway mappers
-│   │   ├── chat/               # Dedicated AI Copilot UI
-│   │   ├── compare/            # Multi-semester visual comparison tool
-│   │   ├── export/             # Data export hub (PDF/Excel)
-│   │   ├── health/             # Semester health & risk analysis
-│   │   ├── marking-schemes/    # CRUD for custom university marking schemes
-│   │   ├── grade-scales/       # CRUD for custom university grade scales
-│   │   ├── marks/              # Centralized marks entry portal
-│   │   ├── notes/              # Subject specific notes and attachments
-│   │   ├── predictions/        # Future grade and trend predictions
-│   │   ├── profile/            # User profile and university settings
-│   │   ├── pyq/                # Previous Year Questions analyzer
-│   │   ├── scanner/            # OCR Document scanner for syllabus/marks
-│   │   ├── semesters/          # Semester management
-│   │   ├── strategy/           # AI-generated study priority lists
-│   │   ├── subjects/           # Subject management and deep-dives
-│   │   ├── transcript/         # Full academic transcript view
-│   │   └── what-if/            # Interactive grade simulator sliders
-│   ├── (auth)/                 # Public unauthenticated routes
-│   │   ├── login/              # Supabase Login page
-│   │   └── register/           # Supabase Registration page
-│   ├── api/                    # Next.js Serverless API endpoints (See API Docs)
-│   ├── auth/                   # Auth callback endpoints
-│   ├── globals.css             # Studio Ceramic design tokens, Tailwind v4 theme & clay utilities
-│   ├── icon.png                # Next.js default favicon (Lumos logo)
-│   └── layout.tsx              # Root HTML layout, Plus Jakarta Sans & Geist Mono fonts
+├── app/
+│   ├── (app)/                  # Protected workspace views (30 pages)
+│   │   ├── achievements/       # Milestone badges & progress
+│   │   ├── attendance/         # Bunk buffers, calendar heatmap & recovery
+│   │   ├── calculator/         # SGPA/CGPA computation workspace
+│   │   ├── career/             # Hub, ms-abroad/, tum/, internships/, projects/
+│   │   ├── chat/               # Context-grounded AI Copilot
+│   │   ├── compare/            # Multi-semester Recharts comparison
+│   │   ├── dashboard/          # Hero barometer, alerts & quick grade tuner
+│   │   ├── export/             # PDF, Excel & CSV export center
+│   │   ├── grade-scales/       # Custom grading scales CRUD
+│   │   ├── health/             # Semester health audit
+│   │   ├── marking-schemes/    # Assessment weight templates CRUD
+│   │   ├── marks/              # Centralized marks entry hub
+│   │   ├── notes/              # Course list + [subjectId] workspace
+│   │   ├── predictions/        # Grade & SGPA trend predictions
+│   │   ├── profile/            # Profile & baseline CGPA settings
+│   │   ├── pyq/                # Previous Year Question analyzer
+│   │   ├── scanner/            # OCR marks scanner & bulk verification
+│   │   ├── semesters/          # Terms overview + [id] detail view
+│   │   ├── strategy/           # Credit-weighted priority workspace
+│   │   ├── subjects/           # Courses list, new/, and [id] 360 hub
+│   │   ├── target-grade/       # Degree & course target planners
+│   │   ├── transcript/         # Transcript parser & importer
+│   │   └── what-if/            # Interactive exam grade sliders
+│   ├── (auth)/                 # Auth shell: login/ and register/
+│   ├── about/                  # Capabilities & studio ethos overview
+│   ├── api/                    # 28 Next.js route handlers
+│   ├── auth/                   # OAuth callback & sign-out handlers
+│   ├── globals.css             # Studio Ceramic tokens & clay utility classes
+│   ├── icon.png                # App favicon
+│   ├── layout.tsx              # Root HTML layout & Plus Jakarta Sans / Geist Mono
+│   └── page.tsx                # Studio editorial landing page
 │
-├── __tests__/                  # Jest unit and component test suites
+├── components/
+│   ├── attendance/             # Heatmaps, buffer cards & bunk simulator
+│   ├── career/                 # Checklists, readiness radar & fit cards
+│   ├── charts/                 # 7 Recharts components + custom ceramic tooltip
+│   ├── chat/                   # Message bubbles, suggestions & window
+│   ├── dashboard/              # Barometer, overview cards, risk alerts & tuner
+│   ├── grade-scales/           # Grade scale manager & dialogs
+│   ├── layout/                 # Sidebar, Header, MobileNav, PageHeader & QuickJump
+│   ├── marking-schemes/        # Marking scheme templates, dialogs & barometer
+│   ├── marks/                  # Marks entry table, dialogs & barometer
+│   ├── motion/                 # AnimatedCard, NumberCounter, PageTransition & Stagger
+│   ├── predictions/            # Prediction hero barometer, advisories & cards
+│   ├── scanner/                # OCRUploader & ExtractedMarksTable
+│   ├── semesters/              # Semester client, dialogs & barometer
+│   ├── shared/                 # EmptyState, ErrorBoundary & LoadingSkeleton
+│   ├── simulator/              # FeasibilityBadge, GradeSlider & SimulatedSGPACard
+│   ├── strategy/               # WhatIfHeroBarometer & WhatIfSimulatorWorkspace
+│   ├── subjects/               # Tabs, overview, marks table & course dialogs
+│   ├── target-grade/           # Degree, semester & course target optimizers
+│   └── ui/                     # Base UI / shadcn Studio Ceramic primitives
 │
-├── components/                 # Reusable React components
-│   ├── attendance/             # Attendance heatmaps & calculators
-│   ├── career/                 # University fit cards & checklists
-│   ├── charts/                 # Recharts graphs (Trends, Pies, Bars)
-│   ├── chat/                   # AI chat interface elements
-│   ├── dashboard/              # Dashboard summary cards & alerts
-│   ├── layout/                 # Sidebar, Header, MobileNav, PageHeader, QuickJumpPalette
-│   ├── motion/                 # Framer Motion animated wrappers
-│   ├── scanner/                # File uploaders & OCR confirmation tables
-│   ├── shared/                 # Empty states, loading skeletons, error boundaries
-│   ├── simulator/              # Sliders and simulation badges
-│   ├── subjects/               # Subject-specific tabs and forms
-│   └── ui/                     # Base UI / shadcn ceramic primitive components
+├── lib/
+│   ├── achievements/           # Achievement evaluation rules
+│   ├── ai/                     # LLM router, prompts, OCR/transcript/PYQ parsers
+│   ├── alerts/                 # Academic & attendance risk detectors
+│   ├── analysis/               # Semester health analytics
+│   ├── animations/             # Ceramic spring presets
+│   ├── calculations/           # SGPA, CGPA, percentage, buffer & predictor math
+│   ├── career/                 # Curriculum mapping & MS readiness logic
+│   ├── design/                 # Grouped navigation config & search keywords
+│   ├── export/                 # PDF & Excel generators
+│   ├── predictions/            # Trend, holistic & target planner algorithms
+│   ├── strategy/               # Credit impact & strategy engine
+│   ├── supabase/               # Browser, server & proxy clients
+│   ├── prisma.ts               # PostgreSQL Prisma singleton
+│   ├── utils.ts                # Shared helpers
+│   └── validators.ts           # Zod validation schemas
 │
-├── lib/                        # Core Application Business Logic
-│   ├── achievements/           # Gamification and badge logic
-│   ├── ai/                     # LLM Routers, Prompt Builders, Context Injectors
-│   ├── alerts/                 # Risk detection algorithms (e.g., failing attendance)
-│   ├── analysis/               # Health calculation logic
-│   ├── animations/             # Framer Motion spring & transition presets
-│   ├── calculations/           # Pure math functions for SGPA/CGPA/Attendance
-│   ├── career/                 # Curriculum mapping algorithms
-│   ├── design/                 # Grouped navigation map & search metadata
-│   ├── export/                 # PDF (jspdf) and Excel (xlsx) generation logic
-│   ├── predictions/            # Historical data trend algorithms
-│   ├── strategy/               # Credit impact weighting logic
-│   ├── supabase/               # Supabase Client and Server initializers
-│   ├── prisma.ts               # Prisma ORM singleton instance
-│   ├── utils.ts                # Tailwind merge and generic utilities
-│   └── validators.ts           # Zod schemas for form validation
-│
-├── prisma/                     # Database ORM Configuration
-│   ├── schema.prisma           # PostgreSQL database schema definition
-│   └── seed.ts                 # Dummy data population script
-│
-├── public/                     # Static Assets (served at /)
-│   ├── icon-192x192.png        # PWA Mobile Icon
-│   ├── icon-512x512.png        # PWA High-Res Icon
-│   └── manifest.json           # PWA Configuration Manifest
-│
-├── stores/                     # Global State Management
-│   └── academic-store.ts       # Zustand store for caching academic data
-│
-├── types/                      # Global TypeScript definitions
-│   └── career.ts               # Interfaces for MS Abroad parsing
-│
-├── components.json             # shadcn/ui configuration file
-├── eslint.config.mjs           # Flat ESLint configuration
-├── jest.config.js              # Jest testing configuration
-├── next.config.ts              # Next.js config (Turbopack, PWA wrapping)
-├── package.json                # Project dependencies and npm scripts
-├── postcss.config.mjs          # Tailwind CSS v4 PostCSS processing config
-├── prisma.config.ts            # Prisma CLI configuration
-├── proxy.ts                    # Request proxy for Supabase session persistence
-├── tsconfig.json               # TypeScript compiler configuration
-└── vercel.json                 # Vercel deployment & cron configuration
+├── __tests__/                  # Unit & component tests (31 suites / 143 tests)
+├── docs/assets/readme/         # Custom Studio Ceramic SVGs for documentation
+├── prisma/                     # PostgreSQL schema.prisma & seed script
+├── public/                     # PWA icons & manifest
+├── stores/academic-store.ts    # Zustand academic cache
+├── types/career.ts             # Career & curriculum interfaces
+├── prisma.config.ts            # Prisma CLI config
+├── proxy.ts                    # Request proxy (Supabase SSR auth refresh)
+└── vercel.json                 # Deployment & cron config
 ```
+
 </details>
 
----
+<p align="center">
+  <img src="docs/assets/readme/section-divider.svg" width="100%" alt="" />
+</p>
 
-## 🛠️ Setup Instructions
+<a id="setup"></a>
+<h2>
+  <img src="docs/assets/readme/icons/setup.svg" width="24" height="24" align="absmiddle" alt="" />&nbsp;
+  Setup &amp; Verification
+</h2>
 
-Follow these steps to run Lumos locally on your machine.
-
-### 1. Clone and Install
 ```bash
-# Clone the repository
+# 1. Clone and install dependencies
 git clone https://github.com/z-lovejeet/lumos.git
-
-# Navigate into the project
 cd lumos
-
-# Install dependencies (NPM)
 npm install
-```
 
-### 2. Configure Environment Variables
-Copy the example environment file and fill in your Supabase, PostgreSQL, and Gemini/Groq keys.
-```bash
+# 2. Configure environment variables
 cp .env.example .env.local
-```
 
-### 3. Database Setup (Prisma + PostgreSQL)
-Push the Prisma schema to your PostgreSQL database and optionally seed sample data.
-```bash
-# Push schema to database
+# 3. Push PostgreSQL schema and optionally seed sample data
 npm run db:push
-
-# (Optional) Seed the database with test data
 npm run db:seed
+
+# 4. Run dev server or verify build & tests
+npm run dev      # Local dev server at http://localhost:3000
+npm run build    # Prisma generate + Next.js production build
+npm test         # Run Jest suites (31 suites / 143 tests)
+npm run lint     # Run ESLint across workspace
 ```
 
-### 4. Run & Verify
-Start the Next.js development server or run verification checks:
-```bash
-# Development server (http://localhost:3000)
-npm run dev
-
-# Production build
-npm run build
-
-# Unit & component tests (Jest)
-npm test
-
-# ESLint check
-npm run lint
-```
-
----
+<br />
 
 <div align="center">
-  <p>Built with ❤️ by Lovejeet Singh</p>
+  <a href="https://lumos-mauve.vercel.app">
+    <img src="docs/assets/readme/footer-banner.svg" width="100%" alt="Lumos — Built by Lovejeet Singh" />
+  </a>
 </div>
