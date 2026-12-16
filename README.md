@@ -14,7 +14,8 @@
     <a href="#ai-pipeline">AI Pipeline</a> •
     <a href="#api-reference">API Reference</a> •
     <a href="#folder-structure">Structure</a> •
-    <a href="#setup">Setup</a>
+    <a href="#setup">Setup</a> •
+    <a href="#license">License</a>
   </p>
 
   <p>
@@ -29,6 +30,7 @@
     <img src="https://img.shields.io/badge/Phosphor_Icons-C46B48?style=for-the-badge&logo=phosphoricons&logoColor=FCF9F4" alt="Phosphor Icons" />
     <img src="https://img.shields.io/badge/Framer_Motion-1F1D1A?style=for-the-badge&logo=framer&logoColor=FCF9F4" alt="Framer Motion" />
     <img src="https://img.shields.io/badge/Jest-31_Suites_Passing-3F6E5D?style=for-the-badge&logo=jest&logoColor=FCF9F4" alt="Jest Tests" />
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-C46B48?style=for-the-badge" alt="MIT License" /></a>
   </p>
 </div>
 
@@ -348,6 +350,18 @@ npm run build    # Prisma generate + Next.js production build
 npm test         # Run Jest suites (31 suites / 143 tests)
 npm run lint     # Run ESLint across workspace
 ```
+
+<p align="center">
+  <img src="docs/assets/readme/section-divider.svg" width="100%" alt="" />
+</p>
+
+<a id="license"></a>
+<h2>
+  <img src="docs/assets/readme/icons/license.svg" width="24" height="24" align="absmiddle" alt="" />&nbsp;
+  License
+</h2>
+
+Distributed under the [MIT License](./LICENSE). Copyright (c) 2026 Lovejeet Singh.
 
 <br />
 
