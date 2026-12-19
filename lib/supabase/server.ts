@@ -1,7 +1,18 @@
+import { cache } from 'react'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
-export async function createClient() {
+export interface AuthSessionUser {
+  id: string
+  email?: string
+  user_metadata?: {
+    full_name?: string
+    avatar_url?: string
+    [key: string]: unknown
+  }
+}
+
+export const createClient = cache(async () => {
   const cookieStore = await cookies()
 
   return createServerClient(
@@ -26,4 +37,24 @@ export async function createClient() {
       },
     }
   )
-}
+})
+
+/**
+ * Request-memoized session user lookup backed by local ES256 JWT verification (`getClaims`).
+ * Eliminates duplicate HTTPS round-trips when both layout Header and page Server Components need `user`.
+ */
+export const getAuthUser = cache(async (): Promise<AuthSessionUser | null> => {
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.getClaims()
+  if (error || !data?.claims?.sub) {
+    return null
+  }
+  return {
+    id: data.claims.sub,
+    email: typeof data.claims.email === 'string' ? data.claims.email : undefined,
+    user_metadata:
+      data.claims.user_metadata && typeof data.claims.user_metadata === 'object'
+        ? (data.claims.user_metadata as AuthSessionUser['user_metadata'])
+        : undefined,
+  }
+})
