@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CaretDown, GraduationCap } from '@phosphor-icons/react';
+import { CaretDown } from '@phosphor-icons/react';
+import { BrandLogo } from '@/components/shared/BrandLogo';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { NAV_GROUPS } from '@/lib/design/navigation';
@@ -30,9 +31,7 @@ export function Sidebar() {
           href="/dashboard"
           className="flex items-center gap-2.5 font-bold text-lg tracking-tight text-sidebar-foreground group"
         >
-          <span className="clay-surface flex size-9 items-center justify-center rounded-xl text-primary transition-transform group-hover:scale-105">
-            <GraduationCap weight="duotone" className="size-5" />
-          </span>
+          <BrandLogo size="sm" className="transition-transform group-hover:scale-105" />
           <div className="flex flex-col leading-none">
             <span>Lumos</span>
             <span className="text-[11px] font-medium text-muted-foreground mt-0.5">

@@ -2,10 +2,10 @@ import Link from "next/link";
 import {
   ArrowRight,
   CalendarCheck,
-  GraduationCap,
   Sliders,
   Sparkle,
 } from "@phosphor-icons/react/ssr";
+import { BrandLogo } from "@/components/shared/BrandLogo";
 import { buttonVariants } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -20,9 +20,7 @@ export default function Home() {
           href="/"
           className="flex items-center gap-2.5 font-bold text-lg tracking-tight"
         >
-          <span className="clay-surface flex size-10 items-center justify-center rounded-xl text-primary">
-            <GraduationCap weight="duotone" className="size-5" />
-          </span>
+          <BrandLogo size="md" />
           <span>Lumos</span>
         </Link>
 

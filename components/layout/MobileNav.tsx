@@ -3,7 +3,8 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { GraduationCap, List } from '@phosphor-icons/react';
+import { List } from '@phosphor-icons/react';
+import { BrandLogo } from '@/components/shared/BrandLogo';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,9 +40,7 @@ export function MobileNav() {
       >
         <SheetTitle className="sr-only">Navigation</SheetTitle>
         <div className="mb-4 flex items-center gap-3 pb-4 border-b border-sidebar-border">
-          <span className="clay-surface flex size-10 items-center justify-center rounded-xl text-primary">
-            <GraduationCap weight="duotone" className="size-5" />
-          </span>
+          <BrandLogo size="md" />
           <div className="flex flex-col">
             <span className="text-lg font-bold tracking-tight text-foreground">
               Lumos

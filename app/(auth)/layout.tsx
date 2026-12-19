@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { ArrowLeft, GraduationCap } from '@phosphor-icons/react/ssr'
+import { ArrowLeft } from '@phosphor-icons/react/ssr'
+import { BrandLogo } from '@/components/shared/BrandLogo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { buttonVariants } from '@/components/ui/button'
 
@@ -26,9 +27,7 @@ export default function AuthLayout({
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 sm:px-6">
         <div className="w-full max-w-md space-y-6">
           <div className="flex flex-col items-center text-center gap-2">
-            <span className="clay-surface flex size-12 items-center justify-center rounded-2xl text-primary">
-              <GraduationCap weight="duotone" className="size-6" />
-            </span>
+            <BrandLogo size="lg" />
           </div>
           {children}
         </div>

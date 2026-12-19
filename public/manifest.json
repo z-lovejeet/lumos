@@ -1,11 +1,11 @@
 {
   "name": "Lumos",
   "short_name": "Lumos",
-  "description": "AI-Powered Academic Operating System",
+  "description": "Studio Academic OS — Track grades, predict SGPA, guard attendance, and plan your career.",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#E8E3D6",
+  "theme_color": "#3F6E5D",
   "orientation": "portrait-primary",
   "icons": [
     {
