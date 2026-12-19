@@ -1,9 +1,7 @@
-import { createClient } from '@/lib/supabase/server'
-import prisma from '@/lib/prisma'
+import { getAuthUser } from '@/lib/supabase/server'
+import { getGradeScaleAndSettings, getSemestersFull } from '@/lib/data/academic'
 import { redirect } from 'next/navigation'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import defaultGradeScale from '@/data/default-grade-scale.json'
-import { GradeRange } from '@/lib/calculations/sgpa'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { CompareClient } from './CompareClient'
 import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
@@ -16,49 +14,16 @@ export const metadata = {
 }
 
 export default async function ComparePage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
 
   if (!user) {
     redirect('/login')
   }
 
-  const [allSemesters, gradeScaleRecord] = await Promise.all([
-    prisma.semester.findMany({
-      where: { userId: user.id },
-      include: {
-        subjects: {
-          include: {
-            marks: true,
-            markingScheme: true,
-            attendance: true
-          }
-        }
-      },
-      orderBy: { number: 'asc' }
-    }),
-    prisma.gradeScale.findFirst({
-      where: { userId: user.id, isActive: true }
-    })
+  const [allSemesters, { gradeScale }] = await Promise.all([
+    getSemestersFull(user.id),
+    getGradeScaleAndSettings(user.id),
   ])
-
-  const rawGradeScale = (gradeScaleRecord && gradeScaleRecord.grades) 
-    ? (gradeScaleRecord.grades as any[]) 
-    : defaultGradeScale
-
-  const gradeScale: GradeRange[] = rawGradeScale.map((g) => ({
-    grade: g.grade,
-    minPercentage: g.minPercent,
-    maxPercentage: 100,
-    gpaValue: g.point
-  }))
-  gradeScale.sort((a, b) => b.minPercentage - a.minPercentage)
-  for (let i = 1; i < gradeScale.length; i++) {
-    gradeScale[i].maxPercentage = gradeScale[i - 1].minPercentage - 0.01
-  }
-  if (gradeScale.length > 0) {
-    gradeScale[0].maxPercentage = 100
-  }
 
   if (allSemesters.length < 2) {
     return (

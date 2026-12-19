@@ -2,15 +2,38 @@
 
 import { useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import { HeroMetricsBarometer } from './HeroMetricsBarometer'
 import { QuickGradeTuner, TunableSubject } from './QuickGradeTuner'
 import { DashboardActionHub } from './DashboardActionHub'
-import { SGPATrendChart } from '@/components/charts/SGPATrendChart'
-import { CGPAProgressionChart } from '@/components/charts/CGPAProgressionChart'
-import { SubjectAttendanceChart } from '@/components/charts/SubjectAttendanceChart'
-import { SubjectComparisonChart } from '@/components/charts/SubjectComparisonChart'
-import { GradeDistributionPie } from '@/components/charts/GradeDistributionPie'
-import { CreditWeightedChart } from '@/components/charts/CreditWeightedChart'
+import { Skeleton } from '@/components/ui/skeleton'
+
+const ChartFallback = () => <Skeleton className="h-[260px] w-full rounded-xl" />
+
+const SGPATrendChart = dynamic(
+  () => import('@/components/charts/SGPATrendChart').then((m) => m.SGPATrendChart),
+  { ssr: false, loading: ChartFallback }
+)
+const CGPAProgressionChart = dynamic(
+  () => import('@/components/charts/CGPAProgressionChart').then((m) => m.CGPAProgressionChart),
+  { ssr: false, loading: ChartFallback }
+)
+const SubjectAttendanceChart = dynamic(
+  () => import('@/components/charts/SubjectAttendanceChart').then((m) => m.SubjectAttendanceChart),
+  { ssr: false, loading: ChartFallback }
+)
+const SubjectComparisonChart = dynamic(
+  () => import('@/components/charts/SubjectComparisonChart').then((m) => m.SubjectComparisonChart),
+  { ssr: false, loading: ChartFallback }
+)
+const GradeDistributionPie = dynamic(
+  () => import('@/components/charts/GradeDistributionPie').then((m) => m.GradeDistributionPie),
+  { ssr: false, loading: ChartFallback }
+)
+const CreditWeightedChart = dynamic(
+  () => import('@/components/charts/CreditWeightedChart').then((m) => m.CreditWeightedChart),
+  { ssr: false, loading: ChartFallback }
+)
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { calculateSGPA, getGradeFromPercentage, GradeRange, SubjectForSGPA } from '@/lib/calculations/sgpa'
 import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'

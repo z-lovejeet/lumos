@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import prisma from '@/lib/prisma'
+import { getAuthUser } from '@/lib/supabase/server'
+import { getSemestersWithAttendance } from '@/lib/data/academic'
 import { AttendanceClient } from './AttendanceClient'
 import { CalendarBlank } from '@phosphor-icons/react/ssr'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -8,34 +8,19 @@ import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/ca
 import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
 
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
-
 export const metadata = {
   title: 'Attendance Tracker & Safe Bunk Simulator - Lumos',
   description: 'Smart attendance manager with live safe bunk calculators, recovery streaks, and multi-term tracking',
 }
 
 export default async function AttendancePage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
 
   if (!user) {
     redirect('/login')
   }
 
-  // Fetch all semesters and subjects
-  const allSemesters = await prisma.semester.findMany({
-    where: { userId: user.id },
-    include: {
-      subjects: {
-        include: {
-          attendance: true
-        }
-      }
-    },
-    orderBy: { number: 'asc' }
-  })
+  const allSemesters = await getSemestersWithAttendance(user.id)
 
   if (allSemesters.length === 0) {
     return (

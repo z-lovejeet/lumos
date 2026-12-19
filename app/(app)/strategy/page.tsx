@@ -1,59 +1,77 @@
-'use client'
-
-import { useState, useEffect } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { buttonVariants } from '@/components/ui/button'
-import { PageHeader } from '@/components/layout/PageHeader'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import {
   Target,
   WarningCircle,
   BookOpen,
   ArrowUpRight,
   Sliders,
-  Sparkle,
   Lightning,
-} from '@phosphor-icons/react'
-import { StrategyRecommendation } from '@/lib/strategy/strategy-engine'
-import { StudyPriority } from '@/lib/strategy/study-priority'
-import { RiskAlert } from '@/lib/alerts/risk-detector'
+} from '@phosphor-icons/react/ssr'
+import { getAuthUser } from '@/lib/supabase/server'
+import { getGradeScaleAndSettings, getSemestersFull } from '@/lib/data/academic'
+import { generateStrategy } from '@/lib/strategy/strategy-engine'
+import { detectRisks } from '@/lib/alerts/risk-detector'
+import { calculateStudyPriorities } from '@/lib/strategy/study-priority'
+import { calculateAttendancePercent } from '@/lib/calculations/attendance'
+import { parseMarkingComponents } from '@/lib/calculations/percentage'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { buttonVariants } from '@/components/ui/button'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { cn } from '@/lib/utils'
-import Link from 'next/link'
 
-export default function StrategyPage() {
-  const [data, setData] = useState<{
-    recommendations: StrategyRecommendation[]
-    priorities: StudyPriority[]
-    risks: RiskAlert[]
-  } | null>(null)
-  const [loading, setLoading] = useState(true)
+export const metadata = {
+  title: 'AI Academic Strategy - Lumos',
+  description: 'ROI-ranked study priorities and boundary interventions to maximize your term SGPA',
+}
 
-  useEffect(() => {
-    async function fetchStrategy() {
-      try {
-        const res = await fetch('/api/strategy')
-        if (res.ok) {
-          setData(await res.json())
-        }
-      } catch (error) {
-        console.error(error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchStrategy()
-  }, [])
-
-  if (loading) {
-    return (
-      <div className="flex-1 p-8 text-center text-sm text-muted-foreground flex items-center justify-center min-h-[300px]">
-        <Sparkle className="h-5 w-5 text-primary animate-pulse mr-2" weight="fill" />
-        Analyzing academic workload and generating optimal study roadmap...
-      </div>
-    )
+export default async function StrategyPage() {
+  const user = await getAuthUser()
+  if (!user) {
+    redirect('/login')
   }
 
-  if (!data || data.priorities.length === 0) {
+  const [allSemesters, { gradeScale }] = await Promise.all([
+    getSemestersFull(user.id),
+    getGradeScaleAndSettings(user.id),
+  ])
+
+  const activeSemester =
+    allSemesters.find((s) => s.status === 'active') || allSemesters[allSemesters.length - 1]
+
+  const subjectsData = activeSemester
+    ? activeSemester.subjects.map((s) => {
+        const components = s.markingScheme
+          ? parseMarkingComponents(s.markingScheme.components)
+          : [{ name: 'Final', maxMarks: 100, weight: 100, isOptional: false }]
+        const totalClasses = s.attendance.length
+        const attendedClasses = s.attendance.filter((a) => a.attended).length
+        const attendancePercent = calculateAttendancePercent(attendedClasses, totalClasses)
+        return {
+          id: s.id,
+          name: s.name,
+          credits: s.credits,
+          marks: s.marks,
+          components,
+          attendancePercent,
+          upcomingExamsCount: 0,
+        }
+      })
+    : []
+
+  const recommendations =
+    subjectsData.length > 0 ? generateStrategy({ subjects: subjectsData, gradeScale }) : []
+  const priorities =
+    subjectsData.length > 0 ? calculateStudyPriorities({ subjects: subjectsData, gradeScale }) : []
+  const risks =
+    subjectsData.length > 0
+      ? detectRisks({ subjects: subjectsData, gradeScale, sgpaTrend: [] })
+      : []
+
+  const data = { recommendations, priorities, risks }
+
+  if (!activeSemester || data.priorities.length === 0) {
     return (
       <div className="flex-1 space-y-6">
         <PageHeader
