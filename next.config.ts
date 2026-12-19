@@ -8,6 +8,15 @@ const withPWA = withPWAInit({
 
 const nextConfig: NextConfig = {
   turbopack: {},
+  experimental: {
+    optimizePackageImports: [
+      "@phosphor-icons/react",
+      "@phosphor-icons/react/ssr",
+      "recharts",
+      "framer-motion",
+      "date-fns",
+    ],
+  },
   async headers() {
     return [
       {
