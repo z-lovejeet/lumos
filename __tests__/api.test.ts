@@ -25,6 +25,11 @@ jest.mock('@/lib/supabase/server', () => ({
   createClient: jest.fn()
 }));
 
+jest.mock('@/lib/data/academic', () => ({
+  invalidateAcademicApi: jest.fn(),
+  invalidateAcademicAction: jest.fn(),
+}));
+
 import { createClient } from '@/lib/supabase/server';
 import prisma from '@/lib/prisma';
 

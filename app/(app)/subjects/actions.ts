@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
+import { invalidateAcademicAction } from '@/lib/data/academic'
 import { subjectSchema } from '@/lib/validators'
 import { z } from 'zod'
 
@@ -89,6 +90,7 @@ export async function createSubject(formData: FormData) {
       }
     })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/subjects')
     revalidatePath('/dashboard')
     return { success: true, subject: newSubject }
@@ -141,6 +143,7 @@ export async function updateSubject(id: string, formData: FormData) {
       }
     })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/subjects')
     revalidatePath('/dashboard')
     return { success: true, subject: updated }
@@ -168,6 +171,7 @@ export async function deleteSubject(id: string) {
 
     await prisma.subject.delete({ where: { id } })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/subjects')
     revalidatePath('/dashboard')
     return { success: true }

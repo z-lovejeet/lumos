@@ -1,14 +1,14 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getAuthUser } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
+import { invalidateAcademicAction } from '@/lib/data/academic'
 import { gradeScaleSchema } from '@/lib/validators'
 import { z } from 'zod'
 
 export async function getGradeScales() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   
   if (!user) {
     throw new Error('Unauthorized')
@@ -45,6 +45,7 @@ export async function createGradeScale(formData: FormData) {
       }
     })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/grade-scales')
     return { success: true, scale: newScale }
   } catch (error) {
@@ -83,6 +84,7 @@ export async function updateGradeScale(id: string, formData: FormData) {
       }
     })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/grade-scales')
     return { success: true, scale: updated }
   } catch (error) {
@@ -109,6 +111,7 @@ export async function deleteGradeScale(id: string) {
 
     await prisma.gradeScale.delete({ where: { id } })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/grade-scales')
     return { success: true }
   } catch (error) {

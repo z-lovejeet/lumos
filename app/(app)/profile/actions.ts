@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import prisma from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
+import { invalidateAcademicAction } from '@/lib/data/academic';
 import { z } from 'zod';
 
 const updateProfileSchema = z.object({
@@ -65,7 +66,7 @@ export async function updateProfile(formData: FormData) {
 
     revalidatePath('/profile');
     revalidatePath('/dashboard');
-    revalidatePath('/', 'layout');
+    invalidateAcademicAction(user.id);
     return { success: true };
   } catch (error: any) {
     console.error('Failed to update profile:', error);
@@ -112,7 +113,7 @@ export async function updateSubjectSavedGrade(subjectId: string, grade: string |
     revalidatePath('/health');
     revalidatePath('/compare');
     revalidatePath('/marks');
-    revalidatePath('/', 'layout');
+    invalidateAcademicAction(user.id);
     return { success: true, savedGrade: normalizedGrade };
   } catch (error: any) {
     console.error('Failed to update subject grade override:', error);
@@ -166,7 +167,7 @@ export async function batchUpdateSubjectGrades(overrides: Record<string, string 
     revalidatePath('/health');
     revalidatePath('/compare');
     revalidatePath('/marks');
-    revalidatePath('/', 'layout');
+    invalidateAcademicAction(user.id);
     return { success: true };
   } catch (error: any) {
     console.error('Failed to batch update subject grades:', error);
@@ -224,7 +225,7 @@ export async function updateAcademicBaseline(data: {
     revalidatePath('/calculator');
     revalidatePath('/health');
     revalidatePath('/profile');
-    revalidatePath('/', 'layout');
+    invalidateAcademicAction(user.id);
     return { success: true };
   } catch (error: any) {
     console.error('Failed to update academic baseline:', error);
@@ -270,7 +271,7 @@ export async function saveCGPA(cgpa: number) {
     revalidatePath('/calculator');
     revalidatePath('/profile');
     revalidatePath('/dashboard');
-    revalidatePath('/', 'layout');
+    invalidateAcademicAction(user.id);
     return { success: true };
   } catch (error: any) {
     console.error('Failed to save CGPA:', error);
@@ -327,7 +328,7 @@ export async function saveSGPA(sgpa: number, manualOverrides?: Record<string, st
     revalidatePath('/calculator');
     revalidatePath('/profile');
     revalidatePath('/dashboard');
-    revalidatePath('/', 'layout');
+    invalidateAcademicAction(user.id);
     return { success: true };
   } catch (error: any) {
     console.error('Failed to save SGPA:', error);

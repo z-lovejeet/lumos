@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
 import { z } from 'zod'
+import { invalidateAcademicAction } from '@/lib/data/academic'
 import { markUpdateSchema } from '@/lib/validators'
 
 export async function upsertMarks(subjectId: string, marksData: { componentName: string, maxMarks: number, obtainedMarks: number | null, examDate: string | null }[]) {
@@ -53,6 +54,7 @@ export async function upsertMarks(subjectId: string, marksData: { componentName:
       }
     })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/marks')
     revalidatePath('/dashboard')
     return { success: true }

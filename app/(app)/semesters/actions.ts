@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
+import { invalidateAcademicAction } from '@/lib/data/academic'
 import { semesterSchema } from '@/lib/validators'
 import { z } from 'zod'
 
@@ -60,6 +61,7 @@ export async function createSemester(formData: FormData) {
       })
     ]);
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/semesters')
     revalidatePath('/dashboard')
     return { success: true, semester: newSemester }
@@ -97,6 +99,7 @@ export async function setActiveSemester(id: string) {
       })
     ]);
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/dashboard')
     revalidatePath('/semesters')
     revalidatePath('/marks')
@@ -148,6 +151,7 @@ export async function updateSemester(id: string, formData: FormData) {
       }
     })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/semesters')
     revalidatePath('/dashboard')
     return { success: true, semester: updated }
@@ -177,6 +181,7 @@ export async function deleteSemester(id: string) {
 
     await prisma.semester.delete({ where: { id } })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/semesters')
     revalidatePath('/dashboard')
     return { success: true }

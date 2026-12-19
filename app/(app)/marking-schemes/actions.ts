@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
+import { invalidateAcademicAction } from '@/lib/data/academic'
 import { markingSchemeSchema } from '@/lib/validators'
 import { z } from 'zod'
 
@@ -45,6 +46,7 @@ export async function createMarkingScheme(formData: FormData) {
       }
     })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/marking-schemes')
     revalidatePath('/subjects')
     return { success: true, scheme: newScheme }
@@ -84,6 +86,7 @@ export async function updateMarkingScheme(id: string, formData: FormData) {
       }
     })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/marking-schemes')
     revalidatePath('/subjects')
     return { success: true, scheme: updated }
@@ -112,6 +115,7 @@ export async function deleteMarkingScheme(id: string) {
     // Foreign key actions (CASCADE) will delete the components
     await prisma.markingScheme.delete({ where: { id } })
 
+    invalidateAcademicAction(user.id)
     revalidatePath('/marking-schemes')
     revalidatePath('/subjects')
     return { success: true }
