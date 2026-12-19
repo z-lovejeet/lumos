@@ -1,11 +1,8 @@
-import { createClient } from '@/lib/supabase/server'
-import prisma from '@/lib/prisma'
+import { getAuthUser } from '@/lib/supabase/server'
+import { getGradeScaleAndSettings, getSemestersWithMarks } from '@/lib/data/academic'
 import { redirect } from 'next/navigation'
 import { MarksClient } from '@/components/marks/MarksClient'
 import { PageHeader } from '@/components/layout/PageHeader'
-
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
 
 export const metadata = {
   title: 'Marks & Continuous Assessments - Lumos',
@@ -13,31 +10,15 @@ export const metadata = {
 }
 
 export default async function MarksPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
 
   if (!user) {
     redirect('/login')
   }
 
-  // Fetch all semesters with subjects, marks, and marking schemes
-  const [semesters, gradeScaleRecord] = await Promise.all([
-    prisma.semester.findMany({
-      where: { userId: user.id },
-      include: {
-        subjects: {
-          include: {
-            markingScheme: true,
-            marks: true
-          },
-          orderBy: { code: 'asc' }
-        }
-      },
-      orderBy: { number: 'asc' }
-    }),
-    prisma.gradeScale.findFirst({
-      where: { userId: user.id, isActive: true }
-    })
+  const [semesters, { gradeScaleRecord }] = await Promise.all([
+    getSemestersWithMarks(user.id),
+    getGradeScaleAndSettings(user.id),
   ])
 
   const activeSemester = semesters.find(s => s.status === 'active') || semesters[0]

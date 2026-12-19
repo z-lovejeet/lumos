@@ -1,14 +1,11 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getAuthUser } from '@/lib/supabase/server'
+import { getGradeScaleAndSettings } from '@/lib/data/academic'
 import prisma from '@/lib/prisma'
 import { SubjectClient } from '@/components/subjects/SubjectClient'
-import { GradeRange, getGradeFromPercentage } from '@/lib/calculations/sgpa'
+import { getGradeFromPercentage } from '@/lib/calculations/sgpa'
 import { calculateSubjectPercentage, parseMarkingComponents } from '@/lib/calculations/percentage'
-import defaultGradeScale from '@/data/default-grade-scale.json'
 import { PageHeader } from '@/components/layout/PageHeader'
-
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
 
 export const metadata = {
   title: 'Curriculum Subjects - Lumos',
@@ -16,15 +13,13 @@ export const metadata = {
 }
 
 export default async function SubjectsPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   
   if (!user) {
     redirect('/login')
   }
 
-  // Fetch subjects, semesters, marking schemes, and active grade scale
-  const [subjects, semesters, markingSchemes, gradeScaleRecord] = await Promise.all([
+  const [subjects, semesters, markingSchemes, { gradeScale }] = await Promise.all([
     prisma.subject.findMany({
       where: { userId: user.id },
       include: {
@@ -45,29 +40,8 @@ export default async function SubjectsPage() {
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' }
     }),
-    prisma.gradeScale.findFirst({
-      where: { userId: user.id, isActive: true }
-    })
+    getGradeScaleAndSettings(user.id),
   ])
-
-  // Parse grade scale
-  const rawGradeScale = (gradeScaleRecord && gradeScaleRecord.grades) 
-    ? (gradeScaleRecord.grades as any[]) 
-    : defaultGradeScale
-
-  const gradeScale: GradeRange[] = rawGradeScale.map((g) => ({
-    grade: g.grade,
-    minPercentage: g.minPercent,
-    maxPercentage: 100,
-    gpaValue: g.point
-  }))
-  gradeScale.sort((a, b) => b.minPercentage - a.minPercentage)
-  for (let i = 1; i < gradeScale.length; i++) {
-    gradeScale[i].maxPercentage = gradeScale[i - 1].minPercentage - 0.01
-  }
-  if (gradeScale.length > 0) {
-    gradeScale[0].maxPercentage = 100
-  }
 
   // Enrich subjects with calculated metrics
   const enrichedSubjects = subjects.map(sub => {

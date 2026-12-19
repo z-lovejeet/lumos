@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
-import { createClient } from '@/lib/supabase/server'
+import { getAuthUser } from '@/lib/supabase/server'
 import { SubjectForm } from '@/components/subjects/SubjectForm'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { buttonVariants } from '@/components/ui/button'
@@ -9,8 +9,7 @@ import Link from 'next/link'
 import { ArrowLeft, CalendarBlank } from '@phosphor-icons/react/ssr'
 
 export default async function NewSubjectPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect('/login')
 
   const [semesters, markingSchemes] = await Promise.all([

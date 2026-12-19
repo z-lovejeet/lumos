@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { getAuthUser } from '@/lib/supabase/server';
 import prisma from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -8,8 +8,7 @@ import { BookOpen, Clock, Tag } from '@phosphor-icons/react/ssr';
 import Link from 'next/link';
 
 export default async function NotesPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getAuthUser();
 
   if (!user) {
     redirect('/login');

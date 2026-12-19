@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
-import { createClient } from '@/lib/supabase/server'
+import { getAuthUser } from '@/lib/supabase/server'
+import { getGradeScaleAndSettings } from '@/lib/data/academic'
 import { SubjectForm } from '@/components/subjects/SubjectForm'
 import { MarksTable } from '@/components/subjects/MarksTable'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -25,19 +26,14 @@ import { NotesTab } from '@/components/subjects/NotesTab'
 import { PredictionTab } from '@/components/subjects/PredictionTab'
 import { PYQsTab } from '@/components/subjects/PYQsTab'
 import { calculateSubjectPercentage } from '@/lib/calculations/percentage'
-import { getGradeFromPercentage, GradeRange } from '@/lib/calculations/sgpa'
-import defaultGradeScale from '@/data/default-grade-scale.json'
-
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
+import { getGradeFromPercentage } from '@/lib/calculations/sgpa'
 
 export default async function SubjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect('/login')
 
-  const [subject, semesters, markingSchemes, gradeScaleRecord] = await Promise.all([
+  const [subject, semesters, markingSchemes, { gradeScale, rawGradeScale }] = await Promise.all([
     prisma.subject.findFirst({
       where: { id: id, userId: user.id },
       include: {
@@ -57,9 +53,7 @@ export default async function SubjectDetailPage({ params }: { params: Promise<{ 
       where: { userId: user.id },
       orderBy: { createdAt: 'desc' }
     }),
-    prisma.gradeScale.findFirst({
-      where: { userId: user.id, isActive: true }
-    })
+    getGradeScaleAndSettings(user.id),
   ])
 
   if (!subject) {
@@ -83,25 +77,6 @@ export default async function SubjectDetailPage({ params }: { params: Promise<{ 
         </Card>
       </div>
     )
-  }
-
-  // Parse grade scale
-  const rawGradeScale = (gradeScaleRecord && gradeScaleRecord.grades) 
-    ? (gradeScaleRecord.grades as any[]) 
-    : defaultGradeScale
-
-  const gradeScale: GradeRange[] = rawGradeScale.map((g) => ({
-    grade: g.grade,
-    minPercentage: g.minPercent,
-    maxPercentage: 100,
-    gpaValue: g.point
-  }))
-  gradeScale.sort((a, b) => b.minPercentage - a.minPercentage)
-  for (let i = 1; i < gradeScale.length; i++) {
-    gradeScale[i].maxPercentage = gradeScale[i - 1].minPercentage - 0.01
-  }
-  if (gradeScale.length > 0) {
-    gradeScale[0].maxPercentage = 100
   }
 
   // Calculate percentage & grade
@@ -211,7 +186,7 @@ export default async function SubjectDetailPage({ params }: { params: Promise<{ 
             <CardContent className="pt-0">
               <MarksTable
                 subject={subject}
-                gradeScaleRanges={rawGradeScale}
+                gradeScaleRanges={gradeScale}
               />
             </CardContent>
           </Card>

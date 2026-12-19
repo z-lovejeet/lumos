@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
-import { createClient } from '@/lib/supabase/server'
+import { getAuthUser } from '@/lib/supabase/server'
 import { SubjectCard } from '@/components/subjects/SubjectCard'
 import { buttonVariants } from '@/components/ui/button'
 import { EmptyState } from '@/components/shared/EmptyState'
@@ -9,8 +9,7 @@ import { ArrowLeft, BookOpen, Plus } from '@phosphor-icons/react/ssr'
 
 export default async function SemesterDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   if (!user) redirect('/login')
 
   const semester = await prisma.semester.findUnique({

@@ -1,16 +1,12 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
-import prisma from '@/lib/prisma'
+import { getAuthUser } from '@/lib/supabase/server'
+import { getGradeScaleAndSettings, getSemestersWithMarks } from '@/lib/data/academic'
 import { SemesterClient } from '@/components/semesters/SemesterClient'
-import { GradeRange, calculateSGPA } from '@/lib/calculations/sgpa'
-import { calculateCGPA, SemesterForCGPA, BaselineMetrics } from '@/lib/calculations/cgpa'
+import { calculateSGPA } from '@/lib/calculations/sgpa'
+import { calculateCGPA, SemesterForCGPA } from '@/lib/calculations/cgpa'
 import { calculateSubjectPercentage, parseMarkingComponents } from '@/lib/calculations/percentage'
-import defaultGradeScale from '@/data/default-grade-scale.json'
 import { Books } from '@phosphor-icons/react/ssr'
 import { PageHeader } from '@/components/layout/PageHeader'
-
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
 
 export const metadata = {
   title: 'Academic Semesters - Lumos',
@@ -18,59 +14,16 @@ export const metadata = {
 }
 
 export default async function SemestersPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  
+  const user = await getAuthUser()
+
   if (!user) {
     redirect('/login')
   }
 
-  // Fetch semesters with subjects and marks
-  const [allSemesters, gradeScaleRecord, dbUser] = await Promise.all([
-    prisma.semester.findMany({
-      where: { userId: user.id },
-      include: {
-        subjects: {
-          include: {
-            marks: true,
-            markingScheme: true
-          }
-        }
-      },
-      orderBy: { number: 'asc' }
-    }),
-    prisma.gradeScale.findFirst({
-      where: { userId: user.id, isActive: true }
-    }),
-    prisma.user.findUnique({
-      where: { id: user.id },
-      select: { settings: true }
-    })
+  const [allSemesters, { gradeScale, baseline }] = await Promise.all([
+    getSemestersWithMarks(user.id),
+    getGradeScaleAndSettings(user.id),
   ])
-
-  // Parse grade scale
-  const rawGradeScale = (gradeScaleRecord && gradeScaleRecord.grades) 
-    ? (gradeScaleRecord.grades as any[]) 
-    : defaultGradeScale
-
-  const gradeScale: GradeRange[] = rawGradeScale.map((g) => ({
-    grade: g.grade,
-    minPercentage: g.minPercent,
-    maxPercentage: 100,
-    gpaValue: g.point
-  }))
-  gradeScale.sort((a, b) => b.minPercentage - a.minPercentage)
-  for (let i = 1; i < gradeScale.length; i++) {
-    gradeScale[i].maxPercentage = gradeScale[i - 1].minPercentage - 0.01
-  }
-  if (gradeScale.length > 0) {
-    gradeScale[0].maxPercentage = 100
-  }
-
-  const userSettings = (dbUser?.settings as any) || {}
-  const baseline: BaselineMetrics | null = (userSettings?.baselineCredits && userSettings?.baselineCGPA)
-    ? { cgpa: Number(userSettings.baselineCGPA), credits: Number(userSettings.baselineCredits) }
-    : null
 
   // Calculate SGPA for each semester
   const cgpaSemesters: SemesterForCGPA[] = []

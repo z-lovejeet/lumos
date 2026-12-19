@@ -1,12 +1,11 @@
-import { createClient } from '@/lib/supabase/server';
+import { getAuthUser } from '@/lib/supabase/server';
 import prisma from '@/lib/prisma';
 import { redirect } from 'next/navigation';
 import { ProfileClient } from './ProfileClient';
 import { PageHeader } from '@/components/layout/PageHeader';
 
 export default async function ProfilePage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getAuthUser();
 
   if (!user || !user.email) {
     redirect('/login');

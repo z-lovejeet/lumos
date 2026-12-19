@@ -1,11 +1,8 @@
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getAuthUser } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
 import { MarkingSchemeClient } from '@/components/marking-schemes/MarkingSchemeClient'
 import { PageHeader } from '@/components/layout/PageHeader'
-
-export const dynamic = 'force-dynamic'
-export const revalidate = 0
 
 export const metadata = {
   title: 'Marking Schemes - Lumos',
@@ -13,8 +10,7 @@ export const metadata = {
 }
 
 export default async function MarkingSchemesPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getAuthUser()
   
   if (!user) {
     redirect('/login')
