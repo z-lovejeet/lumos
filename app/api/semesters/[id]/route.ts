@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
+import { invalidateAcademicApi } from '@/lib/data/academic'
 import { semesterSchema } from '@/lib/validators'
 
 export async function GET(
@@ -61,6 +62,7 @@ export async function PATCH(
       }
     })
 
+    invalidateAcademicApi(user.id)
     return NextResponse.json({ semester: updated })
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to update semester' }, { status: 400 })
@@ -87,6 +89,7 @@ export async function DELETE(
 
     await prisma.semester.delete({ where: { id } })
 
+    invalidateAcademicApi(user.id)
     return NextResponse.json({ success: true })
   } catch (error) {
     return NextResponse.json({ error: 'Failed to delete semester' }, { status: 500 })

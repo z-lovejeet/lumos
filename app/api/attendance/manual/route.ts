@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import prisma from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+import { invalidateAcademicApi } from '@/lib/data/academic';
 
 export async function POST(req: Request) {
   try {
@@ -39,6 +40,7 @@ export async function POST(req: Request) {
       }
     });
 
+    invalidateAcademicApi(user.id);
     return NextResponse.json({ success: true, data: updatedSubject });
   } catch (error: any) {
     console.error('Error updating manual attendance:', error);

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import prisma from '@/lib/prisma';
+import { invalidateAcademicApi } from '@/lib/data/academic';
 import { z } from 'zod';
 
 // Zod schema for validation
@@ -106,6 +107,7 @@ export async function POST(
       }
     });
 
+    invalidateAcademicApi(user.id);
     return NextResponse.json(attendance);
   } catch (error) {
     console.error('Error recording attendance:', error);

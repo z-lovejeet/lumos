@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
+import { invalidateAcademicApi } from '@/lib/data/academic'
 import { z } from 'zod'
 import { markUpdateSchema } from '@/lib/validators'
 
@@ -84,6 +85,7 @@ export async function PUT(
       }
     })
 
+    invalidateAcademicApi(user.id)
     return NextResponse.json({ success: true })
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to update marks' }, { status: 400 })

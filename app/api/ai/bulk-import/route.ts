@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
+import { invalidateAcademicApi } from '@/lib/data/academic';
 import { createClient } from '@/lib/supabase/server';
 import { ParsedSubject } from '@/lib/ai/transcript-parser';
 
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
       })
     );
 
+    invalidateAcademicApi(user.id);
     return NextResponse.json({ success: true, count: subjects.length });
   } catch (error: any) {
     console.error('Bulk Import API Error:', error);

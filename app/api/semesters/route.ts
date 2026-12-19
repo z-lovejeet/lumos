@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import prisma from '@/lib/prisma'
+import { invalidateAcademicApi } from '@/lib/data/academic'
 import { semesterSchema } from '@/lib/validators'
 
 export async function GET(req: Request) {
@@ -49,6 +50,7 @@ export async function POST(req: Request) {
       }
     })
 
+    invalidateAcademicApi(user.id)
     return NextResponse.json({ semester: newSemester }, { status: 201 })
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to create semester' }, { status: 400 })
